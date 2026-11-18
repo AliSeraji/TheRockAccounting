@@ -1,31 +1,30 @@
 ---
 name: accounting-design
-description: "Accounting page design being worked out with the user (expenses list, customer payments, every invoice buyer becomes a customer; ثابت/گذری type removed) — decisions so far, started 2026-10-21"
+description: "Accounting page: plan approved 2026-11-18, kept in .claude/plans/accounting-page.md (balanced money ledger, docs-only stock, 5 tabs, cheque lifecycle, phases 0–9); next step Phase 0 mockups"
 metadata:
-  node_type: memory
   type: project
-  originSessionId: 9cedde40-5a4e-49ec-8048-7f2b26d9d69f
-  modified: 2026-10-26T15:21:26.594Z
 ---
 
-Design-by-questioning ("grill me") session started 2026-10-21. No code written yet. Nothing for accounting exists: the home card حساب داری points to `/cargo` and گزارشات to `/purchase_registration`, neither has a route.
+**The plan lives in the repo:** `.claude/plans/accounting-page.md`. It was approved on 2026-11-18 and pushed to `receipts` so the user can continue on their laptop. That file is the source of truth for the design, the architecture and the phase order. Its status line says which phase is next. **Next: Phase 0 (mockups on a Design canvas).** Nothing has been built yet.
 
-**Decided by the user:**
-1. **One expense list (هزینه‌ها)**, separate from invoices, never shown on the invoices page. Every company purchase goes on it. Some lines (e.g. gloves for workers) also add stock to the **misc** warehouse; others (e.g. tea) are money only. Stocked lines should log a `'purchase'` movement (reason exists, unused so far).
-2. **Income = money actually received** from customers (cash basis), not invoice totals. Users record each customer payment, what it was for, and the app shows what the customer still owes.
-3. **Every invoice buyer is a customer (built 2026-10-26).** History: a ثابت/گذری (regular/walk-in) customer type was built on 2026-10-23. Its toggle confused users and was made automatic on 2026-10-25. On 2026-10-26 user research found the whole idea obsolete and it was **removed**; don't bring it back. Now:
-   - The name and national-ID fields suggest customers (the user chose those two, not phone).
-   - An exact match links on blur.
-   - On save, an unlinked buyer is linked by **national ID first, then exact name**; several matches refuse the save. Otherwise **a new customer is created automatically, for pre-invoices and sales invoices alike**.
-   - A new customer **must have a national ID or economic code** (the user flagged this as a big flaw when it was missing). Invalid details **stop the save with the reason**.
-   - Free typing stays possible.
-   - The rules are in CLAUDE.md › Invoices › Buyer and customers.
-   - The `/customers` form requires an ID too (user, 2026-10-26). A person needs their national code; a company its national ID or economic code. Both forms use `requiredErrors`.
-4. **Payments (2026-10-23):** recorded later against **saved invoices**, possibly as several partial payments. Not paying at the time of purchase must **never block, lock or flag** anything. The old Q3 idea (an "unpaid" badge) is dropped.
+**Decisions** (2026-11-13; the user chose every recommended option):
+- **Money:** one balanced, append-only ledger (`postDocument(ref, lines)`, sums to 0, edits are reversal + new lines, like `setInvoiceStock`). Balances are selectors.
+- **Stock:** stock changes only through documents. New warehouse items start at 0. «اصلاح» is only for `can('adjustStock')`.
+- **Cheques:** a received cheque lowers the debt at once; the bank grows on clearing; a bounce restores the debt.
+- **«دریافتی»:** the sales invoice field becomes a linked receipt (an account select next to it).
+- **Tabs:** خلاصه · خرید و هزینه · دریافت و پرداخت · چک‌ها · صندوق و بانک.
+- **Purchase documents:** one type per doc (stone / block / goods / expense).
+- **Suppliers:** in the customer list, ID optional.
+- **Charts:** shadcn `chart`.
+- **Opening balances:** kept, as a one-time admin form.
 
-**Mockup (2026-10-22):** Design canvas https://claude.ai/artifact/Bf8MKX9gdZbEKeKui7W4gV, made at the user's request. It shows an accounting page with 3 tabs (خلاصه | دریافت‌ها | هزینه‌ها) plus the ثبت هزینه dialog (misc-warehouse switch) and the ثبت دریافت dialog (one payment split across invoices). It shows my recommendations as if decided. Q3 is settled by points 3–4 above (no unpaid badge; every buyer becomes a customer). Still unconfirmed: whether a cheque counts as income on receipt or when cashed, overpayment kept as علی‌الحساب, and expense categories edited in Settings. Chart colours: income #b7832a, expenses #3a6ea5 (validated).
+**User misunderstanding to avoid (2026-11-13):** "bank accounts" and "opening balances" first read as *opening a bank account in the app*. Explain them as records of the company's existing accounts, and as the starting figures on day one.
 
-**Known problems found in code:** (fixed: every saved invoice now carries `customerId`, see CLAUDE.md › Invoices) `received` is one number on the invoice and sales invoices lock after save, so later payments need their own records.
+**Earlier decisions, still valid:**
+- Income is counted as cash received.
+- Payments come later against saved invoices, can be partial or split, and must never block, lock or flag anything.
+- Every invoice buyer becomes a customer; ثابت/گذری was removed and must not return.
+- Overpayment stays علی‌الحساب.
 
-**Why:** the user will build the backend from this frontend ([[backend-readiness]]), so payments and expenses should be append-only records like the stock log.
-**How to apply:** continue asking one question at a time with a recommendation; update this file as answers come in.
+**Why:** the user will build the backend from this frontend ([[backend-readiness]]). Documents are never deleted ([[invoices-editable-never-deleted]]).
+**How to apply:** follow the plan file's phases in order, one reviewed step at a time ([[review-diffs-before-writing]]). Update the plan's status line and this file as phases land. Reuse shadcn and the shared components ([[prefer-shadcn-components]], [[invoice-table-restyle]], [[page-header-glass-scroll]]).

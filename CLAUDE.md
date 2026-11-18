@@ -82,6 +82,10 @@ On a Windows checkout with `core.autocrlf=true`, git writes CRLF line endings wh
 - `vite.config.ts` runs `babel-plugin-react-compiler` through `vite-plugin-babel` on all JS/TS. Manual `memo`/`useMemo` is usually unnecessary, and code must follow the Rules of React or the compiler skips it.
 - Import alias: `~/*` → `app/*`.
 
+## Accounting (in progress)
+
+The accounting page (`/accounting`: money ledger, purchases, receipts and payments, cheques, cash and banks) is planned but not built. Read `.claude/plans/accounting-page.md` before working on it: it holds the agreed design, architecture and phase order, and its status line says which phase is next.
+
 ## design-sync (`.design-sync/`)
 
 The components are also exported as a design-system bundle (`window.RockFact`). Read `.design-sync/NOTES.md` before touching that pipeline. The main rule for app work: **when you add a default-exported component, add a re-export line to `.design-sync/default-exports.ts`**, or it is missing from the bundle. `.ds-sync/`, `ds-bundle/` and `.design-sync/.cache/` are generated and gitignored.

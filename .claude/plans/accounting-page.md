@@ -1,0 +1,246 @@
+# Accounting page (حسابداری) — plan
+
+> **Status (2026-11-18):** approved. Nothing has been built yet.
+> **Next step:** Phase 0 (mockups on a Design canvas).
+> Each phase is a separate step the user reviews and approves; the user approves every code diff ([review-diffs-before-writing](../memory/review-diffs-before-writing.md)).
+> Update this status line as phases land.
+
+## Context
+
+Rock Fact has invoices, customers and a five-warehouse stock log, but nothing for money. The home card «حساب داری» points to `/cargo`, which has no route. The user wants one page that handles the company's accounting:
+- purchase documents that bring goods into the warehouses (stock may change **only** through a written document),
+- company-use purchases (expenses),
+- customer payments,
+- cheques.
+
+The page gets its own Zustand stores that talk to the warehouse, invoice and customer stores. Files stay small and component-based, built from shadcn, `motion`, `DataTable` and `floating-table`.
+
+Earlier decisions this builds on:
+- Income is counted as cash received.
+- Payments are recorded later against saved invoices, can be partial, and never block anything.
+- Every invoice buyer becomes a customer.
+- Documents are never deleted; an edit reverses and re-applies.
+- The frontend data model becomes the backend schema.
+
+## What the brief was missing
+
+These are now part of the plan:
+1. **Cash boxes and bank accounts** (صندوق و بانک): every rial in or out needs an account. These are records of the company's *existing* cash box and real bank accounts, typed in once so a receipt can say "paid into Mellat …123". Nothing is opened at a bank.
+2. **The supplier side**: what we owe (payables) and the payments we make, not only customer receipts.
+3. **One balanced ledger** behind every document, so every balance is a sum and none is typed in.
+4. **The cheque lifecycle** (in hand → deposited → cleared, bounced or endorsed; issued → cleared or bounced), with due-date alerts and the Sayad ID (شناسه صیادی).
+5. **Opening balances** (افتتاحیه): the starting figures on the day the business begins using the app. The business already has stock, cash in the box, money in its banks, customers who owe from paper invoices, cheques in hand and debts to suppliers. These are entered once, in one form, by the highest access level only. Without them every balance starts at 0: a customer paying an old debt looks like an overpayment, and the first sale drives stock negative. This replaces today's "type the stock when creating an item".
+6. **Stock leaving without a sale**: internal use and breakage need a document (حواله مصرف).
+7. **Gating stock corrections**: today any user can press «اصلاح».
+8. **Payments ↔ invoices**: the «دریافتی» field would double-count against real receipts.
+9. **Purchase details**:
+   - unit cost per line,
+   - freight (کرایه حمل),
+   - the supplier's own invoice number,
+   - VAT.
+10. **Numbering per document type.**
+11. **Wages and owner withdrawals.** Wages are an expense paid to a `کارمند`. Owner withdrawals are later work: they are equity, not an expense.
+12. **Attachments** (a photo of the paper bill): later, once the backend has file storage.
+13. **Check with the accountant:** `computePaymentTotals` (`app/store/helper.ts`) applies VAT *before* the discount.
+14. **Duplicated code:** the tab shell is copied in three routes. Extract it before adding a fourth copy.
+
+## Decisions (the user's answers, 2026-11-13)
+
+| Topic | Decision |
+|---|---|
+| Money model | One balanced, append-only money ledger (double-entry underneath; staff never see debit/credit) |
+| Stock entry | Docs only. New warehouse items start at 0 (no stock field on create). «اصلاح» only for `can('adjustStock')`, still with a reason |
+| Cheques | A received cheque lowers the customer's debt at once; the bank and income grow on clearing; a bounce restores the debt |
+| «دریافتی» on invoices | Becomes a linked receipt: the cash box or bank is picked next to the field, and an invoice edit updates it |
+| Tabs | 5 tabs: خلاصه · خرید و هزینه · دریافت و پرداخت · چک‌ها · صندوق و بانک |
+| Purchase doc | One type per doc: stone / block / goods (misc, raw) / expense; tables reuse the invoice column sets |
+| Suppliers | People in the customer list (role تامین‌کننده). A purchase auto-creates them with the ID optional. A cash expense paid in full needs no supplier |
+| Charts | shadcn `chart` (adds recharts) |
+| Opening balances | Kept: a one-time form for the highest access level (Phase 9) |
+
+## Architecture
+
+### The ledger (`app/store/accounting/sections/ledger.ts`)
+
+```ts
+type LedgerAccount =
+  | { kind: 'cash' | 'bank'; id: string }   // MoneyAccount
+  | { kind: 'person'; id: string }          // Customer id (customer/supplier/employee)
+  | { kind: 'expense'; id: string }         // ExpenseCategory
+  | { kind: 'inventory'; id: WarehouseId }  // goods bought, at cost
+  | { kind: 'chequesReceived' } | { kind: 'chequesIssued' }
+  | { kind: 'sales' } | { kind: 'opening' };
+
+type DocRef = { type: 'invoice' | 'purchase' | 'receipt' | 'payment'
+                     | 'chequeStep' | 'transfer' | 'opening' | 'consumption'; id: string };
+
+type LedgerEntry = { id; account: LedgerAccount; delta: string /* + debit, − credit */;
+                     ref: DocRef; note: string; date: string /* ISO */ };
+```
+
+- **One action, `postDocument(ref, lines)`.** It refuses lines that don't sum to 0. It reads what `ref` already holds per account. If that differs from the new lines, it appends a reversal of the held amounts and then the new lines. It never edits or deletes an entry, the same pattern as `setInvoiceStock`.
+- **A generic `restate(held, wanted)` helper** in `app/lib/ledger.ts` does that diff. The warehouse uses it too (Phase 3), so the logic exists once.
+- **Balances are selectors** in `helpers/balances.ts`:
+  - `balanceOf(entries, account)`;
+  - a person's balance: + means they owe us, − means we owe them;
+  - cash on hand, cheques in hand, and this month's in/out.
+
+### What each document posts
+
+| Document | Ledger lines | Stock |
+|---|---|---|
+| Sales invoice (from `saveInvoice`) | person +total, sales −total; received part: cash/bank +r, person −r | unchanged (`setInvoiceStock`) |
+| Pre-invoice with «دریافتی» | cash/bank +r, person −r (an advance, بیعانه) | none |
+| Purchase (stone/block/goods) | inventory +total, supplier −total; paid now: supplier +p, cash/bank −p | 'purchase' movements in |
+| Expense | expense category +total, supplier or cash −total (paid now as above) | none |
+| Receipt | cash/bank (or chequesReceived per cheque) +, person − | — |
+| Payment | person +, cash/bank (or chequesIssued, or chequesReceived for an endorsed cheque) − | — |
+| Cheque step | clear: bank +, chequesReceived −; bounce: person +, chequesReceived − (issued cheques mirror this) | — |
+| Transfer between accounts | to +, from − | — |
+| Opening balances (admin) | each account ±, opening ∓ | 'opening' movements |
+| Consumption (حواله مصرف) | expense +cost, inventory −cost | 'consumption' movements out |
+
+### Accounting store (`app/store/accounting/`, sliced like the warehouse store)
+
+- `types.ts`: the store type is an intersection of the slice types.
+- `useAccounting.ts`: one `create()` that spreads the slices.
+- `sections/`, each a `StateCreator`:
+  - `ledger.ts`: entries and `postDocument`.
+  - `treasury.ts`: `moneyAccounts` (seeded «صندوق اصلی», id '1'), add/update/deactivate (an account that has been used is never deleted), `transferMoney`.
+  - `categories.ts`: expense categories with a fixed-id seed: حقوق و دستمزد، اجاره، آب و برق و گاز، حمل و نقل، تعمیر و نگهداری، سوخت، پذیرایی، ملزومات مصرفی، سایر.
+  - `purchases.ts`: `purchases` and `savePurchase(doc, id?) → SaveResult`, with the same shape as `saveInvoice`: validate first, then write.
+  - `purchaseDraft.ts`: the editor's working doc and its line actions, including derive (area/volume/total).
+  - `money.ts`: receipts and payments (`MoneyDoc`: person, date, instruments [cash | transfer | new cheque | endorse cheque], allocations [{ docId, amount }], notes) and `saveMoneyDoc`.
+  - `cheques.ts`: `Cheque` (direction, sayadId, serial, bank, drawer, amount, dueDate, personId, status, an append-only `steps[]`) and `moveCheque(id, step)`. Only the moves valid for the current status are allowed.
+  - `numbering.ts`: one counter per doc type; a blank number takes the next one, as invoices do.
+  - `navigation.ts`: the active tab, each tab's view (`list | view | edit | create`), filters and page.
+- `helpers/`:
+  - `purchases.ts`: `purchaseProblems`, `purchaseLines`, `purchaseStock`.
+  - `money.ts`, `cheques.ts`, `balances.ts`, `format.ts`.
+
+### Links to the rest of the app
+
+- **Warehouse** (Phase 3):
+  - `setInvoiceStock` becomes `setDocumentStock(ref, changes)`, built on `restate`; the invoice call site keeps working.
+  - `StockMovementRef.type` gains `'purchase' | 'opening' | 'consumption'`.
+  - `StockCard` names the document and its number.
+  - `ItemForm` hides `stock: true` fields when creating, and «اصلاح» renders only if `can('adjustStock')`.
+- **Invoices:**
+  - `saveInvoice` also calls `postDocument({ type: 'invoice', id }, invoiceLines(saved))`.
+  - `InvoiceFormData` gains `receivedAccountId` (`''` means the default cash box), with a small account select next to «دریافتی».
+  - The saved-invoice view gets «ثبت دریافت», which opens the receipt dialog with the customer and that invoice filled in.
+- **Customers:**
+  - A shared `PersonPicker` (`SuggestInput` over the customers) is used for suppliers and payees.
+  - A new supplier is built with `customerFromBuyer`-style code, `accountRole: 'تامین‌کننده'`, ID optional (a supplier variant of `newCustomerProblems`).
+- **Permissions:** `app/lib/permissions.ts` `Permission` gains `'adjustStock' | 'editAccountingDoc' | 'enterOpeningBalances'`.
+- **Routing:**
+  - an `ACCOUNTING = '/accounting'` constant;
+  - a route in `app/routes.ts`;
+  - the home card «حساب داری» in `HomeConst.tsx` points to it instead of `CARGO`.
+
+## Page and design
+
+The page uses the established look: the glass `PageHeader`, the scroll box with `pt-16 md:pt-20 lg:pt-24` (no sticky tabs), the cream tab track with a white bronze segment, gradient card title bars, floating rows with the segmented track header, the dark `TotalBar`, and the brand gold/bronze. In money is gold `#b7832a` and out money is blue `#3a6ea5` (both already validated).
+
+- **خلاصه** (Overview):
+  - Five KPI tiles: صندوق, بانک‌ها, چک‌های نزد ما, طلب از اشخاص, بدهی به اشخاص. They fade in staggered with `motion`.
+  - «سررسید چک‌ها», the next 14 days in and out, with "N days left" badges.
+  - This month's in/out bar chart (shadcn `chart`).
+  - Quick action buttons: + خرید, + هزینه, + دریافت, + پرداخت.
+  - Latest documents in a compact `DataTable`.
+- **خرید و هزینه** (Purchases & expenses):
+  - `ListHeader` with search, a segmented type filter, the existing `DateFilterPopover` and a «سند جدید» button.
+  - The editor swaps in with `AnimatePresence`, as in the invoices tab. It has:
+    - a type `SegmentedControl` (سنگ | کوپ | کالا و مواد | هزینه);
+    - a header card (supplier, their number, date, target warehouse);
+    - the items in `InvoiceTableCard` + `FloatingTable track`, with `STONE_COLUMNS` / `BLOCK_COLUMNS` reused and a goods/expense column set like the services table;
+    - extra costs (freight);
+    - the `TotalBar`;
+    - a settlement card (paid now from an account, and the remainder owed).
+  - Saving asks for confirmation because it changes stock.
+  - New items: the line picker offers «کالای جدید», which opens the existing warehouse `ItemDialog` in create mode. A purchased block row creates its block item on save, because each block is unique.
+- **دریافت و پرداخت** (Receipts & payments):
+  - A list with a direction filter.
+  - The dialog has a person, a date, and instrument rows, each picking cash, transfer or cheque with a segmented control.
+  - It lists the person's open invoices or purchases with what remains on each, plus «تسویه خودکار» (oldest first). Whatever is left over stays علی‌الحساب (on account).
+- **چک‌ها** (Cheques):
+  - A list with a received/issued segmented filter, a status filter, coloured status `Badge`s and due chips.
+  - The row dialog shows the details, a step timeline (staggered with `motion`), and only the actions valid now: واگذاری به بانک، وصول، برگشت، خرج، عودت.
+- **صندوق و بانک** (Cash & banks):
+  - A grid of account cards, each with its balance and last movement.
+  - An account statement with a running balance, modelled on `StockCard`.
+  - A transfer dialog and an add-account dialog.
+- **Phones:**
+  - `DataTable` cards and the existing mobile tab chips.
+  - Forms in one column.
+  - Purchase lines use the row-card pattern, reusing the generic `invoice/row-cards` pieces (`RowCard`, `NumberField`, `PriceStrip`) and generalising any piece that is invoice-bound rather than copying it.
+
+### File layout (aim ≤ ~150 lines per file, one component per file)
+
+```
+app/components/page-tabs/      PageTabs.tsx, MobilePageTabs.tsx, AnimatedSections.tsx   (shared shell)
+app/routes/accounting/index.tsx   thin: PageHeader + PageTabs + AnimatedSections
+app/components/accounting/
+  common.tsx                     ACCOUNTING_SECTIONS + icons
+  shared/   PersonPicker, AccountSelect, MoneyAmount, DocTypeBadge, SettlementCard
+  overview/ KpiTiles, KpiTile, DueCheques, MonthChart, QuickActions, RecentDocs
+  purchases/ PurchasesSection, PurchasesList, columns, PurchaseEditor, PurchaseHeaderCard,
+             lines/{StoneLines, BlockLines, GoodsLines, ExpenseLines, LineRow…}, PurchaseView
+  money/    MoneySection, MoneyList, columns, MoneyDialog, InstrumentRow, AllocationList
+  cheques/  ChequesSection, ChequesList, columns, ChequeDialog, ChequeTimeline, ChequeActions
+  treasury/ TreasurySection, AccountCard, AccountDialog, AccountStatement, TransferDialog
+app/store/accounting/  (as above)
+app/lib/ledger.ts      restate()
+```
+
+The only new shadcn primitive is `chart`. It is added with the CLI, and the known quirks get cleaned up: restore `package.json`/`yarn.lock`, then add only `recharts`. Ask before adding any other primitive. Every new default export gets a line in `.design-sync/default-exports.ts`.
+
+## Phases (each one is a separate step the user reviews and approves)
+
+0. **Mockups.** A Design canvas with the overview, purchase editor, receipt dialog, cheque list/timeline and cash & banks. The user picks and adjusts before any UI code.
+1. **Shared tab shell.**
+   - Build `page-tabs/`, then move receipts and warehouse onto it as two small diffs (settings only if the user wants; its track differs slightly).
+   - Add the accounting route, the constant, the home card and five empty sections.
+2. **Store foundations.**
+   - Types, the ledger with `postDocument`, treasury, categories, numbering, navigation.
+   - `restate` and the new permissions.
+   - No UI.
+3. **Warehouse rule.**
+   - `setDocumentStock`.
+   - Stock hidden on create.
+   - «اصلاح» behind `can('adjustStock')`.
+   - The new ref types and the stock-card labels.
+4. **Purchases & expenses** tab: list, editor (4 types), view; posts stock and ledger; supplier auto-create. Decided in this phase: whether a purchase updates the item's `purchasePrice` (the last price).
+5. **Cash & banks** tab: accounts, statement, transfers.
+6. **Receipts & payments.**
+   - Sales and pre-invoices post to the ledger, and «دریافتی» gets its account select.
+   - Allocations.
+   - «ثبت دریافت» on the saved-invoice view.
+7. **Cheques**: received and issued, registered inside receipts and payments, the step actions, the due list.
+8. **Overview**: KPI tiles, due cheques, chart, quick actions, recent docs.
+9. **Opening balances and حواله مصرف** (consumption from misc/raw).
+   - Opening balances: a one-time form for the highest access level, with the starting stock per item, cash box and bank balances, what each person owes or is owed, and the cheques in hand or issued.
+   - Until this phase lands, admins can still enter starting stock through «اصلاح».
+
+After each phase:
+- update this file's status line,
+- update CLAUDE.md (turn the «Accounting (in progress)» pointer into a real section),
+- update the `accounting-design` memory,
+- run `graphify update .`.
+
+## Verification
+
+- `yarn typecheck` after every phase. Format-check only the touched files: `yarn prettier --check --end-of-line auto <files>`.
+- A vite-node script against the real stores (as for the stock log) that checks:
+  - every document's entries sum to 0;
+  - each account's balance equals the sum of its entries after save → edit → re-save;
+  - each item's stock equals the sum of its movements;
+  - editing a purchase returns its stock and takes it again;
+  - a bounced cheque restores the person's balance;
+  - a sales invoice with «دریافتی» moves the cash box.
+- `yarn dev` (http://localhost:5173), click through:
+  1. A purchase raises stock, and the stock card shows «خرید #n».
+  2. A receipt with a cheque lowers the customer's balance, and clearing it raises the bank.
+  3. The overview tiles match the statements.
+  4. Repeat at phone width.
+- `yarn build` once at the end of Phase 1 and Phase 8 (the chart is client-only, so check SSR).
