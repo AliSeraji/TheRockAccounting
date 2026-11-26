@@ -1,5 +1,13 @@
 import type { StateCreator } from 'zustand';
-import type { AccountingStore, NavigationSlice } from '../types';
+import type { AccountingStore, ListFilters, NavigationSlice } from '../types';
+import { DEFAULT_CASH_ID } from '../helpers/treasury';
+
+const NO_FILTERS: ListFilters = {
+  search: '',
+  date: 'all',
+  dateFrom: '',
+  dateTo: '',
+};
 
 export const createNavigationSlice: StateCreator<
   AccountingStore,
@@ -9,4 +17,34 @@ export const createNavigationSlice: StateCreator<
 > = (set) => ({
   activeTab: 'overview',
   setActiveTab: (id) => set({ activeTab: id }),
+
+  views: {
+    purchases: { mode: 'list' },
+    money: { mode: 'list' },
+    cheques: { mode: 'list' },
+  },
+  setView: (tab, view) =>
+    set((state) => ({ views: { ...state.views, [tab]: view } })),
+
+  filters: {
+    purchases: NO_FILTERS,
+    money: NO_FILTERS,
+    cheques: NO_FILTERS,
+    treasury: NO_FILTERS,
+  },
+  setFilters: (tab, filters) =>
+    set((state) => ({
+      filters: {
+        ...state.filters,
+        [tab]: { ...state.filters[tab], ...filters },
+      },
+      pages: { ...state.pages, [tab]: 1 },
+    })),
+
+  pages: { purchases: 1, money: 1, cheques: 1, treasury: 1 },
+  setPage: (tab, page) =>
+    set((state) => ({ pages: { ...state.pages, [tab]: page } })),
+
+  statementAccountId: DEFAULT_CASH_ID,
+  openStatement: (id) => set({ statementAccountId: id }),
 });

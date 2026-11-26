@@ -97,7 +97,18 @@ Read `.claude/plans/accounting-page.md` before working on the accounting page. I
 
 - `/accounting` (`ACCOUNTING` in `routes/constants.ts`, linked from the home card «حساب داری») is a tabbed page on the `page-tabs/` shell. Its tabs, defined by `ACCOUNTING_SECTIONS` in `components/accounting/common.tsx`, are `overview`, `purchases`, `money`, `cheques` and `treasury`. The desktop track is centred and capped at 900px.
 - Each tab's section is `components/accounting/<tab>/<Tab>Section.tsx`. Until a phase builds one, it renders `shared/SectionPlaceholder`.
-- `store/accounting/` is sliced like the warehouse store. So far it has only `sections/navigation.ts` (`activeTab`). Phase 2 adds the ledger, treasury, categories, numbering and the per-tab views.
+- `store/accounting/` is sliced like the warehouse store. Its types are in `types/`, with `index.ts` re-exporting `ledger`, `treasury` and `navigation`. It has five slices.
+  - **Ledger** (`entries`, `postDocument(ref, date, lines)`). The money ledger is append-only, like the stock log:
+    - Each entry is a signed `delta` on a `LedgerAccount`: `money`, `person`, `expense`, `inventory`, `chequesReceived`, `chequesIssued`, `sales` or `opening`.
+    - Each entry carries a `DocRef`, the document's Jalali `date` and a `reversal` flag.
+    - A document's lines must sum to zero, or nothing is written.
+    - Re-posting a document goes through `restate` (`lib/ledger.ts`): it reverses what the document held, per account and date, then appends the new lines. Entries are never edited or deleted.
+    - A document this store saves builds its entries with `helpers/ledger.ts` `entriesToPost` and writes them in the **same** `set()` as the document and its number (see `saveTransfer`).
+  - **Treasury**: `moneyAccounts`, a cash box or bank whose `kind` is fixed once created. `DEFAULT_CASH_ID` «صندوق اصلی» can't be deactivated, and accounts are never deleted. Also `transfers` and `saveTransfer(draft, id?)`; editing a transfer needs `can('editAccountingDoc')`.
+  - **Expense categories**: a fixed-id seed; `normalizeName` refuses duplicates.
+  - **Numbering**: `counters` per `NumberSeries`, always automatic (`takeNumber`).
+  - **Navigation**: `activeTab`, and per tab `views` (`list | view | edit | create`), `filters` (search and date so far) and `pages`, plus `statementAccountId`.
+- Balances are never stored. `helpers/balances.ts` (`balanceOf`, `personBalance`, `moneyTotals`, `personTotals`, `chequesInHand`, `moneyInOut`) are plain functions over `entries`: select `entries` and call them in render.
 
 ## design-sync (`.design-sync/`)
 

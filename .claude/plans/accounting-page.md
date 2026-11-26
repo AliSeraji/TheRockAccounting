@@ -1,10 +1,16 @@
 # Accounting page (حسابداری) — plan
 
-> **Status (2026-11-26):** Phases 0 and 1 done and pushed to `origin/receipts`.
+> **Status (2026-11-26):** Phases 0, 1 and 2 are done. Phases 0–1 are pushed to `origin/receipts`; Phase 2 is not committed yet.
 > - Phase 0: the user approved the mockups (see "Phase 0 outcome" below).
-> - Phase 1: the shared `components/page-tabs/` shell. Receipt issue and warehouse moved onto it, and their old `Tablist/` folders were deleted. `/accounting` has its route, constant, home card and five placeholder sections, and `store/accounting/` holds only `navigation`.
+> - Phase 1: the shared `components/page-tabs/` shell. Receipt issue and warehouse moved onto it, and their old `Tablist/` folders were deleted. `/accounting` has its route, constant, home card and five placeholder sections.
+> - Phase 2: `lib/ledger.ts` (`restate`), the new permissions, and in `store/accounting/`:
+>   - a `types/` folder (ledger, treasury, navigation, index);
+>   - slices: ledger, treasury (accounts and numbered transfers), categories, numbering, navigation (views, filters, pages, statement account);
+>   - `helpers/` (ledger, balances, treasury).
 >
-> **Next step:** Phase 2 (store foundations, no UI).
+>   A vite-node script against the real store passed 52 checks. See "Phase 2 notes" under Architecture.
+>
+> **Next step:** Phase 3 (warehouse rule).
 > Each phase is a separate step the user reviews and approves; the user approves every code diff ([review-diffs-before-writing](../memory/review-diffs-before-writing.md)).
 > Update this status line as phases land.
 
@@ -88,6 +94,17 @@ type LedgerEntry = { id; account: LedgerAccount; delta: string /* + debit, − c
   - a person's balance: + means they owe us, − means we owe them;
   - cash on hand, cheques in hand, and this month's in/out.
 
+**Phase 2 notes** (where the build differs from the sketch above; the code is the reference):
+- **Money accounts:** the ledger has one `{ kind: 'money', id }` account kind instead of `cash` / `bank`. The `MoneyAccount` record says which kind it is (fixed once created), and `moneyTotals` splits cash from bank.
+- **Entry fields:** every entry carries the document's Jalali `date`, a `reversal` flag and `postedAt`.
+- **`postDocument(ref, date, lines)`:** restating keys on account + date. When an edit changes the date, the reversal keeps the old date, so the old month nets to zero.
+- **Saving inside this store:** documents this store saves build their entries with `entriesToPost` and write them in the same `set()` as the document and its number. `postDocument` is for outside callers such as invoices.
+- **Transfers:** `transferMoney` became `saveTransfer(draft, id?) → DocSaveResult`. Transfers are numbered documents in `transfers`. Editing one needs `can('editAccountingDoc')`.
+- **Numbers:** they are always automatic (the canvas shows «(خودکار)»), so `takeNumber` simply counts up per series. Expenses have their own series.
+- **`DEFAULT_CASH_ID = '1'`** («صندوق اصلی») can't be deactivated.
+- **Balance helpers:** they are plain functions over `entries`, called in render, not store selectors. `moneyInOut` counts each document's net change to money accounts once, and leaves out transfers and opening balances.
+- **Navigation:** filters are only the shared ones (search and date). Each tab adds its own when it is built. `DocView` has no create preset (receipt vs payment, purchase type) yet; Phases 4 and 6 add one if needed.
+
 ### What each document posts
 
 | Document | Ledger lines | Stock |
@@ -105,11 +122,11 @@ type LedgerEntry = { id; account: LedgerAccount; delta: string /* + debit, − c
 
 ### Accounting store (`app/store/accounting/`, sliced like the warehouse store)
 
-- `types.ts`: the store type is an intersection of the slice types.
+- `types/` (`index.ts` re-exports `ledger.ts`, `treasury.ts` and `navigation.ts`): the store type is an intersection of the slice types.
 - `useAccounting.ts`: one `create()` that spreads the slices.
 - `sections/`, each a `StateCreator`:
   - `ledger.ts`: entries and `postDocument`.
-  - `treasury.ts`: `moneyAccounts` (seeded «صندوق اصلی», id '1'), add/update/deactivate (an account that has been used is never deleted), `transferMoney`.
+  - `treasury.ts`: `moneyAccounts` (seeded «صندوق اصلی», id '1'), add/update/deactivate (an account that has been used is never deleted), `transfers` and `saveTransfer`.
   - `categories.ts`: expense categories with a fixed-id seed: حقوق و دستمزد، اجاره، آب و برق و گاز، حمل و نقل، تعمیر و نگهداری، سوخت، پذیرایی، ملزومات مصرفی، سایر.
   - `purchases.ts`: `purchases` and `savePurchase(doc, id?) → SaveResult`, with the same shape as `saveInvoice`: validate first, then write.
   - `purchaseDraft.ts`: the editor's working doc and its line actions, including derive (area/volume/total).
