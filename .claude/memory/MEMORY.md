@@ -3,7 +3,7 @@
 - [Invoice tablist Option C trial](invoice-tablist-option-c-trial.md) — restyle on trial; git blob hash to revert
 - [Block invoice + invoice list](block-invoice-tab.md) — 2026-10-08 block invoice, submit/list/detail/edit flow, user's choices vs my defaults
 - [Backend readiness + stock plan](backend-readiness.md) — 5-point plan for stock changes before backend (ledger, sales-only, ids done, event actions, NUMERIC)
-- [Accounting page design](accounting-design.md) — plan approved 2026-11-18 in .claude/plans/accounting-page.md; next is Phase 0 mockups
+- [Accounting page design](accounting-design.md) — plan in .claude/plans/accounting-page.md; Phases 0–1 done and pushed 2026-11-26; next Phase 2 (store foundations) on the user's desktop PC, checklist inside
 - [Page header glass scroll](page-header-glass-scroll.md) — chosen 2026-10-29: tabs+content scroll under glass PageHeader, no sticky tabs; mobile header 25% shorter
 - [Invoices editable, never deleted](invoices-editable-never-deleted.md) — 2026-11-02: sales invoices editable (future: highest access level only via `can()`), edits return+resell stock, no delete ever
 - [Invoice add-row footer](invoice-add-row-footer.md) — chosen 2026-10-30: add-row button in card footer bottom-left (AddRowFooter), not in totals row; delete column bordered
@@ -11,4 +11,5 @@
 - [Field style redesign](field-style-redesign.md) — 2026-11-05 dropdown/search/input restyle: user picked G (segmented) + changes; mobile filters must stay unchanged
 - [Prefer shadcn components](prefer-shadcn-components.md) — use ui/ primitives (Button, Card, Badge…), reuse shared components, no copied code; shadcn CLI quirks
 - [Invoice table restyle](invoice-table-restyle.md) — 2026-11-08 desktop floating rows (mockup D) on invoice tables, saved view and all lists; desktop only; shared floating-table/
-- [Units written out](units-written-out.md) — write «مترمربع», not «م²», in UI labels and totals
+- [Units written out](units-written-out.md) — full words everywhere, phone and mockups too: «مترمربع» not «م²», «سانتی‌متر» not «سانت»
+- [Scroll lag = GPU choice](scroll-lag-gpu.md) — 2026-11-26 Chrome lag was Windows using the Intel iGPU; set Chrome to the RTX. Not an app bug; check chrome://gpu first

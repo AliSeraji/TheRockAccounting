@@ -9,8 +9,8 @@ import {
   FileCheck2,
 } from 'lucide-react';
 import {
+  ACCOUNTING,
   CUSTOMER_REGISTER,
-  CARGO,
   PRIVATE_INVOICE,
   PURCHASE_REG,
   RECEIPT_ISSUE,
@@ -45,7 +45,7 @@ export const dashboardItems = [
     icon: DollarSign,
     color: 'bg-brand-950',
     description: 'مدیریت حساب‌ها و امور مالی',
-    to: CARGO,
+    to: ACCOUNTING,
   },
   {
     title: 'گزارشات',

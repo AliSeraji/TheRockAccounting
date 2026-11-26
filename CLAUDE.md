@@ -51,7 +51,12 @@ On a Windows checkout with `core.autocrlf=true`, git writes CRLF line endings wh
 
 ### Tabbed pages and tables
 
-- **Tabbed pages** (receipt issue at `/issue_receipt`, warehouse, settings) follow one pattern. A `common.tsx` holds a `*_SECTIONS` descriptor array with id, title, desc and a lucide `iconName`. A store holds the active section. `Tablist/index.tsx` (desktop) and `Tablist/mobile.tsx` are switched by `useIsMobile()`. The route maps section ids to components in `SECTION_COMPONENTS` and animates between them with `motion`. The receipt-issue tabs are `invoice` (stone draft), `block` (block draft, wrapped in `InvoiceStoreContext`) and `list` (`InvoicesSection`: list, detail or editor).
+- **Tabbed pages** (receipt issue at `/issue_receipt`, warehouse, accounting) share the shell in `components/page-tabs/`. Each page has:
+  - a `*_SECTIONS` array in its `common.tsx`, turned into `PageTab`s (`{ id, title, icon, badge?, muted? }`);
+  - a store holding the active tab;
+  - a route that renders `PageTabs` (desktop track, which switches itself to `MobilePageTabs` on phones; `className` boxes the desktop track) and `AnimatedSections`, which maps ids to `SECTION_COMPONENTS` and slides between them with `motion`.
+
+  The warehouse marks a disabled warehouse through `badge`/`muted`. The receipt-issue tabs are `invoice` (stone draft), `block` (block draft, wrapped in `InvoiceStoreContext`) and `list` (`InvoicesSection`: list, detail or editor). Settings still has its own `settings/Tablist`, whose track differs.
 - **Lists** (customers, warehouse, invoices) use the generic `components/data-table/DataTable`. Each feature defines `DataTableColumn<T>[]` in its own `columns.tsx`. The `mobile` role on each column places its value on the stacked card that replaces the table on phones.
 - Their card header is `data-table/ListHeader` (title, count, search, `ListFilter[]`, optional add button). Below `md` the filters move into `FilterSheet`, a bottom sheet, with chips for the active ones. A filter's first option means "all".
 - Confirmation and error dialogs across features reuse `components/warehouse/Alert.tsx` (`variant`, `onConfirm`). Every delete asks for confirmation first with a `warning` Alert, as `warehouse/ItemDialog.tsx` and `customers/CustomerForm.tsx` do.
@@ -82,9 +87,17 @@ On a Windows checkout with `core.autocrlf=true`, git writes CRLF line endings wh
 - `vite.config.ts` runs `babel-plugin-react-compiler` through `vite-plugin-babel` on all JS/TS. Manual `memo`/`useMemo` is usually unnecessary, and code must follow the Rules of React or the compiler skips it.
 - Import alias: `~/*` → `app/*`.
 
+## Project memory (`.claude/memory/`)
+
+The project's working notes travel with the repo, because the work moves between machines and the per-user memory folder doesn't. At the start of a session, read `.claude/memory/MEMORY.md` (the index) and then the notes that matter for the task. Several hold the user's standing preferences: `review-diffs-before-writing`, `units-written-out` and `prefer-shadcn-components`. Save new memories there too, in the same format: one fact per file with frontmatter, and a one-line pointer in `MEMORY.md`.
+
 ## Accounting (in progress)
 
-The accounting page (`/accounting`: money ledger, purchases, receipts and payments, cheques, cash and banks) is planned but not built. Read `.claude/plans/accounting-page.md` before working on it: it holds the agreed design, architecture and phase order, and its status line says which phase is next.
+Read `.claude/plans/accounting-page.md` before working on the accounting page. It holds the agreed design, the architecture and the phase order, its status line says which phase is next, and its "Phase 0 outcome" section links the approved design canvas.
+
+- `/accounting` (`ACCOUNTING` in `routes/constants.ts`, linked from the home card «حساب داری») is a tabbed page on the `page-tabs/` shell. Its tabs, defined by `ACCOUNTING_SECTIONS` in `components/accounting/common.tsx`, are `overview`, `purchases`, `money`, `cheques` and `treasury`. The desktop track is centred and capped at 900px.
+- Each tab's section is `components/accounting/<tab>/<Tab>Section.tsx`. Until a phase builds one, it renders `shared/SectionPlaceholder`.
+- `store/accounting/` is sliced like the warehouse store. So far it has only `sections/navigation.ts` (`activeTab`). Phase 2 adds the ledger, treasury, categories, numbering and the per-tab views.
 
 ## design-sync (`.design-sync/`)
 

@@ -1,7 +1,10 @@
 # Accounting page (حسابداری) — plan
 
-> **Status (2026-11-18):** approved. Nothing has been built yet.
-> **Next step:** Phase 0 (mockups on a Design canvas).
+> **Status (2026-11-26):** Phases 0 and 1 done and pushed to `origin/receipts`.
+> - Phase 0: the user approved the mockups (see "Phase 0 outcome" below).
+> - Phase 1: the shared `components/page-tabs/` shell. Receipt issue and warehouse moved onto it, and their old `Tablist/` folders were deleted. `/accounting` has its route, constant, home card and five placeholder sections, and `store/accounting/` holds only `navigation`.
+>
+> **Next step:** Phase 2 (store foundations, no UI).
 > Each phase is a separate step the user reviews and approves; the user approves every code diff ([review-diffs-before-writing](../memory/review-diffs-before-writing.md)).
 > Update this status line as phases land.
 
@@ -194,6 +197,33 @@ app/lib/ledger.ts      restate()
 ```
 
 The only new shadcn primitive is `chart`. It is added with the CLI, and the known quirks get cleaned up: restore `package.json`/`yarn.lock`, then add only `recharts`. Ask before adding any other primitive. Every new default export gets a line in `.design-sync/default-exports.ts`.
+
+## Phase 0 outcome (approved 2026-11-20)
+
+Canvas: https://claude.ai/artifact/RbCX6EAJepv8CBP9TXb5xs (18 artboards, desktop and phone). Build to it. Where it differs from the sections above, it wins:
+
+- **Tabs:** desktop copies `receipt_issue/Tablist` (cream `#f6f1e7` track, equal tabs with icons), centred, `max-w` about 900px. Icons: LayoutDashboard, ShoppingCart, ArrowLeftRight, Banknote, Landmark. Phones copy `Tablist/mobile.tsx`.
+- **Lists:** every list is `DataTable` with the segmented track header, floating rows and `TablePagination floating`. Phones use `DataTableCard` and the plain paginator. List headers are `ListHeader`. No visible scrollbars.
+- **Colours:**
+  - Gold `#b7832a` (in) and blue `#3a6ea5` (out) are **only** for amounts and the chart. As text they become `#7a531a` and `#2e5a88`.
+  - Buttons, debt and settlement boxes, and dialog icons use bronze and cream: `#96733a`, `#f9f2e6`, `#5e4126`.
+- **Units:** written in full words everywhere: «مترمربع», «مترمکعب», «سانتی‌متر».
+- **Overview:** the 5 KPI tiles, then a strip of four buttons («خرید» filled bronze; هزینه، دریافت، پرداخت outlined with bronze icons), then due cheques and the 6-month chart, then the latest documents. It has no header dropdown, so `PageHeader` needs no change.
+- **Purchases editor:** a type switch with four modes, sharing the header card, the settlement card, `TotalBar` and the confirmation. The header chip reads «شماره سند: خرید #۳۹ (خودکار)».
+  - **Stone:** a warehouse select (main or secondary) and the stone columns with «بهای خرید».
+  - **Block:** the warehouse is fixed to `block`. `BLOCK_COLUMNS` priced «بهای هر مترمکعب». Each row is a «کوپ جدید» with an automatic code. The totals show volume and weight.
+  - **Goods:** a switch between misc and raw. Columns: کد، شرح کالا، واحد (from the item)، مقدار، بهای واحد، مبلغ کل.
+  - **Expense:** no warehouse. The party and the bill number are optional. Columns: دسته هزینه، شرح، مبلغ. No freight or VAT. Without a party the expense must be paid in full now. It has its own number series (هزینه #n).
+- **Receipts & payments:** the tab is a list (this month in/out, the unallocated total, two bronze «دریافت جدید / پرداخت جدید» buttons). The dialogs open from it.
+  - The receipt dialog offers نقد / واریز / چک.
+  - The payment dialog offers نقد / واریز / چک صادره / خرج چک. «خرج چک» picks a cheque «نزد ما», and its amount can't be edited.
+  - Allocation fills itself oldest-first and stays editable. It has no «تسویه خودکار» button. The rest is علی‌الحساب.
+  - On phones these are full-screen forms with a footer (summary and save) that stays on screen.
+- **Cheques:** a list with a received/issued switch and the details: a dialog on desktop, a bottom `Sheet` on phones. The details show a timeline and only the actions valid now.
+- **Cash & banks:**
+  - Account cards, then a statement with a running balance, and a transfer.
+  - The new-account dialog has a cash box / bank switch; the bank; the branch (optional); a display name; the account number; the card number (optional); and the IBAN (optional).
+  - It has **no balance field**: balances come only from opening balances and documents.
 
 ## Phases (each one is a separate step the user reviews and approves)
 

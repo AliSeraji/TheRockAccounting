@@ -1,18 +1,20 @@
-import { memo, useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import type { ReactNode } from 'react';
 import { Home } from 'lucide-react';
 import PageHeader from '~/components/ui/PageHeader';
 import { HOME } from '../constants';
-import WarehouseTablist from '~/components/warehouse/Tablist';
-import WarehouseMobileTablist from '~/components/warehouse/Tablist/mobile';
-import { WAREHOUSE_SECTIONS } from '~/components/warehouse/common';
+import PageTabs from '~/components/page-tabs/PageTabs';
+import AnimatedSections from '~/components/page-tabs/AnimatedSections';
+import type { PageTab } from '~/components/page-tabs/types';
+import {
+  ICONS_BY_NAME,
+  WAREHOUSE_SECTIONS,
+} from '~/components/warehouse/common';
 import StoneWarehouseSection from '~/components/warehouse/StoneWarehouseSection';
 import BlockWarehouseSection from '~/components/warehouse/BlockWarehouseSection';
 import MiscWarehouseSection from '~/components/warehouse/MiscWarehouseSection';
 import RawWarehouseSection from '~/components/warehouse/RawWarehouseSection';
 import { useWarehouseStore } from '~/store/warehouse/useWarehouse';
 import type { WarehouseId } from '~/store/warehouse/types';
-import { useIsMobile } from '~/hooks/use-mobile';
 
 const SECTION_COMPONENTS: Record<WarehouseId, () => ReactNode> = {
   main: () => <StoneWarehouseSection warehouse="main" />,
@@ -22,43 +24,19 @@ const SECTION_COMPONENTS: Record<WarehouseId, () => ReactNode> = {
   raw: () => <RawWarehouseSection />,
 };
 
-const TRANSITION = { duration: 0.28, ease: [0.4, 0, 0.2, 1] as const };
-
-const AnimatedSection = memo(function AnimatedSection(): ReactNode {
-  const activeId = useWarehouseStore((state) => state.activeWarehouse);
-
-  const currentIndex = useMemo(
-    () => WAREHOUSE_SECTIONS.findIndex((s) => s.id === activeId),
-    [activeId]
-  );
-
-  const prevIndexRef = useRef(currentIndex);
-  const direction = currentIndex >= prevIndexRef.current ? 1 : -1;
-
-  useEffect(() => {
-    prevIndexRef.current = currentIndex;
-  }, [currentIndex]);
-
-  const content = useMemo(() => SECTION_COMPONENTS[activeId](), [activeId]);
-
-  return (
-    <AnimatePresence mode="wait" custom={direction}>
-      <motion.div
-        key={activeId}
-        custom={direction}
-        initial={{ opacity: 0, x: direction * 40 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: direction * -40 }}
-        transition={TRANSITION}
-      >
-        {content}
-      </motion.div>
-    </AnimatePresence>
-  );
-});
-
 export default function Warehouse(): ReactNode {
-  const isMobile = useIsMobile();
+  const activeId = useWarehouseStore((state) => state.activeWarehouse);
+  const setActive = useWarehouseStore((state) => state.setActiveWarehouse);
+  const enabled = useWarehouseStore((state) => state.enabled);
+
+  // A disabled warehouse keeps its tab: a badge on desktop, faded on phones.
+  const tabs: PageTab<WarehouseId>[] = WAREHOUSE_SECTIONS.map((s) => ({
+    id: s.id,
+    title: s.title,
+    icon: ICONS_BY_NAME[s.iconName],
+    badge: enabled[s.id] ? undefined : 'غیرفعال',
+    muted: !enabled[s.id],
+  }));
 
   return (
     <div className="flex flex-col h-full relative font-vazirmatn" dir="rtl">
@@ -69,15 +47,18 @@ export default function Warehouse(): ReactNode {
         icon={<Home className="w-5 h-5 text-white" />}
       />
       <div className="flex-1 min-w-0 min-h-0 w-full overflow-y-auto overflow-x-hidden pt-16 md:pt-20 lg:pt-24">
-        {isMobile ? (
-          <WarehouseMobileTablist />
-        ) : (
-          <div className="px-4">
-            <WarehouseTablist />
-          </div>
-        )}
+        <PageTabs
+          tabs={tabs}
+          value={activeId}
+          onChange={setActive}
+          className="px-4"
+        />
         <div className="px-4 pt-5">
-          <AnimatedSection />
+          <AnimatedSections
+            tabs={tabs}
+            activeId={activeId}
+            sections={SECTION_COMPONENTS}
+          />
         </div>
       </div>
     </div>

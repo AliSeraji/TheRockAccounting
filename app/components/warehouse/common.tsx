@@ -8,11 +8,6 @@ import {
 } from 'lucide-react';
 import type { WarehouseId } from '~/store/warehouse/types';
 
-export const ACCENT: { from: string; to: string } = {
-  from: '#c6a469',
-  to: '#96733a',
-};
-
 export type WarehouseSectionDescriptor = {
   id: WarehouseId;
   title: string;

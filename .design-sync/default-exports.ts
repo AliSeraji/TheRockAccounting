@@ -73,8 +73,6 @@ export { default as InvoiceViewHeader } from '../app/components/invoices/Invoice
 export { default as InvoiceDetailsTable } from '../app/components/invoices/details/DetailsTable';
 
 // Receipt issue
-export { default as ReceiptIssueSidebar } from '../app/components/receipt_issue/Tablist/index';
-export { default as ReceiptIssueMobileTablist } from '../app/components/receipt_issue/Tablist/mobile';
 export { default as ReceiptIssueInvoiceSection } from '../app/components/receipt_issue/sections/InvoiceSection';
 export { default as ReceiptIssueBlockInvoiceSection } from '../app/components/receipt_issue/sections/BlockInvoiceSection';
 export { default as ReceiptIssueInvoicesSection } from '../app/components/receipt_issue/sections/InvoicesSection';
@@ -146,8 +144,19 @@ export { default as StoneItemDialog } from '../app/components/warehouse/StoneIte
 export { default as StoneWarehouseSection } from '../app/components/warehouse/StoneWarehouseSection';
 export { default as TransferDialog } from '../app/components/warehouse/TransferDialog';
 export { default as WarehouseGate } from '../app/components/warehouse/WarehouseGate';
-export { default as WarehouseTablist } from '../app/components/warehouse/Tablist';
-export { default as WarehouseMobileTablist } from '../app/components/warehouse/Tablist/mobile';
+
+// Page tabs (the tab bar and animated sections of tabbed pages)
+export { default as PageTabs } from '../app/components/page-tabs/PageTabs';
+export { default as MobilePageTabs } from '../app/components/page-tabs/MobilePageTabs';
+export { default as AnimatedSections } from '../app/components/page-tabs/AnimatedSections';
+
+// Accounting (tabs not built yet show SectionPlaceholder)
+export { default as AccountingSectionPlaceholder } from '../app/components/accounting/shared/SectionPlaceholder';
+export { default as AccountingOverviewSection } from '../app/components/accounting/overview/OverviewSection';
+export { default as AccountingPurchasesSection } from '../app/components/accounting/purchases/PurchasesSection';
+export { default as AccountingMoneySection } from '../app/components/accounting/money/MoneySection';
+export { default as AccountingChequesSection } from '../app/components/accounting/cheques/ChequesSection';
+export { default as AccountingTreasurySection } from '../app/components/accounting/treasury/TreasurySection';
 
 // Data table
 export { default as DataTable } from '../app/components/data-table/DataTable';

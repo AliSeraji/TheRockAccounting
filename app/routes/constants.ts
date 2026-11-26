@@ -9,3 +9,4 @@ export const REPORTS = '/reports';
 export const INFO = '/info';
 export const WAREHOUSE = '/warehouse';
 export const SETTINGS = '/settings';
+export const ACCOUNTING = '/accounting';
