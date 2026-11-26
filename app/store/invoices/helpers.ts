@@ -16,7 +16,7 @@ import type {
   StoneItem,
 } from '../types';
 import { parseQuantity } from '../warehouse/helpers';
-import type { StockSale } from '../warehouse/types';
+import type { StockChange, WarehouseId } from '../warehouse/types';
 import type { SavedInvoice } from './types';
 
 export const INVOICE_TYPES = {
@@ -207,10 +207,10 @@ export function finalizeInvoice(
 }
 
 // The warehouse stock an invoice sells, one entry per row picked from the
-// warehouse: stone rows sell pieces from the main warehouse, block rows cubic
+// warehouse: stone rows take pieces from the main warehouse, block rows cubic
 // meters from the block warehouse.
-export function stockSales(invoice: InvoiceSnapshot): StockSale[] {
-  const sales: StockSale[] =
+export function stockSales(invoice: InvoiceSnapshot): StockChange[] {
+  const sold: { warehouse: WarehouseId; itemId: string; amount: number }[] =
     invoice.kind === 'stone'
       ? invoice.data.items.map((item) => ({
           warehouse: 'main',
@@ -222,8 +222,15 @@ export function stockSales(invoice: InvoiceSnapshot): StockSale[] {
           itemId: item.stockId,
           amount: parseQuantity(item.volume),
         }));
-  // Rows typed in freely aren't linked to any stock.
-  return sales.filter((sale) => sale.itemId);
+  // Rows typed in freely aren't linked to any stock, and only a positive
+  // amount is sold.
+  return sold
+    .filter(({ itemId, amount }) => itemId && amount > 0)
+    .map(({ warehouse, itemId, amount }) => ({
+      warehouse,
+      itemId,
+      delta: -amount,
+    }));
 }
 
 // The settings counter, skipping numbers already typed in by hand.

@@ -41,13 +41,17 @@ On a Windows checkout with `core.autocrlf=true`, git writes CRLF line endings wh
   - Every check runs before anything is written. `saveInvoice` then adds the customer, and `useInvoiceSaver` toasts it.
 
   A customer named on a saved invoice can't be deleted (`CustomerForm`). Payments are not part of this: they will be recorded later against saved invoices.
-- Invoice rows pick stock from the warehouse store: `selectInvoiceStones` (main warehouse only) and `selectInvoiceBlocks` (empty while the block warehouse is disabled). A picked row keeps the item's id in `stockId`. Every save calls the warehouse's `setInvoiceStock(id, sales)`, with `stockSales(invoice)` for a sales invoice (stone rows take pieces from `main`, block rows m³ from `block`) and `[]` for a pre-invoice. It reads what the invoice holds from its movements. If that differs, it returns all of it and takes the rows again, so a removed row, a lower quantity or a changed type gives stock back.
+- Invoice rows pick stock from the warehouse store: `selectInvoiceStones` (main warehouse only) and `selectInvoiceBlocks` (empty while the block warehouse is disabled). A picked row keeps the item's id in `stockId`. Every save calls the warehouse's `setDocumentStock({ type: 'invoice', id }, changes)`, with `stockSales(invoice)` for a sales invoice (stone rows take pieces from `main`, block rows m³ from `block`, as negative changes, positive amounts only) and `[]` for a pre-invoice. It reads what the invoice holds from its movements. If that differs, it returns all of it and takes the rows again, so a removed row, a lower quantity or a changed type gives stock back.
 
 ### Warehouse
 
 - `/warehouse` has five warehouses (`WarehouseId`): `main` and `secondary` (stone, transfers between them merge by code), `block`, `misc` and `raw`. `main` can never be disabled. The others can be switched off through `enabled`, and `WarehouseGate` hides a disabled warehouse's content without deleting its items.
 - One `editor` slice (`closed | view | edit | create`) drives the item dialog for whichever warehouse is on screen.
-- **Stock log**: the `movements` slice is an append-only list of `StockMovement`s (the کاردکس, or stock card), modelled on the future database table. An item's quantity (a block's volume) is a cached balance. Any action that changes it must append matching movements (`makeMovement` in `helpers.ts`) in the **same** `set()`, and must never edit or delete a movement. `add*` logs an 'opening' entry, `transferStone` an out/in pair, `adjustStock` an 'adjustment' with a required reason, and `setInvoiceStock` a 'reversal' per item the invoice held plus a 'sale' per row, all with `ref { type: 'invoice', id }` (the stock card shows the invoice number). `update*` keeps the stored stock. In the edit form, the field marked `stock: true` stays read-only until its «اصلاح» button unlocks it and shows a required reason box. Saving calls `update*` and then, if the stock changed, `adjustStock`. Deleting an item leaves its movements. A full transfer keeps the source row at zero. The item dialog's view has two tabs: مشخصات (details) and کاردکس (`StockCard`: the item's movements with a running balance).
+- **Stock log**: the `movements` slice is an append-only list of `StockMovement`s (the کاردکس, or stock card), modelled on the future database table. An item's quantity (a block's volume) is a cached balance. Any action that changes it must append matching movements (`makeMovement` in `helpers.ts`) in the **same** `set()`, and must never edit or delete a movement.
+  - **Stock changes only through documents.** `add*` starts every item at zero and logs nothing; the create form hides the `stock: true` field. `update*` keeps the stored stock.
+  - `setDocumentStock(ref, changes)` is the one way a document moves stock. `ref` is a `StockDocumentRef` (`invoice | purchase | opening | consumption`), and each `StockChange` is signed (+ in, − out). It is built on `lib/ledger.ts` `restate`: when the document's per-item totals change, it logs a 'reversal' per item the document held, then one movement per change under the document's reason (`sale`, `purchase`, `opening`, `consumption`). All carry the `ref`, and the stock card names the document and its number (only invoices have numbers so far).
+  - `transferStone` logs an out/in pair. `adjustStock` logs an 'adjustment' with a required reason, and needs `can('adjustStock')`: the edit form's «اصلاح» button renders only then, and it unlocks the stock field with a required reason box. Saving calls `update*` and then, if the stock changed, `adjustStock`.
+  - Deleting an item leaves its movements. A full transfer keeps the source row at zero. The item dialog's view has two tabs: مشخصات (details) and کاردکس (`StockCard`: the item's movements with a running balance).
 
 ### Tabbed pages and tables
 
@@ -97,7 +101,7 @@ Read `.claude/plans/accounting-page.md` before working on the accounting page. I
 
 - `/accounting` (`ACCOUNTING` in `routes/constants.ts`, linked from the home card «حساب داری») is a tabbed page on the `page-tabs/` shell. Its tabs, defined by `ACCOUNTING_SECTIONS` in `components/accounting/common.tsx`, are `overview`, `purchases`, `money`, `cheques` and `treasury`. The desktop track is centred and capped at 900px.
 - Each tab's section is `components/accounting/<tab>/<Tab>Section.tsx`. Until a phase builds one, it renders `shared/SectionPlaceholder`.
-- `store/accounting/` is sliced like the warehouse store. Its types are in `types/`, with `index.ts` re-exporting `ledger`, `treasury` and `navigation`. It has five slices.
+- `store/accounting/` is sliced like the warehouse store. Its types are in `types/`, with `index.ts` re-exporting `ledger`, `treasury`, `navigation` and `purchases`. It has six slices.
   - **Ledger** (`entries`, `postDocument(ref, date, lines)`). The money ledger is append-only, like the stock log:
     - Each entry is a signed `delta` on a `LedgerAccount`: `money`, `person`, `expense`, `inventory`, `chequesReceived`, `chequesIssued`, `sales` or `opening`.
     - Each entry carries a `DocRef`, the document's Jalali `date` and a `reversal` flag.
@@ -108,6 +112,15 @@ Read `.claude/plans/accounting-page.md` before working on the accounting page. I
   - **Expense categories**: a fixed-id seed; `normalizeName` refuses duplicates.
   - **Numbering**: `counters` per `NumberSeries`, always automatic (`takeNumber`).
   - **Navigation**: `activeTab`, and per tab `views` (`list | view | edit | create`), `filters` (search and date so far) and `pages`, plus `statementAccountId`.
+  - **Purchases**: `purchases` and `savePurchase(draft, id?)`. A `PurchaseDraft` is one of four kinds: `stone` (main or secondary), `block`, `goods` (misc or raw) or `expense`. Expenses have their own number series. Saving works like `saveInvoice`:
+    - It runs every check first (`helpers/purchases.ts` `purchaseProblems`, then `helpers/suppliers.ts` `resolveSupplier`), so a refused save writes nothing.
+    - Then it writes:
+      - a new supplier (role تامین‌کننده, no ID needed);
+      - a block purchase's blocks (`addBlock` with codes «ک-n», and an edit updates their details);
+      - the document, its number and its ledger entries (`helpers/purchasePosting.ts`), in one `set()`;
+      - its stock, through `setDocumentStock({ type: 'purchase', id })`.
+    - Line math and totals are in `helpers/purchaseLines.ts`. VAT is a percentage of the items, and freight and VAT are part of the inventory cost. A purchase never changes an item's own `purchasePrice`. An edit needs `can('editAccountingDoc')` and keeps the kind and number.
+    - A customer named on a purchase can't be deleted.
 - Balances are never stored. `helpers/balances.ts` (`balanceOf`, `personBalance`, `moneyTotals`, `personTotals`, `chequesInHand`, `moneyInOut`) are plain functions over `entries`: select `entries` and call them in render.
 
 ## design-sync (`.design-sync/`)

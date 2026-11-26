@@ -13,6 +13,7 @@ import { Button } from '../ui/button';
 import { Label } from '../ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { Textarea } from '../ui/textarea';
+import { can } from '~/lib/permissions';
 import { convertToPersianDigits } from '~/lib/utils';
 import { useWarehouseStore } from '~/store/warehouse/useWarehouse';
 import {
@@ -233,6 +234,9 @@ function ItemForm<T extends DialogItem>({
   const [error, setError] = useState<string | null>(null);
 
   const stockKey = fields.find((f) => f.stock)?.key;
+  // Every item starts at zero, so creating one asks for no stock.
+  const shownFields = isNew ? fields.filter(({ stock }) => !stock) : fields;
+  const canCorrect = can('adjustStock');
   // How much a correction changes the saved stock.
   const stockDelta =
     !isNew && stockKey
@@ -264,8 +268,9 @@ function ItemForm<T extends DialogItem>({
 
   const validate = (): string | null => {
     const missing = fields
-      // A saved item's stock is only checked below, when it is corrected.
-      .filter(({ stock }) => isNew || !stock)
+      // A new item has no stock to type, and a saved item's is only checked
+      // below, when it is corrected.
+      .filter(({ stock }) => !stock)
       .filter(({ key, required }) => required && !String(draft[key]).trim())
       .map(({ label }) => label);
     if (missing.length > 0) {
@@ -319,7 +324,7 @@ function ItemForm<T extends DialogItem>({
     <>
       <div className="flex-1 overflow-y-auto px-6 py-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {fields.map(
+          {shownFields.map(
             ({
               label,
               key,
@@ -339,11 +344,11 @@ function ItemForm<T extends DialogItem>({
                   placeholder={placeholder}
                   required={required}
                   allowNegative={allowNegative}
-                  readOnly={stock && !isNew && !correcting}
+                  readOnly={stock && !correcting}
                   onChange={handleChange}
                 />
               );
-              if (!stock || isNew) return field;
+              if (!stock || !canCorrect) return field;
               return (
                 <div key={key} className="flex flex-col gap-1">
                   <div className="flex items-end gap-2">

@@ -2,6 +2,7 @@ import type {
   BlockItem,
   MiscItem,
   RawItem,
+  StockDocumentType,
   StockMovementReason,
   StoneStockItem,
 } from '~/store/warehouse/types';
@@ -20,8 +21,9 @@ export type FormFieldConfig<T> = {
   placeholder?: string;
   required?: boolean;
   allowNegative?: boolean;
-  // Marks the item's stock. It is typed in when the item is created and then
-  // only changes through a stock correction (its «اصلاح» button in the form).
+  // Marks the item's stock. Every item starts at zero, so the field is hidden
+  // when creating one. After that only documents change it, plus a stock
+  // correction (its «اصلاح» button, for those who may `adjustStock`).
   stock?: boolean;
 };
 
@@ -149,7 +151,8 @@ export const blockFormFields: FormFieldConfig<BlockItem>[] = [
   {
     label: 'متراژ (مترمکعب)',
     key: 'volume',
-    // Filled in from the dimensions, but editable so it can go below zero.
+    // The block's stock, not its size: it drops to zero once the block is
+    // sold, and a correction can take it below zero.
     type: FieldTypes.NUMBER,
     placeholder: 'به مترمکعب',
     allowNegative: true,
@@ -243,7 +246,16 @@ export const MOVEMENT_REASONS: Record<StockMovementReason, string> = {
   opening: 'موجودی اول دوره',
   purchase: 'خرید',
   sale: 'فروش',
+  consumption: 'مصرف',
   transfer: 'انتقال',
   adjustment: 'اصلاح موجودی',
   reversal: 'برگشت',
+};
+
+// How the stock card names the document a movement belongs to.
+export const STOCK_DOCUMENTS: Record<StockDocumentType, string> = {
+  invoice: 'فاکتور',
+  purchase: 'سند خرید',
+  opening: 'افتتاحیه',
+  consumption: 'حواله مصرف',
 };

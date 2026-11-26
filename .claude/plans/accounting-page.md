@@ -1,6 +1,6 @@
 # Accounting page (حسابداری) — plan
 
-> **Status (2026-11-26):** Phases 0, 1 and 2 are done. Phases 0–1 are pushed to `origin/receipts`; Phase 2 is not committed yet.
+> **Status (2026-11-26):** Phases 0–3 are done. Phases 0–2 are pushed to `origin/receipts` (Phase 2 is `3460a25`); Phase 3 is not committed yet.
 > - Phase 0: the user approved the mockups (see "Phase 0 outcome" below).
 > - Phase 1: the shared `components/page-tabs/` shell. Receipt issue and warehouse moved onto it, and their old `Tablist/` folders were deleted. `/accounting` has its route, constant, home card and five placeholder sections.
 > - Phase 2: `lib/ledger.ts` (`restate`), the new permissions, and in `store/accounting/`:
@@ -9,8 +9,11 @@
 >   - `helpers/` (ledger, balances, treasury).
 >
 >   A vite-node script against the real store passed 52 checks. See "Phase 2 notes" under Architecture.
+> - Phase 3: the warehouse rule. `setDocumentStock` replaced `setInvoiceStock`, new items start at zero, «اصلاح» is behind `can('adjustStock')`, and the stock card names documents. A second 52-check script (warehouse and invoice stores) passed. See "Phase 3 notes" under Architecture.
 >
-> **Next step:** Phase 3 (warehouse rule).
+> - Phase 4 in progress. **4a (store) is done**: the purchase types, `savePurchase`, the helpers (`purchaseLines`, `purchases`, `purchasePosting`, `suppliers`), the purchase number on the stock card, and the customer delete guard. A supplier needs no ID (`needsId` in `customers/validate.ts`). `stockOf` moved to `warehouse/helpers.ts`. A 92-check script passed.
+>
+> **Next step:** 4b (the purchases list). See "Phase 4 steps".
 > Each phase is a separate step the user reviews and approves; the user approves every code diff ([review-diffs-before-writing](../memory/review-diffs-before-writing.md)).
 > Update this status line as phases land.
 
@@ -104,6 +107,34 @@ type LedgerEntry = { id; account: LedgerAccount; delta: string /* + debit, − c
 - **`DEFAULT_CASH_ID = '1'`** («صندوق اصلی») can't be deactivated.
 - **Balance helpers:** they are plain functions over `entries`, called in render, not store selectors. `moneyInOut` counts each document's net change to money accounts once, and leaves out transfers and opening balances.
 - **Navigation:** filters are only the shared ones (search and date). Each tab adds its own when it is built. `DocView` has no create preset (receipt vs payment, purchase type) yet; Phases 4 and 6 add one if needed.
+
+**Phase 3 notes** (the warehouse side every stock document uses):
+- **`setDocumentStock(ref: StockDocumentRef, changes: StockChange[])`** in `store/warehouse/sections/movements.ts`. A `StockChange` is `{ warehouse, itemId, delta }`, signed: + in, − out. The caller decides the sign: a purchase or opening posts +, an invoice or a حواله مصرف posts −.
+- It keys `restate` on warehouse + item, at `QUANTITY_DECIMALS` (4). Postings are logged under `DOCUMENT_REASON[ref.type]`: invoice → 'sale', purchase → 'purchase', opening → 'opening', consumption → 'consumption' (a new reason, labelled «مصرف»). Deleted items are skipped. Disabled warehouses still apply.
+- **Invoices:** `stockSales` now returns `StockChange[]`: negative, and only rows with a positive amount, which keeps the old behaviour.
+- **New items start at zero in the store**, not only in the form: `add*` ignores the stock it is given and logs nothing; `openingMovements` is gone. For a block this means a new block has its dimensions but 0 m³ until a purchase (Phase 4) or a correction brings it in.
+- **`adjustStock` checks `can('adjustStock')` in the store too.** The form hides «اصلاح» without it.
+- **Stock card:** `STOCK_DOCUMENTS` in `components/warehouse/constants.ts` names each document: «فاکتور», «سند خرید», «افتتاحیه», «حواله مصرف». `StockCard`'s `documentNumber` only looks up invoices so far. **Phase 4 adds the purchase number there, and Phase 9 the consumption number.**
+
+**Phase 4 decisions** (the user's answers, 2026-11-26):
+- **A purchase never touches the item's own purchase price** (`purchasePrice` on stones and raw). Purchase documents only record their own prices.
+- **Misc and raw items get a `code` and a `unit`**, as in the goods mockup: in the warehouse form and lists. Goods lines pick by code or description and show the unit.
+- **VAT is part of the goods' cost.** There is no VAT ledger account: inventory takes items + freight + VAT. VAT is on the items only, as in the mockups.
+- **A block removed from an edited block purchase stays in the block warehouse at 0 m³.** The purchase gives its volume back, the history stays on its stock card, and it can be deleted by hand.
+
+**Phase 4 steps** (each reviewed on its own):
+- **4a. Store, no UI:**
+  - purchase types and `savePurchase`;
+  - helpers: problems, totals, ledger lines, stock changes;
+  - supplier resolution and creation, where a supplier needs no ID;
+  - block creation with automatic codes;
+  - the purchase number on the stock card;
+  - a customer on a purchase can't be deleted;
+  - a vite-node script.
+- **4b. List:** `PurchasesSection` (list / view / edit / create via `AnimatePresence`), `ListHeader` filters (search, type, date), columns and phone cards. The invoices list's date-range filtering is extracted to share.
+- **4c. Editor shell:** the draft slice, type switch, header card (supplier picker, bill number, date, warehouse), freight and VAT card, settlement card, `TotalBar`, save with confirmation.
+- **4d. Line tables** for the four modes on desktop, «کالای جدید» through the warehouse `ItemDialog`, and the misc/raw code and unit.
+- **4e. Phones** (row cards) and the read-only view.
 
 ### What each document posts
 

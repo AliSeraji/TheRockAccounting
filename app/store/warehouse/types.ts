@@ -5,8 +5,8 @@ export type WarehouseId = StoneWarehouseId | 'block' | 'misc' | 'raw';
 // Item ids are UUIDs (`newId` in ~/lib/id). An empty id marks an unsaved item.
 //
 // Every warehouse slice treats stock (a block's volume) the same way: `add*`
-// logs the starting stock as an 'opening' movement, `update*` keeps the stored
-// stock (only `adjustStock`, `setInvoiceStock` and transfers change it), and
+// starts the item at zero, `update*` keeps the stored stock (only documents
+// through `setDocumentStock`, `adjustStock` and transfers change it), and
 // `remove*` leaves the item's movements in the log.
 
 export type StoneStockItem = {
@@ -106,11 +106,14 @@ export interface RawSlice {
 
 // Why an item's stock changed.
 export type StockMovementReason =
-  // The stock an item starts with.
+  // The stock an item had on the day the app was started, from the opening
+  // balances (افتتاحیه).
   | 'opening'
   | 'purchase'
   // Only sales invoices move stock, never pre-invoices.
   | 'sale'
+  // Used by the company or broken, through a حواله مصرف.
+  | 'consumption'
   // Written in pairs: one out of the source, one into the destination.
   | 'transfer'
   // A manual correction, e.g. after counting the stock.
@@ -118,9 +121,19 @@ export type StockMovementReason =
   // Returns stock an earlier movement took, e.g. when an invoice is edited.
   | 'reversal';
 
-// The record a movement came from.
+// The documents that hold stock through `setDocumentStock`.
+export type StockDocumentType =
+  | 'invoice'
+  | 'purchase'
+  | 'opening'
+  | 'consumption';
+
+export type StockDocumentRef = { type: StockDocumentType; id: string };
+
+// The record a movement came from: a document, or a transfer between the
+// stone warehouses.
 export type StockMovementRef = {
-  type: 'invoice' | 'transfer' | 'movement';
+  type: StockDocumentType | 'transfer' | 'movement';
   id: string;
 };
 
@@ -140,12 +153,12 @@ export type StockMovement = {
   date: string;
 };
 
-// Stock one invoice row sold. `amount` follows the warehouse's unit, like a
-// movement's delta.
-export type StockSale = {
+// What one document row does to one item's stock: + brings it in, − takes it
+// out. `delta` follows the warehouse's unit, like a movement's delta.
+export type StockChange = {
   warehouse: WarehouseId;
   itemId: string;
-  amount: number;
+  delta: number;
 };
 
 export interface MovementsSlice {
@@ -154,21 +167,22 @@ export interface MovementsSlice {
   movements: StockMovement[];
   // Sets an item's stock (a block's volume) to `stock`, e.g. after counting
   // it, and logs the difference as an 'adjustment' with `note` as its reason.
-  // Does nothing if the stock doesn't change or the warehouse is disabled.
+  // Does nothing without `can('adjustStock')`, if the stock doesn't change or
+  // if the warehouse is disabled.
   adjustStock: (
     warehouse: WarehouseId,
     id: string,
     stock: number,
     note: string
   ) => void;
-  // Makes the stock invoice `invoiceId` holds match `sales`, one entry per
-  // invoice row (none for a pre-invoice). What it holds is read from its
+  // Makes the stock document `ref` holds match `changes`, one entry per
+  // document row (none for a pre-invoice). What it holds is read from its
   // movements. If they already match, nothing is logged. Otherwise a
-  // 'reversal' returns each item it held and a 'sale' takes each entry, so a
-  // row removed from the invoice gives its stock back. Deleted items and
-  // amounts that aren't positive are left out. Works on disabled warehouses
-  // too: the goods have left either way.
-  setInvoiceStock: (invoiceId: string, sales: StockSale[]) => void;
+  // 'reversal' returns each item it held and each change is logged under the
+  // document's reason ('sale' for an invoice), so a row removed from the
+  // document gives its stock back. Deleted items are left out. Works on
+  // disabled warehouses too: the goods have moved either way.
+  setDocumentStock: (ref: StockDocumentRef, changes: StockChange[]) => void;
 }
 
 // Which item the dialog shows. Only one warehouse is on screen at a time, so

@@ -1,7 +1,6 @@
 import type { StateCreator } from 'zustand';
 import type { RawItem, RawSlice, WarehouseStore } from '../types';
 import { newId } from '~/lib/id';
-import { openingMovements } from '../helpers';
 
 export const emptyRaw: RawItem = {
   id: '',
@@ -13,17 +12,12 @@ export const emptyRaw: RawItem = {
 };
 
 export const createRawSlice: StateCreator<WarehouseStore, [], [], RawSlice> = (
-  set,
-  get
+  set
 ) => ({
   raw: [],
   addRaw: (item) => {
-    const { raw, movements } = get();
     const id = newId();
-    set({
-      raw: [...raw, { ...item, id }],
-      movements: [...movements, ...openingMovements(id, 'raw', item.quantity)],
-    });
+    set((state) => ({ raw: [...state.raw, { ...item, id, quantity: '0' }] }));
     return id;
   },
   updateRaw: (id, item) =>

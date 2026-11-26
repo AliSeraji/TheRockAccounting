@@ -1,6 +1,6 @@
 ---
 name: accounting-design
-description: "Accounting page: plan in .claude/plans/accounting-page.md; Phases 0–2 done (Phase 2 store foundations built 2026-11-26, uncommitted); next is Phase 3 (warehouse rule)"
+description: "Accounting page: plan in .claude/plans/accounting-page.md; Phases 0–3 done (Phase 3 warehouse rule built 2026-11-26, uncommitted); Phase 4 (purchases & expenses tab) started 2026-11-26"
 metadata:
   type: project
 ---
@@ -11,16 +11,23 @@ metadata:
 
 **Status (2026-11-26):**
 - Phases 0 and 1 are done and pushed to `origin/receipts`. The tab slide uses 0.15 s per half (`AnimatedSections`): the user asked for faster switching, and that's the agreed timing.
-- **Phase 2 is done**, built on the desktop PC and not committed yet: `lib/ledger.ts` `restate`, the permissions, `store/accounting/types/`, the slices (ledger, treasury, categories, numbering, navigation) and `helpers/` (ledger, balances, treasury). It passed typecheck and a 52-check vite-node script.
-  - The script was in the session scratchpad, not the repo. To rerun it, import the store files by absolute path and run `yarn vite-node <file>`.
-  - Where the build differs from the plan's sketch, it is listed in the plan's "Phase 2 notes": one `money` account kind, entries carry the doc date, `saveTransfer`, always-automatic numbers.
-- **Next: Phase 3** (warehouse rule), when the user says go.
+- **Phase 2** (store foundations) is pushed as `3460a25`. Where it differs from the plan's sketch is in the plan's "Phase 2 notes".
+- **Phase 3 is done**, built on the desktop PC and not committed yet: `setDocumentStock` replaced `setInvoiceStock`, `add*` starts every item at zero in the store, «اصلاح» and `adjustStock` need `can('adjustStock')`, and the stock card names documents. It passed typecheck and a 52-check vite-node script over the warehouse and invoice stores. Details are in the plan's "Phase 3 notes".
+  - The verification scripts lived in the session scratchpad, not the repo. To write another, import the store files by absolute path (`E:/therock/…/app/store/…`) and run `yarn vite-node <file>`.
+  - Not browser-tested yet: the create dialog at `/warehouse` without the stock field.
+- **Phase 4** (purchases & expenses tab) started 2026-11-26 at the user's go. The user didn't ask to commit Phase 3 first, so it is still in the working tree: commit only when asked.
 
-**Phase 3 checklist** (details in the plan's "Links to the rest of the app"):
-1. Turn `setInvoiceStock` into `setDocumentStock(ref, changes)`, built on `lib/ledger.ts` `restate` (key = warehouse + item). Keep the invoice call site in `useInvoicesStore.saveInvoice` working and its behaviour unchanged: a reversal for what was held, then a sale per row; deleted items skipped; disabled warehouses still apply.
-2. Add `'purchase' | 'opening' | 'consumption'` to `StockMovementRef.type`. `StockCard` names the document and its number.
-3. `ItemForm` (`warehouse/ItemDialog.tsx`) hides `stock: true` fields when creating, so new items start at 0. «اصلاح» renders only if `can('adjustStock')`.
-4. Verify with typecheck and a vite-node script: the ledger sum equals the stock for every item; an invoice edit still returns and resells.
+**Phase 4 starting points:**
+- A purchase posts stock with `setDocumentStock({ type: 'purchase', id }, changes)` (+ deltas) and money with the ledger in the same save.
+- Add the purchase number to `StockCard`'s `documentNumber`.
+- A purchased block row creates its block (`addBlock`, which starts at 0 m³), then the purchase brings its volume in.
+- **User's Phase 4 answers (2026-11-26):**
+  - a purchase never touches the item's `purchasePrice`;
+  - misc and raw items get a `code` and a `unit`;
+  - VAT is part of the goods' cost (no VAT account);
+  - a block removed from an edited purchase stays in the warehouse at 0 m³.
+- **Steps 4a–4e** (store → list → editor shell → line tables → phones and view) are listed in the plan under "Phase 4 decisions".
+- **4a (store) done 2026-11-26, uncommitted:** `savePurchase` and its helpers, a 92-check script (`verify-phase4a.ts` in the session scratchpad). Next is 4b, the list.
 
 **Build quirk:** in this environment, `yarn build` run from a lowercase `d:\…` working directory fails with "Rollup failed to resolve import ~/components/ui/PageHeader". It's Windows drive-letter case. Run it from `D:\…` (PowerShell `Set-Location 'D:\…'`) and it passes. The code is fine.
 

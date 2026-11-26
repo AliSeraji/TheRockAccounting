@@ -1,7 +1,6 @@
 import type { StateCreator } from 'zustand';
 import type { MiscItem, MiscSlice, WarehouseStore } from '../types';
 import { newId } from '~/lib/id';
-import { openingMovements } from '../helpers';
 
 export const emptyMisc: MiscItem = {
   id: '',
@@ -18,15 +17,13 @@ export const createMiscSlice: StateCreator<
   [],
   [],
   MiscSlice
-> = (set, get) => ({
+> = (set) => ({
   misc: [],
   addMisc: (item) => {
-    const { misc, movements } = get();
     const id = newId();
-    set({
-      misc: [...misc, { ...item, id }],
-      movements: [...movements, ...openingMovements(id, 'misc', item.quantity)],
-    });
+    set((state) => ({
+      misc: [...state.misc, { ...item, id, quantity: '0' }],
+    }));
     return id;
   },
   updateMisc: (id, item) =>

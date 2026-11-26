@@ -1,37 +1,24 @@
 import type { StateCreator } from 'zustand';
+import { restate } from '~/lib/ledger';
+import { can } from '~/lib/permissions';
 import type {
   MovementsSlice,
+  StockChange,
+  StockDocumentRef,
+  StockDocumentType,
   StockMovement,
   StockMovementReason,
-  StockSale,
   WarehouseId,
   WarehouseStore,
 } from '../types';
 import {
+  QUANTITY_DECIMALS,
   formatQuantity,
   makeMovement,
   parseQuantity,
+  stockOf,
   withStoneQuantity,
 } from '../helpers';
-
-// The stored stock of one item (a block's volume), if the item exists.
-const stockOf = (
-  state: WarehouseStore,
-  warehouse: WarehouseId,
-  id: string
-): string | undefined => {
-  switch (warehouse) {
-    case 'main':
-    case 'secondary':
-      return state.stones[warehouse].find((i) => i.id === id)?.quantity;
-    case 'block':
-      return state.blocks.find((i) => i.id === id)?.volume;
-    case 'misc':
-      return state.misc.find((i) => i.id === id)?.quantity;
-    case 'raw':
-      return state.raw.find((i) => i.id === id)?.quantity;
-  }
-};
 
 // The state change that sets one item's stock.
 const withStock = (
@@ -69,43 +56,33 @@ const withStock = (
   }
 };
 
-// One entry per item with its amounts summed. Items that sum to zero drop
-// out.
-const perItem = (sales: StockSale[]): StockSale[] => {
-  const totals = new Map<string, StockSale>();
-  for (const sale of sales) {
-    const key = `${sale.warehouse}/${sale.itemId}`;
-    const amount = (totals.get(key)?.amount ?? 0) + sale.amount;
-    totals.set(key, { ...sale, amount });
-  }
-  return [...totals.values()].filter(
-    (sale) => formatQuantity(sale.amount) !== '0'
-  );
+// What each document's own movements are logged as.
+const DOCUMENT_REASON: Record<StockDocumentType, StockMovementReason> = {
+  invoice: 'sale',
+  purchase: 'purchase',
+  opening: 'opening',
+  consumption: 'consumption',
 };
 
-// Whether two per-item lists hold the same amounts of the same items.
-const sameStock = (a: StockSale[], b: StockSale[]): boolean =>
-  a.length === b.length &&
-  a.every((x) =>
-    b.some(
-      (y) =>
-        y.warehouse === x.warehouse &&
-        y.itemId === x.itemId &&
-        formatQuantity(y.amount) === formatQuantity(x.amount)
-    )
-  );
+// What a document's movements have changed, one entry per movement.
+const heldBy = (
+  movements: StockMovement[],
+  { type, id }: StockDocumentRef
+): StockChange[] =>
+  movements
+    .filter(({ ref }) => ref?.type === type && ref.id === id)
+    .map(({ warehouse, itemId, delta }) => ({
+      warehouse,
+      itemId,
+      delta: parseQuantity(delta),
+    }));
 
-// What an invoice's movements have taken, net of returns, per item.
-const heldBy = (movements: StockMovement[], invoiceId: string): StockSale[] =>
-  perItem(
-    movements
-      .filter(({ ref }) => ref?.type === 'invoice' && ref.id === invoiceId)
-      .map(({ warehouse, itemId, delta }) => ({
-        warehouse,
-        itemId,
-        amount: -parseQuantity(delta),
-      }))
-  );
+// How `restate` compares a document's stock: per item, to stored precision.
+const STOCK_LINES = {
+  keyOf: ({ warehouse, itemId }: StockChange) => `${warehouse}/${itemId}`,
+  amountOf: ({ delta }: StockChange) => delta,
+  decimals: QUANTITY_DECIMALS,
+};
 
 // The stock log. Each action that changes stock appends its movements in the
 // same `set()` that updates the stored stock.
@@ -118,7 +95,7 @@ export const createMovementsSlice: StateCreator<
   movements: [],
   adjustStock: (warehouse, id, stock, note) =>
     set((state) => {
-      if (!state.enabled[warehouse]) return {};
+      if (!can('adjustStock') || !state.enabled[warehouse]) return {};
       const current = stockOf(state, warehouse, id);
       if (current === undefined) return {};
       const delta = formatQuantity(stock - parseQuantity(current));
@@ -134,45 +111,50 @@ export const createMovementsSlice: StateCreator<
         movements: [...state.movements, movement],
       };
     }),
-  setInvoiceStock: (invoiceId, sales) =>
+  setDocumentStock: (ref, changes) =>
     set((state) => {
       // A deleted item has no stock to return or take.
-      const exists = ({ warehouse, itemId }: StockSale) =>
+      const exists = ({ warehouse, itemId }: StockChange) =>
         stockOf(state, warehouse, itemId) !== undefined;
-      const held = heldBy(state.movements, invoiceId).filter(exists);
-      const wanted = sales.filter((sale) => sale.amount > 0 && exists(sale));
-      if (sameStock(held, perItem(wanted))) return {};
+      const restated = restate(
+        heldBy(state.movements, ref).filter(exists),
+        changes.filter(exists),
+        STOCK_LINES
+      );
+      if (!restated) return {};
 
       const date = new Date().toISOString();
-      const ref = { type: 'invoice', id: invoiceId } as const;
+      const logged = [
+        ...restated.reversals.map(({ line, amount }) => ({
+          ...line,
+          delta: amount,
+          reason: 'reversal' as const,
+        })),
+        ...restated.postings.map((change) => ({
+          ...change,
+          reason: DOCUMENT_REASON[ref.type],
+        })),
+      ].map(({ warehouse, itemId, delta, reason }) =>
+        makeMovement(
+          {
+            itemId,
+            warehouse,
+            delta: formatQuantity(delta),
+            reason,
+            ref: { type: ref.type, id: ref.id },
+            note: '',
+          },
+          date
+        )
+      );
+
       // Each change builds on the last, so an item on two rows loses both.
       let next = state;
-      const logged: StockMovement[] = [];
-      const apply = (
-        { warehouse, itemId }: StockSale,
-        delta: number,
-        reason: StockMovementReason
-      ) => {
-        const current = stockOf(next, warehouse, itemId);
-        if (current === undefined) return;
-        const stock = formatQuantity(parseQuantity(current) + delta);
+      for (const { warehouse, itemId, delta } of logged) {
+        const current = parseQuantity(stockOf(next, warehouse, itemId) ?? '');
+        const stock = formatQuantity(current + parseQuantity(delta));
         next = { ...next, ...withStock(next, warehouse, itemId, stock, date) };
-        logged.push(
-          makeMovement(
-            {
-              itemId,
-              warehouse,
-              delta: formatQuantity(delta),
-              reason,
-              ref,
-              note: '',
-            },
-            date
-          )
-        );
-      };
-      held.forEach((sale) => apply(sale, sale.amount, 'reversal'));
-      wanted.forEach((sale) => apply(sale, -sale.amount, 'sale'));
+      }
 
       const { stones, blocks, misc, raw } = next;
       return {

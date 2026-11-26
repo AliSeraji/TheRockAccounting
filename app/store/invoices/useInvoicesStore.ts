@@ -74,7 +74,9 @@ export const useInvoicesStore = create<InvoicesStore>((set, get) => ({
     // rows' stock, a pre-invoice none. An edit returns what the invoice held
     // and takes its rows again.
     const sales = isSalesInvoice(saved) ? stockSales(saved) : [];
-    useWarehouseStore.getState().setInvoiceStock(saved.id, sales);
+    useWarehouseStore
+      .getState()
+      .setDocumentStock({ type: 'invoice', id: saved.id }, sales);
 
     return { ok: true, id: saved.id, invoiceNumber, newCustomer };
   },

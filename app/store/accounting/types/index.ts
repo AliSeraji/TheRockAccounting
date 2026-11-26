@@ -3,10 +3,12 @@
 // intersection. The design is in .claude/plans/accounting-page.md.
 import type { LedgerSlice } from './ledger';
 import type { NavigationSlice } from './navigation';
+import type { PurchasesSlice } from './purchases';
 import type { CategoriesSlice, TreasurySlice } from './treasury';
 
 export type * from './ledger';
 export type * from './navigation';
+export type * from './purchases';
 export type * from './treasury';
 
 // Each series numbers its documents from 1. Expenses are purchases, but keep
@@ -33,4 +35,5 @@ export type AccountingStore = LedgerSlice &
   TreasurySlice &
   CategoriesSlice &
   NumberingSlice &
-  NavigationSlice;
+  NavigationSlice &
+  PurchasesSlice;
