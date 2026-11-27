@@ -11,10 +11,7 @@ import { Button } from '../ui/button';
 import { Popover } from '../ui/popover';
 import { menuItemClass, menuSurfaceClass } from '../ui/select';
 import { IconTitle } from '../ui/segmented-control';
-import {
-  filterTriggerActiveClass,
-  filterTriggerClass,
-} from '../data-table/ListHeader';
+import { filterTriggerActiveClass, filterTriggerClass } from './ListHeader';
 import { dayLabel, presetRange } from '~/lib/jalali';
 import { cn, convertToPersianDigits } from '~/lib/utils';
 import type { InvoiceDateFilter } from '~/store/invoices/types';

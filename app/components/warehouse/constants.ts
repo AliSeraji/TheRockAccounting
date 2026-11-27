@@ -53,7 +53,7 @@ export const stoneFormFields: FormFieldConfig<StoneStockItem>[] = [
     label: 'قطر',
     key: 'thickness',
     type: FieldTypes.NUMBER,
-    placeholder: 'به سانتی متر',
+    placeholder: 'به سانتی‌متر',
   },
   {
     label: 'طول',
@@ -172,7 +172,25 @@ export const blockFormFields: FormFieldConfig<BlockItem>[] = [
   },
 ];
 
+// Goods are picked on purchase rows by their code, and counted in their unit.
+const goodsCodeField = {
+  label: 'کد',
+  key: 'code',
+  type: FieldTypes.TEXT,
+  placeholder: 'کد کالا',
+  required: true,
+} as const;
+
+const goodsUnitField = {
+  label: 'واحد',
+  key: 'unit',
+  type: FieldTypes.TEXT,
+  placeholder: 'مثلاً عدد، کیلوگرم یا لیتر',
+  required: true,
+} as const;
+
 export const miscFormFields: FormFieldConfig<MiscItem>[] = [
+  goodsCodeField,
   {
     label: 'شرح',
     key: 'description',
@@ -180,11 +198,12 @@ export const miscFormFields: FormFieldConfig<MiscItem>[] = [
     placeholder: 'شرح کالا',
     required: true,
   },
+  goodsUnitField,
   {
-    label: 'تعداد',
+    label: 'مقدار',
     key: 'quantity',
     type: FieldTypes.NUMBER,
-    placeholder: 'تعداد موجود',
+    placeholder: 'مقدار موجود',
     required: true,
     allowNegative: true,
     stock: true,
@@ -204,6 +223,7 @@ export const miscFormFields: FormFieldConfig<MiscItem>[] = [
 ];
 
 export const rawFormFields: FormFieldConfig<RawItem>[] = [
+  goodsCodeField,
   {
     label: 'شرح',
     key: 'description',
@@ -211,11 +231,12 @@ export const rawFormFields: FormFieldConfig<RawItem>[] = [
     placeholder: 'شرح ماده اولیه',
     required: true,
   },
+  goodsUnitField,
   {
-    label: 'تعداد',
+    label: 'مقدار',
     key: 'quantity',
     type: FieldTypes.NUMBER,
-    placeholder: 'تعداد موجود',
+    placeholder: 'مقدار موجود',
     required: true,
     allowNegative: true,
     stock: true,

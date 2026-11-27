@@ -4,7 +4,9 @@ import { newId } from '~/lib/id';
 
 export const emptyMisc: MiscItem = {
   id: '',
+  code: '',
   description: '',
+  unit: '',
   quantity: '',
   price: '',
   partnerPrice: '',

@@ -1,0 +1,25 @@
+---
+name: accounting-review-later
+description: Defaults I chose on my own while building the accounting page; revisit them with the user once the page is finished and users have tested it
+metadata:
+  type: project
+---
+
+Defaults I picked for the accounting page without asking. The user asked on 2026-11-27 to keep them: once the page is finished and users have tested it, go through them again with the user.
+
+**Purchase editor (4c, 2026-11-27):**
+- **VAT starts at 0%.** The mockups show 10%, which I read as sample data. Many mine and supplier bills carry no VAT.
+- **Changing the kind or the destination warehouse clears the rows**, after a confirmation when rows are filled in, because each row points at an item of the old warehouse. Re-linking the rows by code in the new warehouse would be friendlier.
+- **An expense saves without a confirmation**, since it doesn't touch stock. Stock purchases ask first, as sales invoices do.
+- **The confirmation comes before the checks**, as on the invoices: a refused save shows its problems after «ثبت».
+- **After saving**, a new document goes back to the list and an edited one to its view.
+- **Decimals show «/»** (e.g. «۲۱/۶ مترمربع»), like the rest of the app (`convertToPersianDigits`). The mockups used «٫».
+
+**Purchase rows (4d, 2026-11-27):**
+- **Picking a stone fills its size** (thickness, width, length) into the size fields the row leaves blank. Invoices don't do this.
+- **A name links a row only when exactly one item has it.** Several stones can share a name at different thicknesses; invoices link the first match.
+- **Misc and raw items require a code and a unit.** Their stock field is now labelled «مقدار» instead of «تعداد», since a unit can be کیلوگرم.
+- **Block rows preview their codes** («ک-n») before saving. If another block is added meanwhile, saving gives the next free code instead.
+
+**Why:** these were judgement calls, not the user's decisions. Users of the real business may want them otherwise.
+**How to apply:** when the accounting page is done (after Phase 9) and has been tested, bring this list to the user. Add any new default of this kind here as later phases make them. Related: [[accounting-design]].

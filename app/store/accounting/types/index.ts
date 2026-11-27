@@ -3,7 +3,7 @@
 // intersection. The design is in .claude/plans/accounting-page.md.
 import type { LedgerSlice } from './ledger';
 import type { NavigationSlice } from './navigation';
-import type { PurchasesSlice } from './purchases';
+import type { PurchaseDraftSlice, PurchasesSlice } from './purchases';
 import type { CategoriesSlice, TreasurySlice } from './treasury';
 
 export type * from './ledger';
@@ -36,4 +36,5 @@ export type AccountingStore = LedgerSlice &
   CategoriesSlice &
   NumberingSlice &
   NavigationSlice &
-  PurchasesSlice;
+  PurchasesSlice &
+  PurchaseDraftSlice;

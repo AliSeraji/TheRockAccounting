@@ -43,6 +43,10 @@ export function jalaliKey(date: string): number | null {
 const keyOf = (date: Date): number =>
   getYear(date) * 10000 + (getMonth(date) + 1) * 100 + getDate(date);
 
+// `now` as a stored Jalali date, unpadded: '1405/8/9'.
+export const todayJalali = (now: Date = new Date()): string =>
+  `${getYear(now)}/${getMonth(now) + 1}/${getDate(now)}`;
+
 // The days a preset covers, counted back from `now`. A week starts on
 // Saturday, a month on its 1st.
 export function presetRange(
@@ -69,6 +73,14 @@ const split = (key: number) => ({
   month: Math.floor(key / 100) % 100,
   day: key % 100,
 });
+
+// A stored Jalali date as the calendar's day value; null when it isn't one.
+export function jalaliDay(
+  date: string
+): { year: number; month: number; day: number } | null {
+  const key = jalaliKey(date);
+  return key === null ? null : split(key);
+}
 
 // with the year only when asked for.
 export function dayLabel(key: number, withYear = false): string {

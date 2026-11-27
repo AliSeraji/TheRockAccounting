@@ -67,10 +67,14 @@ export interface BlocksSlice {
   removeBlock: (id: string) => void;
 }
 
-// Purchased goods that are used up or kept for a specific customer.
+// Purchased goods that are used up or kept for a specific customer. Goods
+// are counted in their own `unit` (عدد, کیلوگرم, …), which purchase rows
+// show.
 export type MiscItem = {
   id: string;
+  code: string;
   description: string;
+  unit: string;
   quantity: string;
   price: string;
   partnerPrice: string;
@@ -87,9 +91,12 @@ export interface MiscSlice {
 }
 
 // Production raw materials, tracked for the company's internal use only.
+// Counted in their own `unit`, like MiscItem.
 export type RawItem = {
   id: string;
+  code: string;
   description: string;
+  unit: string;
   quantity: string;
   purchasePrice: string;
   notes: string;

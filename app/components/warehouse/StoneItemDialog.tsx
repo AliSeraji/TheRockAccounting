@@ -10,14 +10,16 @@ import {
 } from '~/store/warehouse/helpers';
 import { stoneFormFields } from './constants';
 import { WAREHOUSE_SECTIONS } from './common';
-import ItemDialog from './ItemDialog';
+import ItemDialog, { type NewItemProps } from './ItemDialog';
 import TransferDialog from './TransferDialog';
 
 export default function StoneItemDialog({
   warehouse,
+  prefill,
+  onCreated,
 }: {
   warehouse: StoneWarehouseId;
-}): ReactNode {
+} & NewItemProps<StoneStockItem>): ReactNode {
   const items = useWarehouseStore((state) => state.stones[warehouse]);
   const addStone = useWarehouseStore((state) => state.addStone);
   const updateStone = useWarehouseStore((state) => state.updateStone);
@@ -62,13 +64,14 @@ export default function StoneItemDialog({
         noun="محصول"
         items={items}
         fields={stoneFormFields}
-        emptyItem={emptyStone}
+        emptyItem={{ ...emptyStone, ...prefill }}
         nameOf={(item) => item.name}
         derive={deriveStone}
         onAdd={(item) => addStone(warehouse, item)}
         onUpdate={(id, item) => updateStone(warehouse, id, item)}
         onRemove={(id) => removeStone(warehouse, id)}
         viewActions={transferAction}
+        onCreated={onCreated}
       />
       {transferItem && (
         <TransferDialog

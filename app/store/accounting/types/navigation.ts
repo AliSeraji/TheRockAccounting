@@ -21,9 +21,12 @@ export type DocView =
   | { mode: 'edit'; id: string }
   | { mode: 'create' };
 
-// The filters every list has. A tab adds its own when it is built.
+// The filters every list has.
 export interface ListFilters {
   search: string;
+  // The tab's own segmented filter: a purchase kind on the purchases tab, a
+  // direction on the receipts and cheques tabs. 'all' lets everything in.
+  type: string;
   // A preset counted back from today, or the range dateFrom..dateTo, as on
   // the invoice list.
   date: InvoiceDateFilter;

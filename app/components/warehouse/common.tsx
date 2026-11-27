@@ -48,6 +48,10 @@ export const WAREHOUSE_SECTIONS: WarehouseSectionDescriptor[] = [
   },
 ];
 
+// A warehouse's name, e.g. «انبار اصلی سنگ».
+export const warehouseTitle = (id: WarehouseId): string =>
+  WAREHOUSE_SECTIONS.find((section) => section.id === id)?.title ?? '';
+
 type IconComponent = React.FC<
   React.SVGProps<SVGSVGElement> & { className?: string }
 >;

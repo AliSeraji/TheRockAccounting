@@ -1,6 +1,6 @@
 ---
 name: accounting-design
-description: "Accounting page: plan in .claude/plans/accounting-page.md; Phases 0–3 done (Phase 3 warehouse rule built 2026-11-26, uncommitted); Phase 4 (purchases & expenses tab) started 2026-11-26"
+description: "Accounting page: plan in .claude/plans/accounting-page.md; branch accounting; Phases 0–3 and 4a–4d done (4b–4d uncommitted); next 4e phones and view"
 metadata:
   type: project
 ---
@@ -27,9 +27,18 @@ metadata:
   - VAT is part of the goods' cost (no VAT account);
   - a block removed from an edited purchase stays in the warehouse at 0 m³.
 - **Steps 4a–4e** (store → list → editor shell → line tables → phones and view) are listed in the plan under "Phase 4 decisions".
-- **4a (store) done 2026-11-26, uncommitted:** `savePurchase` and its helpers, a 92-check script (`verify-phase4a.ts` in the session scratchpad). Next is 4b, the list.
+- **4a (store) done 2026-11-26:** `savePurchase` and its helpers, a 92-check script (`verify-phase4a.ts` in the session scratchpad).
+- **Branch:** from 2026-11-26 the accounting work lives on **`accounting`** (branched from `receipts`, pushed to `origin/accounting`). Phase 3 and 4a are commit `be18b73` there. Commit and push there when the user asks.
+- **4b (list) done 2026-11-26, uncommitted:** the purchases list, the shared `useDateFilter` and `ListEmpty`. Rows can't be seen in the browser until 4c's editor saves documents; the columns were checked by rendering them in a vite-node script (`verify-phase4b.tsx`).
+- **4c (editor shell) done 2026-11-27, uncommitted** (4b is also still uncommitted): the draft slice, the editor cards, shared form pieces, and the expense rows, pulled forward from 4d so a whole document can be saved in the browser. A 58-check script (`verify-phase4c.tsx`) passed; not clicked through in a browser yet. Details are in the plan's "4c notes".
+  - **Script trick:** a server render reads a zustand store's *initial* state. Patch `React.useSyncExternalStore = (_s, get) => get()` at the top of a vite-node script to render the live state.
+  - `convertToPersianDigits` turns «.» into «/» (the Persian decimal sign), so never run it over a whole sentence ending in a full stop.
+- **4d (line tables) done 2026-11-27, uncommitted:** the stone, block and goods tables, «کالای جدید» through the warehouse's own dialog (`onCreated`), and misc/raw `code` and `unit`. A 39-check script (`verify-phase4d.tsx`) passed; the «کالای جدید» round trip isn't browser-tested. Details are in the plan's "4d notes".
+- **Next: 4e**, phones (row cards) and the read-only view.
+- Defaults I chose without asking are listed in [[accounting-review-later]]; add new ones there.
 
 **Build quirk:** in this environment, `yarn build` run from a lowercase `d:\…` working directory fails with "Rollup failed to resolve import ~/components/ui/PageHeader". It's Windows drive-letter case. Run it from `D:\…` (PowerShell `Set-Location 'D:\…'`) and it passes. The code is fine.
+- The same goes for `yarn dev` on the desktop PC (`E:\therock\TheRockAccounting`). Started from Git Bash (`/e/…`), every page is a 500: "Cannot find module '~/assets/modern_stone_logo.svg'". Start it from PowerShell with `Set-Location 'E:\…'` and the pages load (checked 2026-11-26).
 
 **Corrections the user made during the review** (avoid repeating them):
 - Tab bars must copy the app's real tablists: desktop centred and wider, phone in the `Tablist/mobile.tsx` shape.
@@ -54,7 +63,7 @@ metadata:
 - Income is counted as cash received. Payments come later, can be partial and never block anything.
 - Every invoice buyer becomes a customer. Overpayment stays علی‌الحساب.
 
-**Open question:** the desktop invoice column in `invoice/common.tsx` still has `unit: 'سانت'`. Should it become «سانتی‌متر», as the phone cards now say? Ask when touching invoices.
+**Settled 2026-11-27:** the thickness unit is «سانتی‌متر» everywhere. The invoice column (`invoice/common.tsx`), the printed request receipt and the warehouse placeholder were changed at the user's request.
 
 **Why:** the user will build the backend from this frontend ([[backend-readiness]]). Documents are never deleted ([[invoices-editable-never-deleted]]).
 **How to apply:** follow the phases in order, one reviewed step at a time; the user approves every diff ([[review-diffs-before-writing]]). Update the plan's status line and this file as phases land. Reuse shadcn and the shared components ([[prefer-shadcn-components]], [[invoice-table-restyle]], [[page-header-glass-scroll]]).

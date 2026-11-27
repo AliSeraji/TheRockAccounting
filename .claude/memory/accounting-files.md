@@ -1,0 +1,66 @@
+---
+name: accounting-files
+description: Every file created for the accounting page, step by step (Phase 0 to the latest step), with what each one is; keep it up to date as steps add files
+metadata:
+  type: project
+---
+
+The files created for the accounting page, by the step that added them. The user asked on 2026-11-27 for this list, and for it to be kept up to date to the last step. Paths are from the repo root; `app/components/accounting/` is shortened to `acc/` and `app/store/accounting/` to `store-acc/`.
+
+**Phase 0 (plan and mockups):**
+- `.claude/plans/accounting-page.md`: the plan, decisions and status. The mockups are an artifact, not files.
+
+**Phase 1 (shared tab shell, `/accounting`):**
+- `app/components/page-tabs/PageTabs.tsx`: the desktop tab track.
+- `app/components/page-tabs/MobilePageTabs.tsx`: the phone tab chips, moved from `warehouse/Tablist/mobile.tsx`.
+- `app/components/page-tabs/AnimatedSections.tsx`: slides between tab sections.
+- `app/components/page-tabs/types.ts`: `PageTab`.
+- `app/routes/accounting/index.tsx`: the page.
+- `acc/common.tsx`: `ACCOUNTING_SECTIONS`.
+- `acc/overview/OverviewSection.tsx`, `acc/purchases/PurchasesSection.tsx`, `acc/money/MoneySection.tsx`, `acc/cheques/ChequesSection.tsx`, `acc/treasury/TreasurySection.tsx`: one section per tab.
+- `acc/shared/SectionPlaceholder.tsx`: the card shown by a tab not built yet.
+
+**Phase 2 (store foundations):**
+- `app/lib/ledger.ts`: `restate`, shared with the stock log.
+- `store-acc/useAccounting.ts`: the store.
+- `store-acc/types/index.ts`, `ledger.ts`, `navigation.ts`, `treasury.ts`: the types.
+- `store-acc/sections/ledger.ts`, `treasury.ts`, `categories.ts`, `numbering.ts`, `navigation.ts`: the slices.
+- `store-acc/helpers/ledger.ts` (`entriesToPost`), `balances.ts`, `treasury.ts` (`DEFAULT_CASH_ID`).
+
+**Phase 3 (warehouse rule):** no new files; existing ones changed.
+
+**4a (purchase store):**
+- `store-acc/types/purchases.ts`: purchase documents and the draft slice's type.
+- `store-acc/sections/purchases.ts`: `savePurchase`.
+- `store-acc/helpers/purchaseLines.ts` (line math, totals), `purchases.ts` (`purchaseProblems`), `purchasePosting.ts` (ledger lines, stock, block codes), `suppliers.ts` (`resolveSupplier`).
+
+**4b (list):**
+- `acc/purchases/PurchasesList.tsx`, `columns.tsx`, `common.tsx`: the list, its columns, and the kind labels and badge.
+- `app/components/data-table/useDateFilter.tsx`: the shared date filter.
+- `app/components/data-table/ListEmpty.tsx`: the shared empty state.
+- Moved from `invoices/` to `data-table/`: `DateFilter.tsx`, `DateRangePicker.client.tsx`.
+
+**4c (editor shell):**
+- `store-acc/helpers/purchaseDraft.ts`: the draft's functions.
+- `store-acc/sections/purchaseDraft.ts`: the draft slice.
+- `app/components/invoice/DateInput.tsx`: the Jalali date field, also used by `InvoiceInfo`.
+- `acc/shared/FormCard.tsx`, `FormField.tsx`, `AccountSelect.tsx`, `PersonPicker.tsx`, `format.ts` (`formatRials`): form pieces other tabs will reuse.
+- `acc/purchases/editor/`:
+  - `PurchaseEditor.tsx`: the page;
+  - `PurchaseKindSwitch.tsx`, `PurchaseHeaderCard.tsx`, `WarehouseField.tsx`: the kind and the header card;
+  - `PurchaseLinesCard.tsx`, `CostsCard.tsx`, `SettlementCard.tsx`, `PurchaseTotalBar.tsx`: the other cards;
+  - `usePurchaseSaver.tsx` (save and confirm), `useLineReset.tsx` (asks before clearing rows), `saveNote.ts` (the line above the buttons).
+- `acc/purchases/editor/lines/columns.ts` (the tables' columns) and `ExpenseRow.tsx`.
+
+**4d (line tables):**
+- `acc/purchases/editor/lines/`:
+  - `ExpenseLines.tsx`, `StoneLines.tsx`, `StoneRow.tsx`, `BlockLines.tsx`, `BlockRow.tsx`, `GoodsLines.tsx`, `GoodsRow.tsx`: a table and row per kind;
+  - `StockPicker.tsx` (code or name field), `stockLink.ts` (linking rules), `useNewStockItem.tsx` («کالای جدید»).
+- `app/components/warehouse/MiscItemDialog.tsx`, `RawItemDialog.tsx`: the warehouses' item dialogs, also opened from purchase rows.
+
+**Memory notes:** `accounting-design.md` existed before; `accounting-review-later.md` and this file are new.
+
+**Not in the repo:** the verification scripts (`verify-phase2.ts` … `verify-phase4d.tsx`) live in the session scratchpad.
+
+**Why:** the user wants to see the whole footprint of the accounting work at a glance.
+**How to apply:** when a step adds or moves a file, add it here under that step. `git diff --name-status --diff-filter=AR d4b8d73..HEAD` plus `git status` rebuilds the list. Related: [[accounting-design]], [[accounting-review-later]].

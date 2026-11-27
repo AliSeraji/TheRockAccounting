@@ -6,6 +6,7 @@ import { createCategoriesSlice } from './sections/categories';
 import { createNumberingSlice } from './sections/numbering';
 import { createNavigationSlice } from './sections/navigation';
 import { createPurchasesSlice } from './sections/purchases';
+import { createPurchaseDraftSlice } from './sections/purchaseDraft';
 
 export const useAccountingStore = create<AccountingStore>()((...state) => ({
   ...createLedgerSlice(...state),
@@ -14,4 +15,5 @@ export const useAccountingStore = create<AccountingStore>()((...state) => ({
   ...createNumberingSlice(...state),
   ...createNavigationSlice(...state),
   ...createPurchasesSlice(...state),
+  ...createPurchaseDraftSlice(...state),
 }));

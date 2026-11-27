@@ -102,6 +102,19 @@ export type PurchaseDraft =
     })
   | (PurchaseBase & { kind: 'expense'; lines: ExpenseLine[] });
 
+// One line of any kind of document.
+export type PurchaseLine = PurchaseDraft['lines'][number];
+
+// Where a document's goods go: a stone warehouse or a goods warehouse,
+// matching its kind.
+export type PurchaseWarehouseId = StoneWarehouseId | GoodsWarehouseId;
+
+// The fields outside the lines that the editor's cards change. Freight and
+// VAT only apply to goods bought for stock.
+export type PurchaseFields = Partial<
+  Omit<StockPurchaseBase, 'personId' | 'personName'>
+>;
+
 export type SavedPurchase = PurchaseDraft & {
   id: string;
   // From the 'purchase' series, or 'expense' for an expense.
@@ -122,4 +135,30 @@ export interface PurchasesSlice {
   // its stock. `id` edits a saved document: that needs
   // can('editAccountingDoc'), and keeps its kind and number.
   savePurchase: (draft: PurchaseDraft, id?: string) => PurchaseSaveResult;
+}
+
+// The document the editor is writing: a new one, or a copy of a saved one.
+// Saving hands it to savePurchase.
+export interface PurchaseDraftSlice {
+  draft: PurchaseDraft;
+  // Whether anything was changed since the draft was started or loaded, so
+  // leaving the editor can ask first.
+  draftTouched: boolean;
+  // A new stone purchase dated today, paid from the default cash box.
+  startDraft: () => void;
+  // A copy of a saved document, to edit.
+  loadDraft: (saved: SavedPurchase) => void;
+  // Keeps the party, dates and payment; the lines start over.
+  setDraftKind: (kind: PurchaseKind) => void;
+  // Ignored unless it matches the kind. The lines start over: they name
+  // items of the old warehouse.
+  setDraftWarehouse: (warehouse: PurchaseWarehouseId) => void;
+  setDraftFields: (fields: PurchaseFields) => void;
+  // Typing a name unlinks the person; picking one links them.
+  setDraftPerson: (personName: string, personId?: string) => void;
+  addDraftLine: () => void;
+  // Recalculates the line's area, volume or total.
+  updateDraftLine: (id: number, change: Partial<PurchaseLine>) => void;
+  // The last line stays.
+  removeDraftLine: (id: number) => void;
 }

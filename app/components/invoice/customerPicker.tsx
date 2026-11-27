@@ -1,12 +1,25 @@
 import type { ReactNode } from 'react';
 import { convertToPersianDigits } from '~/lib/utils';
+import { normalizeName } from '~/store/customers/helpers';
 import type { Customer } from '~/store/customers/types';
 import { useCustomersStore } from '~/store/customers/useCustomers';
 
-// Shared by the buyer fields that suggest customers (BuyerInput,
-// NationalIdInput).
+// Shared by the fields that suggest customers (BuyerInput, NationalIdInput,
+// and the accounting PersonPicker).
 
 export const buyerInputClass = 'placeholder:text-xs md:placeholder:text-sm';
+
+// Whether a customer's name, code or phone numbers contain `query`, which is
+// already normalised (normalizeName). A blank query matches everyone.
+export const matchesCustomer = (customer: Customer, query: string): boolean =>
+  !query ||
+  [
+    customer.businessName,
+    `${customer.firstName} ${customer.lastName}`,
+    customer.code,
+    customer.mobile,
+    customer.phone,
+  ].some((text) => normalizeName(text).includes(query));
 
 // The customers an invoice can be written for; inactive ones are hidden.
 export function useActiveCustomers(): Customer[] {

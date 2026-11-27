@@ -57,7 +57,19 @@ interface ItemDialogProps<T extends DialogItem> {
   onRemove: (id: string) => void;
   // Extra buttons shown next to "Edit" while viewing an item.
   viewActions?: (item: T) => ReactNode;
+  // Set when another page opens the form to create an item for its own use
+  // (a purchase row): the new item's id goes back to it and the dialog
+  // closes, instead of opening the item.
+  onCreated?: (id: string) => void;
 }
+
+// What a page outside the warehouse passes to a warehouse's item dialog to
+// create an item from it: the form's starting values, and where the new
+// item's id goes.
+export type NewItemProps<T> = {
+  prefill?: Partial<T>;
+  onCreated?: (id: string) => void;
+};
 
 export default function ItemDialog<T extends DialogItem>({
   warehouse,
@@ -71,6 +83,7 @@ export default function ItemDialog<T extends DialogItem>({
   onUpdate,
   onRemove,
   viewActions,
+  onCreated,
 }: ItemDialogProps<T>): ReactNode {
   const editor = useWarehouseStore((state) => state.editor);
   const startEditing = useWarehouseStore((state) => state.startEditing);
@@ -143,6 +156,7 @@ export default function ItemDialog<T extends DialogItem>({
             derive={derive}
             onAdd={onAdd}
             onUpdate={onUpdate}
+            onCreated={onCreated}
             deleteButton={editor.mode === 'edit' ? deleteButton : null}
           />
         ) : (
@@ -208,6 +222,7 @@ interface ItemFormProps<T extends DialogItem> {
   derive?: (item: T, field: keyof T) => T;
   onAdd: (item: T) => string;
   onUpdate: (id: string, item: T) => void;
+  onCreated?: (id: string) => void;
   deleteButton: ReactNode;
 }
 
@@ -222,6 +237,7 @@ function ItemForm<T extends DialogItem>({
   derive,
   onAdd,
   onUpdate,
+  onCreated,
   deleteButton,
 }: ItemFormProps<T>): ReactNode {
   const openItem = useWarehouseStore((state) => state.openItem);
@@ -297,7 +313,13 @@ function ItemForm<T extends DialogItem>({
     }
     const item = { ...draft, date: new Date().toISOString() };
     if (isNew) {
-      openItem(onAdd(item));
+      const id = onAdd(item);
+      if (onCreated) {
+        closeEditor();
+        onCreated(id);
+      } else {
+        openItem(id);
+      }
       toast.success(`${noun} «${nameOf(draft)}» با موفقیت اضافه شد.`);
     } else {
       onUpdate(draft.id, item);

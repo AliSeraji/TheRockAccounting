@@ -4,7 +4,9 @@ import { newId } from '~/lib/id';
 
 export const emptyRaw: RawItem = {
   id: '',
+  code: '',
   description: '',
+  unit: '',
   quantity: '',
   purchasePrice: '',
   notes: '',

@@ -12,8 +12,15 @@
 > - Phase 3: the warehouse rule. `setDocumentStock` replaced `setInvoiceStock`, new items start at zero, «اصلاح» is behind `can('adjustStock')`, and the stock card names documents. A second 52-check script (warehouse and invoice stores) passed. See "Phase 3 notes" under Architecture.
 >
 > - Phase 4 in progress. **4a (store) is done**: the purchase types, `savePurchase`, the helpers (`purchaseLines`, `purchases`, `purchasePosting`, `suppliers`), the purchase number on the stock card, and the customer delete guard. A supplier needs no ID (`needsId` in `customers/validate.ts`). `stockOf` moved to `warehouse/helpers.ts`. A 92-check script passed.
+> - **4b (list) is done:**
+>   - `purchases/PurchasesSection`: the list, or a placeholder with «فهرست اسناد» until 4c and 4e replace it.
+>   - `PurchasesList`, `columns` and `common` (kind labels, filter options, `PurchaseKindBadge`).
+>   - `ListFilters.type` is the tab's own segmented filter.
+>   - Moved to `data-table/`: `DateFilter.tsx` and `DateRangePicker.client.tsx`. New there: `useDateFilter` and `inDateRange`, which the invoices list now uses too, and `ListEmpty`, which the invoices, customers and warehouse lists now use.
+> - **4c (editor shell) is done.** See "4c notes" under "Phase 4 steps". A 58-check script passed.
+> - **4d (line tables) is done.** See "4d notes". A 39-check script passed.
 >
-> **Next step:** 4b (the purchases list). See "Phase 4 steps".
+> **Next step:** 4e (phones and the read-only view). See "Phase 4 steps".
 > Each phase is a separate step the user reviews and approves; the user approves every code diff ([review-diffs-before-writing](../memory/review-diffs-before-writing.md)).
 > Update this status line as phases land.
 
@@ -135,6 +142,41 @@ type LedgerEntry = { id; account: LedgerAccount; delta: string /* + debit, − c
 - **4c. Editor shell:** the draft slice, type switch, header card (supplier picker, bill number, date, warehouse), freight and VAT card, settlement card, `TotalBar`, save with confirmation.
 - **4d. Line tables** for the four modes on desktop, «کالای جدید» through the warehouse `ItemDialog`, and the misc/raw code and unit.
 - **4e. Phones** (row cards) and the read-only view.
+
+**4c notes** (what the editor shell is, and what 4d and 4e pick up):
+- **The draft** is a slice of the accounting store (`sections/purchaseDraft.ts`; the functions are in `helpers/purchaseDraft.ts`). It holds `draft` and `draftTouched`.
+  - `startDraft` is called by «سند جدید»: a stone purchase dated today, paid from the default cash box.
+  - `loadDraft` is called by «ویرایش».
+  - Changing the kind keeps the party, bill number, date and payment. Freight and VAT are dropped for an expense.
+  - Changing the kind or the warehouse **starts the rows over**, because they name the old warehouse's items. The editor asks first when rows are filled in (`useLineReset`).
+  - `updateDraftLine` recalculates the area, volume or total.
+  - `settledDraft` makes an expense without a party paid in full: its payment follows the total.
+- **The editor** is `purchases/editor/`: `PurchaseEditor`, `PurchaseKindSwitch`, `PurchaseHeaderCard` (with `WarehouseField`), `PurchaseLinesCard`, `CostsCard`, `SettlementCard`, `PurchaseTotalBar`, `usePurchaseSaver` and `saveNote`.
+  - Saving a stock document asks first, as sales invoices do. An expense saves straight away.
+  - After saving, a new document goes to the list and an edited one back to its view.
+- **Shared pieces:**
+  - `accounting/shared/`: `FormCard`, `FormField`, `AccountSelect`, `PersonPicker` (role chip, or «جدید» when saving will add the person) and `format.ts` (`formatRials`).
+  - `invoice/DateInput`, which `InvoiceInfo` now uses too.
+  - `matchesCustomer` in `invoice/customerPicker`.
+  - `warehouseTitle` in `warehouse/common`.
+- **Pulled forward from 4d:** the expense rows (`editor/lines/ExpenseRow`, columns in `editor/lines/columns.ts`), so a whole document can be saved in the browser now. The other kinds' rows card says "coming soon" until 4d.
+- **Left for 4e:** the opened document is still a placeholder, with «فهرست اسناد» and «ویرایش» buttons. On phones the expense table scrolls sideways and the total bar doesn't wrap.
+- **VAT starts at 0%.** The mockups showed 10% as sample data.
+
+**4d notes** (the line tables, in `purchases/editor/lines/`):
+- **One table per kind** (`StoneLines`, `BlockLines`, `GoodsLines`, `ExpenseLines`), each with its own row. `PurchaseLinesCard` picks the table for the kind.
+  - Columns are in `lines/columns.ts`. Stone and block reuse the invoice `STONE_COLUMNS` / `BLOCK_COLUMNS`, with the price renamed («بهای خرید», «بهای هر مترمکعب»). The thickness unit is «سانتی‌متر» everywhere, invoices included (changed 2026-11-27 at the user's request).
+  - `InvoiceTableCard` gained `addLabel` and `hint`.
+- **Picking stock:** `StockPicker` is the code or name field of stone and goods rows. It suggests the destination warehouse's items with their stock, and offers «کالای جدید…» last. The rules are in `lines/stockLink.ts`:
+  - A code or name that exactly one item has links the row. A name several stones share doesn't.
+  - Linking copies the code and name, a goods item's unit, and a stone's size into the size fields left blank.
+  - Typing anything else unlinks the row and clears what the old item filled in.
+- **«کالای جدید»** (`useNewStockItem`) opens the warehouse's own item dialog in create mode, prefilled from the row. When it's saved, the row links to the new item.
+  - `ItemDialog` takes `onCreated`, which closes the dialog and hands back the id instead of opening the item.
+  - `StoneItemDialog`, and the new `MiscItemDialog` and `RawItemDialog`, take `prefill` and `onCreated` (`NewItemProps`). The warehouse sections use the same dialogs.
+- **Block rows:** each row is a new block. A filled row previews the code saving will give it, worked out as `savePurchase` does, with «کوپ جدید» under it; a blank row shows «خودکار». The type field suggests the block types already in the warehouse.
+- **Misc and raw items** have a `code` and a `unit`, both required, in the form and the lists. Their stock field is labelled «مقدار».
+- **Not browser-tested yet:** the «کالای جدید» dialog round trip.
 
 ### What each document posts
 

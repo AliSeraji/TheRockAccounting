@@ -46,7 +46,8 @@ On a Windows checkout with `core.autocrlf=true`, git writes CRLF line endings wh
 ### Warehouse
 
 - `/warehouse` has five warehouses (`WarehouseId`): `main` and `secondary` (stone, transfers between them merge by code), `block`, `misc` and `raw`. `main` can never be disabled. The others can be switched off through `enabled`, and `WarehouseGate` hides a disabled warehouse's content without deleting its items.
-- One `editor` slice (`closed | view | edit | create`) drives the item dialog for whichever warehouse is on screen.
+- One `editor` slice (`closed | view | edit | create`) drives the item dialog for whichever warehouse is on screen. Each warehouse's dialog is its own component: `StoneItemDialog`, `MiscItemDialog` and `RawItemDialog` (blocks use `ItemDialog` directly). They take `prefill` and `onCreated` (`NewItemProps`), so another page can open the form to create an item and get its id back. A purchase row's «کالای جدید» works this way.
+- Misc and raw items have a required `code` and `unit`; purchase rows pick goods by code and show the unit.
 - **Stock log**: the `movements` slice is an append-only list of `StockMovement`s (the کاردکس, or stock card), modelled on the future database table. An item's quantity (a block's volume) is a cached balance. Any action that changes it must append matching movements (`makeMovement` in `helpers.ts`) in the **same** `set()`, and must never edit or delete a movement.
   - **Stock changes only through documents.** `add*` starts every item at zero and logs nothing; the create form hides the `stock: true` field. `update*` keeps the stored stock.
   - `setDocumentStock(ref, changes)` is the one way a document moves stock. `ref` is a `StockDocumentRef` (`invoice | purchase | opening | consumption`), and each `StockChange` is signed (+ in, − out). It is built on `lib/ledger.ts` `restate`: when the document's per-item totals change, it logs a 'reversal' per item the document held, then one movement per change under the document's reason (`sale`, `purchase`, `opening`, `consumption`). All carry the `ref`, and the stock card names the document and its number (only invoices have numbers so far).
@@ -63,6 +64,7 @@ On a Windows checkout with `core.autocrlf=true`, git writes CRLF line endings wh
   The warehouse marks a disabled warehouse through `badge`/`muted`. The receipt-issue tabs are `invoice` (stone draft), `block` (block draft, wrapped in `InvoiceStoreContext`) and `list` (`InvoicesSection`: list, detail or editor). Settings still has its own `settings/Tablist`, whose track differs.
 - **Lists** (customers, warehouse, invoices) use the generic `components/data-table/DataTable`. Each feature defines `DataTableColumn<T>[]` in its own `columns.tsx`. The `mobile` role on each column places its value on the stacked card that replaces the table on phones.
 - Their card header is `data-table/ListHeader` (title, count, search, `ListFilter[]`, optional add button). Below `md` the filters move into `FilterSheet`, a bottom sheet, with chips for the active ones. A filter's first option means "all".
+- The date filter is shared. `data-table/useDateFilter(value, onChange)` returns today, the range it lets through and the `ListFilter` (presets plus a custom range, from `data-table/DateFilter.tsx`), and `inDateRange(date, range)` tests one Jalali date against that range. An empty list shows `data-table/ListEmpty` (icon, title, optional hint).
 - Confirmation and error dialogs across features reuse `components/warehouse/Alert.tsx` (`variant`, `onConfirm`). Every delete asks for confirmation first with a `warning` Alert, as `warehouse/ItemDialog.tsx` and `customers/CustomerForm.tsx` do.
 
 ### Printing and platform
@@ -101,7 +103,7 @@ Read `.claude/plans/accounting-page.md` before working on the accounting page. I
 
 - `/accounting` (`ACCOUNTING` in `routes/constants.ts`, linked from the home card «حساب داری») is a tabbed page on the `page-tabs/` shell. Its tabs, defined by `ACCOUNTING_SECTIONS` in `components/accounting/common.tsx`, are `overview`, `purchases`, `money`, `cheques` and `treasury`. The desktop track is centred and capped at 900px.
 - Each tab's section is `components/accounting/<tab>/<Tab>Section.tsx`. Until a phase builds one, it renders `shared/SectionPlaceholder`.
-- `store/accounting/` is sliced like the warehouse store. Its types are in `types/`, with `index.ts` re-exporting `ledger`, `treasury`, `navigation` and `purchases`. It has six slices.
+- `store/accounting/` is sliced like the warehouse store. Its types are in `types/`, with `index.ts` re-exporting `ledger`, `treasury`, `navigation` and `purchases`. It has seven slices.
   - **Ledger** (`entries`, `postDocument(ref, date, lines)`). The money ledger is append-only, like the stock log:
     - Each entry is a signed `delta` on a `LedgerAccount`: `money`, `person`, `expense`, `inventory`, `chequesReceived`, `chequesIssued`, `sales` or `opening`.
     - Each entry carries a `DocRef`, the document's Jalali `date` and a `reversal` flag.
@@ -121,6 +123,15 @@ Read `.claude/plans/accounting-page.md` before working on the accounting page. I
       - its stock, through `setDocumentStock({ type: 'purchase', id })`.
     - Line math and totals are in `helpers/purchaseLines.ts`. VAT is a percentage of the items, and freight and VAT are part of the inventory cost. A purchase never changes an item's own `purchasePrice`. An edit needs `can('editAccountingDoc')` and keeps the kind and number.
     - A customer named on a purchase can't be deleted.
+  - **Purchase draft**: the editor's working document (`draft`, `draftTouched`), built by `helpers/purchaseDraft.ts`.
+    - «سند جدید» calls `startDraft` (a stone purchase dated today), and «ویرایش» calls `loadDraft`.
+    - Changing the kind or the warehouse starts the rows over. The editor asks first when rows are filled in.
+    - Save through `settledDraft(draft)`: an expense without a party is paid in full.
+- The purchases editor is `components/accounting/purchases/editor/`. Its cards read the draft from the store and take no props, except the saved document when editing.
+  - Each kind's rows are a table in `editor/lines/`. Stone and block reuse the invoice column sets.
+  - Stone and goods rows link to warehouse items through `StockPicker`, using the rules in `lines/stockLink.ts`.
+  - Form pieces other tabs will reuse are in `components/accounting/shared/`: `FormCard`, `FormField` («(اختیاری)» stays on the label line), `AccountSelect`, `PersonPicker` and `formatRials`.
+  - Jalali dates are entered with `invoice/DateInput`.
 - Balances are never stored. `helpers/balances.ts` (`balanceOf`, `personBalance`, `moneyTotals`, `personTotals`, `chequesInHand`, `moneyInOut`) are plain functions over `entries`: select `entries` and call them in render.
 
 ## design-sync (`.design-sync/`)

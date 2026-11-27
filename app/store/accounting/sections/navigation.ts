@@ -4,6 +4,7 @@ import { DEFAULT_CASH_ID } from '../helpers/treasury';
 
 const NO_FILTERS: ListFilters = {
   search: '',
+  type: 'all',
   date: 'all',
   dateFrom: '',
   dateTo: '',
