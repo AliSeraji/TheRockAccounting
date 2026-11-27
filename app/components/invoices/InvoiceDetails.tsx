@@ -26,6 +26,8 @@ import {
   stoneTotalStats,
 } from '../invoice/row-cards/summary';
 import InvoiceTableCard from '../floating-table/InvoiceTableCard';
+import SummaryRow from '../record-view/SummaryRow';
+import ViewField from '../record-view/ViewField';
 import InvoiceViewHeader from './InvoiceViewHeader';
 import DetailsTable from './details/DetailsTable';
 import {
@@ -59,40 +61,6 @@ function DetailCard({
       </CardHeader>
       <CardContent className={contentClassName}>{children}</CardContent>
     </Card>
-  );
-}
-
-function Field({
-  label,
-  value,
-  className,
-}: {
-  label: string;
-  value: string;
-  className?: string;
-}): ReactNode {
-  return (
-    <div className={cn('flex flex-col gap-1', className)}>
-      <span className="text-xs text-slate-500">{label}</span>
-      <span className="text-sm font-medium text-slate-800 wrap-break-word">
-        {value ? convertToPersianDigits(value) : EMPTY}
-      </span>
-    </div>
-  );
-}
-
-function SummaryRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}): ReactNode {
-  return (
-    <div className="flex justify-between items-center gap-4 text-sm">
-      <span className="text-slate-600">{label}</span>
-      <span className="font-medium text-slate-800">{value}</span>
-    </div>
   );
 }
 
@@ -178,15 +146,15 @@ export default function InvoiceDetails({
 
       <DetailCard title="اطلاعات فاکتور" contentClassName="p-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <Field label="عنوان" value={data.invoiceType} />
-          <Field label="شماره فاکتور" value={data.invoiceNumber} />
-          <Field label="کد مشتری" value={customer?.code ?? ''} />
-          <Field label="نام شخص حقیقی / حقوقی" value={data.buyer} />
-          <Field label="شناسه ملی / کد اقتصادی" value={data.nationalId} />
-          <Field label="تاریخ" value={data.invoiceDate} />
-          <Field label={PROJECT_LABEL[invoice.kind]} value={data.project} />
-          <Field label="تلفن" value={data.phone} />
-          <Field
+          <ViewField label="عنوان" value={data.invoiceType} />
+          <ViewField label="شماره فاکتور" value={data.invoiceNumber} />
+          <ViewField label="کد مشتری" value={customer?.code ?? ''} />
+          <ViewField label="نام شخص حقیقی / حقوقی" value={data.buyer} />
+          <ViewField label="شناسه ملی / کد اقتصادی" value={data.nationalId} />
+          <ViewField label="تاریخ" value={data.invoiceDate} />
+          <ViewField label={PROJECT_LABEL[invoice.kind]} value={data.project} />
+          <ViewField label="تلفن" value={data.phone} />
+          <ViewField
             label="آدرس"
             value={data.address}
             className="md:col-span-2 lg:col-span-1"

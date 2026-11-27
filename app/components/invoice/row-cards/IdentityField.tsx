@@ -1,16 +1,11 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { Label } from '../../ui/label';
+import type { ReactNode } from 'react';
 import SuggestInput from '../SuggestInput';
 import type { StoneSuggestion } from '../types';
-import {
-  cn,
-  convertToPersianDigits,
-  matchesQuery,
-  searchKey,
-} from '~/lib/utils';
-import { CARD_TEXT_SIZE } from './styles';
-
-type IdentityPart = 'type' | 'code';
+import { convertToPersianDigits, matchesQuery, searchKey } from '~/lib/utils';
+import IdentityFrame, {
+  IDENTITY_CODE_INPUT,
+  IDENTITY_TYPE_INPUT,
+} from './IdentityFrame';
 
 interface IdentityFieldProps {
   typeLabel: string;
@@ -22,13 +17,8 @@ interface IdentityFieldProps {
   onCodeChange: (value: string) => void;
   codeSuggestions: StoneSuggestion[];
   // The part to focus when the card opens on a row just added.
-  autoFocus?: IdentityPart;
+  autoFocus?: 'type' | 'code';
 }
-
-const INPUT = cn(
-  'h-11 rounded-none border-0 bg-transparent text-slate-900 focus-visible:ring-0',
-  CARD_TEXT_SIZE
-);
 
 // A row card's stone type and code, side by side in one field, each with
 // suggestions from the warehouse.
@@ -43,23 +33,12 @@ export default function IdentityField({
   codeSuggestions,
   autoFocus,
 }: IdentityFieldProps): ReactNode {
-  const fieldRef = useRef<HTMLDivElement>(null);
-
-  // SuggestInput takes no ref, so the inputs are found in the field: type
-  // first, then code.
-  useEffect(() => {
-    if (!autoFocus) return;
-    const inputs = fieldRef.current?.querySelectorAll('input');
-    inputs?.[autoFocus === 'type' ? 0 : 1]?.focus();
-  }, [autoFocus]);
-
   return (
-    <div
-      ref={fieldRef}
-      className="flex h-11.5 overflow-hidden rounded-[10px] border border-slate-200 bg-white transition-[border-color,box-shadow] duration-200 hover:border-slate-300 focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-400/25 motion-reduce:transition-none"
-    >
-      <Label className="flex min-w-0 flex-1 font-normal">
-        <span className="sr-only">{typeLabel}</span>
+    <IdentityFrame
+      typeLabel={typeLabel}
+      codeLabel={codeLabel}
+      autoFocus={autoFocus}
+      type={
         <SuggestInput
           value={convertToPersianDigits(typeValue)}
           onChange={onTypeChange}
@@ -71,15 +50,10 @@ export default function IdentityField({
           onSelect={(s) => onTypeChange(s.name)}
           isSelected={(s) => searchKey(s.name) === searchKey(typeValue)}
           placeholder={typeLabel}
-          className={`${INPUT} px-3 font-semibold`}
+          className={IDENTITY_TYPE_INPUT}
         />
-      </Label>
-      {/* ltr keeps a code like TRV-024 in reading order. */}
-      <Label
-        dir="ltr"
-        className="flex w-24 shrink-0 border-r border-slate-200 bg-slate-50 font-normal"
-      >
-        <span className="sr-only">{codeLabel}</span>
+      }
+      code={
         <SuggestInput
           value={convertToPersianDigits(codeValue)}
           onChange={onCodeChange}
@@ -91,10 +65,10 @@ export default function IdentityField({
           onSelect={(s) => onCodeChange(s.code)}
           isSelected={(s) => searchKey(s.code) === searchKey(codeValue)}
           placeholder={codeLabel}
-          className={`${INPUT} px-2 text-center text-slate-700`}
+          className={IDENTITY_CODE_INPUT}
           popoverClassName="w-44"
         />
-      </Label>
-    </div>
+      }
+    />
   );
 }

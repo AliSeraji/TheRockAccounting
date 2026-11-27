@@ -130,6 +130,8 @@ Read `.claude/plans/accounting-page.md` before working on the accounting page. I
 - The purchases editor is `components/accounting/purchases/editor/`. Its cards read the draft from the store and take no props, except the saved document when editing.
   - Each kind's rows are a table in `editor/lines/`. Stone and block reuse the invoice column sets.
   - Stone and goods rows link to warehouse items through `StockPicker`, using the rules in `lines/stockLink.ts`.
+  - On phones each table renders its cards from `purchases/cards/`. These are built on the invoice `row-cards` pieces, with `IdentityFrame` holding the `StockPicker` fields. The same cards are read-only without `edit`.
+  - A saved document opens in `purchases/view/PurchaseView`, laid out like a saved invoice. Its header, fields and money rows are the shared `components/record-view/` pieces, which the invoice page uses too.
   - Form pieces other tabs will reuse are in `components/accounting/shared/`: `FormCard`, `FormField` («(اختیاری)» stays on the label line), `AccountSelect`, `PersonPicker` and `formatRials`.
   - Jalali dates are entered with `invoice/DateInput`.
 - Balances are never stored. `helpers/balances.ts` (`balanceOf`, `personBalance`, `moneyTotals`, `personTotals`, `chequesInHand`, `moneyInOut`) are plain functions over `entries`: select `entries` and call them in render.

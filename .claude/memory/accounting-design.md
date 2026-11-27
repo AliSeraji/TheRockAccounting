@@ -1,6 +1,6 @@
 ---
 name: accounting-design
-description: "Accounting page: plan in .claude/plans/accounting-page.md; branch accounting; Phases 0–3 and 4a–4d done (4b–4d uncommitted); next 4e phones and view"
+description: "Accounting page: plan in .claude/plans/accounting-page.md; branch accounting; Phases 0–4 done (4e uncommitted, the rest pushed as 4d4c4b5); next Phase 5 cash & banks"
 metadata:
   type: project
 ---
@@ -34,7 +34,9 @@ metadata:
   - **Script trick:** a server render reads a zustand store's *initial* state. Patch `React.useSyncExternalStore = (_s, get) => get()` at the top of a vite-node script to render the live state.
   - `convertToPersianDigits` turns «.» into «/» (the Persian decimal sign), so never run it over a whole sentence ending in a full stop.
 - **4d (line tables) done 2026-11-27, uncommitted:** the stone, block and goods tables, «کالای جدید» through the warehouse's own dialog (`onCreated`), and misc/raw `code` and `unit`. A 39-check script (`verify-phase4d.tsx`) passed; the «کالای جدید» round trip isn't browser-tested. Details are in the plan's "4d notes".
-- **Next: 4e**, phones (row cards) and the read-only view.
+- **2026-11-27:** Phase 2 through 4d were pushed as `4d4c4b5` on `origin/accounting`.
+- **4e (phones and the read-only view) done 2026-11-27, uncommitted:** phone row cards for the four kinds, the phone totals box, and `PurchaseView`. A 29-check script (`verify-phase4e.tsx`) passed, and `yarn build` passes. **Phase 4 is complete.** Details are in the plan's "4e notes".
+- **Next: Phase 5**, the صندوق و بانک tab.
 - Defaults I chose without asking are listed in [[accounting-review-later]]; add new ones there.
 
 **Build quirk:** in this environment, `yarn build` run from a lowercase `d:\…` working directory fails with "Rollup failed to resolve import ~/components/ui/PageHeader". It's Windows drive-letter case. Run it from `D:\…` (PowerShell `Set-Location 'D:\…'`) and it passes. The code is fine.

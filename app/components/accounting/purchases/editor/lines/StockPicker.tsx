@@ -21,12 +21,14 @@ export default function StockPicker({
   field,
   options,
   onNewItem,
+  placeholder,
   className,
 }: {
   line: StockLine;
   field: 'code' | 'name';
   options: StockOption[];
   onNewItem: () => void;
+  placeholder?: string;
   className?: string;
 }): ReactNode {
   const update = useAccountingStore((state) => state.updateDraftLine);
@@ -72,6 +74,7 @@ export default function StockPicker({
           </span>
         )
       }
+      placeholder={placeholder}
       className={className}
       popoverClassName="w-76"
     />

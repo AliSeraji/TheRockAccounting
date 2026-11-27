@@ -21,5 +21,9 @@ Defaults I picked for the accounting page without asking. The user asked on 2026
 - **Misc and raw items require a code and a unit.** Their stock field is now labelled «مقدار» instead of «تعداد», since a unit can be کیلوگرم.
 - **Block rows preview their codes** («ک-n») before saving. If another block is added meanwhile, saving gives the next free code instead.
 
+**Phones and the read-only view (4e, 2026-11-27):**
+- **The saved document's page had no mockup.** I modelled it on the saved-invoice page: header, «مشخصات سند», rows, «خلاصه مالی».
+- **The phone totals box shows every figure**, two to a row with the total across the bottom (up to six for a block purchase). It could show just the measure and the total instead.
+
 **Why:** these were judgement calls, not the user's decisions. Users of the real business may want them otherwise.
 **How to apply:** when the accounting page is done (after Phase 9) and has been tested, bring this list to the user. Add any new default of this kind here as later phases make them. Related: [[accounting-design]].

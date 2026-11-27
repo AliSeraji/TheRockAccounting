@@ -19,6 +19,9 @@ export default function PurchaseKindSwitch(): ReactNode {
         onChange={(next) => confirm(() => setDraftKind(next as PurchaseKind))}
         options={PURCHASE_KIND_SWITCH}
         label="نوع سند"
+        // Phones share the width between the four kinds.
+        fullWidth
+        className="sm:w-auto"
       />
       {dialog}
     </>

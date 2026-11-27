@@ -5,6 +5,8 @@ import type {
   ExpenseLine,
   GoodsPurchaseLine,
   PurchaseDraft,
+  PurchaseKind,
+  PurchaseLine,
   StonePurchaseLine,
 } from '../types';
 
@@ -96,6 +98,23 @@ const EXPENSE_INPUTS = [
 
 const isFilled = <L>(line: L, inputs: readonly (keyof L)[]): boolean =>
   inputs.some((field) => String(line[field]).trim() !== '');
+
+// Whether one line of a `kind` document has anything typed in it.
+export const isFilledLine = (
+  kind: PurchaseKind,
+  line: PurchaseLine
+): boolean => {
+  const inputs: Record<PurchaseKind, readonly string[]> = {
+    stone: STONE_INPUTS,
+    block: BLOCK_INPUTS,
+    goods: GOODS_INPUTS,
+    expense: EXPENSE_INPUTS,
+  };
+  const fields = line as unknown as Record<string, unknown>;
+  return inputs[kind].some(
+    (field) => String(fields[field] ?? '').trim() !== ''
+  );
+};
 
 // Each line in table order, blank ones included so row numbers match the
 // screen: whether it is filled in, and its amount in rials.

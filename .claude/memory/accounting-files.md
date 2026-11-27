@@ -58,6 +58,14 @@ The files created for the accounting page, by the step that added them. The user
   - `StockPicker.tsx` (code or name field), `stockLink.ts` (linking rules), `useNewStockItem.tsx` («کالای جدید»).
 - `app/components/warehouse/MiscItemDialog.tsx`, `RawItemDialog.tsx`: the warehouses' item dialogs, also opened from purchase rows.
 
+**4e (phones and the read-only view):**
+- `acc/purchases/cards/StoneCards.tsx`, `BlockCards.tsx`, `GoodsCards.tsx`, `ExpenseCards.tsx`: phone row cards, editable or read-only.
+- `acc/purchases/cards/summary.ts`: what a closed card shows.
+- `acc/purchases/totals.ts`: `purchaseTotalStats`, moved out of `PurchaseTotalBar`.
+- `acc/purchases/view/PurchaseView.tsx` (the read-only page), `ViewLines.tsx` (its rows), `columns.tsx` (its table columns).
+- `app/components/record-view/ViewHeader.tsx`, `ViewField.tsx`, `SummaryRow.tsx`: shared with the saved-invoice page.
+- `app/components/invoice/row-cards/IdentityFrame.tsx`: the type-and-code frame, split out of `IdentityField`.
+
 **Memory notes:** `accounting-design.md` existed before; `accounting-review-later.md` and this file are new.
 
 **Not in the repo:** the verification scripts (`verify-phase2.ts` … `verify-phase4d.tsx`) live in the session scratchpad.

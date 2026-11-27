@@ -17,15 +17,16 @@ import type { DetailColumn } from './DetailsTable';
 const hasValue = (value: string): boolean =>
   value.trim() !== '' && value.trim() !== '-';
 
-const text = (value: string): string =>
+// The cell formats, shared with the purchase documents' read-only tables.
+export const text = (value: string): string =>
   hasValue(value) ? convertToPersianDigits(value) : EMPTY;
 
-const amount = (value: string | number): string =>
+export const amount = (value: string | number): string =>
   hasValue(String(value))
     ? formatRialAmount(convertToPersianDigits(String(value)))
     : EMPTY;
 
-const code = (value: string): ReactNode =>
+export const code = (value: string): ReactNode =>
   hasValue(value) ? (
     <Badge variant="secondary" className={CODE_CHIP}>
       {convertToPersianDigits(value)}

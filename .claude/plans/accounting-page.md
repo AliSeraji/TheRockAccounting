@@ -18,9 +18,10 @@
 >   - `ListFilters.type` is the tab's own segmented filter.
 >   - Moved to `data-table/`: `DateFilter.tsx` and `DateRangePicker.client.tsx`. New there: `useDateFilter` and `inDateRange`, which the invoices list now uses too, and `ListEmpty`, which the invoices, customers and warehouse lists now use.
 > - **4c (editor shell) is done.** See "4c notes" under "Phase 4 steps". A 58-check script passed.
-> - **4d (line tables) is done.** See "4d notes". A 39-check script passed.
+> - **4d (line tables) is done.** See "4d notes". A 39-check script passed. Phase 2 through 4d are pushed as `4d4c4b5` on `origin/accounting`.
+> - **4e (phones and the read-only view) is done.** See "4e notes". A 29-check script passed, and `yarn build` passes. **Phase 4 is complete.**
 >
-> **Next step:** 4e (phones and the read-only view). See "Phase 4 steps".
+> **Next step:** Phase 5 (the صندوق و بانک tab: accounts, statement, transfers).
 > Each phase is a separate step the user reviews and approves; the user approves every code diff ([review-diffs-before-writing](../memory/review-diffs-before-writing.md)).
 > Update this status line as phases land.
 
@@ -177,6 +178,20 @@ type LedgerEntry = { id; account: LedgerAccount; delta: string /* + debit, − c
 - **Block rows:** each row is a new block. A filled row previews the code saving will give it, worked out as `savePurchase` does, with «کوپ جدید» under it; a blank row shows «خودکار». The type field suggests the block types already in the warehouse.
 - **Misc and raw items** have a `code` and a `unit`, both required, in the form and the lists. Their stock field is labelled «مقدار».
 - **Not browser-tested yet:** the «کالای جدید» dialog round trip.
+
+**4e notes** (phones and the read-only view):
+- **Phone rows:** each table in `editor/lines/` renders its cards from `purchases/cards/` on phones, as the invoice tables do.
+  - The cards are `StoneCards`, `BlockCards`, `GoodsCards` and `ExpenseCards`, with `cards/summary.ts`. Each takes `edit` (or `editable`) to be the editor's forms; without it, the cards show a saved document's rows.
+  - They are built on the invoice `row-cards` pieces. `IdentityField`'s frame became `IdentityFrame`, so purchase cards put `StockPicker` inside it.
+  - `isFilledLine(kind, line)` was added to `helpers/purchaseLines.ts`.
+- **Phone totals:** `PurchaseTotalBar` shows `RowCardTotals` on phones. With more than three stats, the box lays them out two to a row, with the amount across both; invoices, with three or fewer, are unchanged. `purchaseTotalStats` moved to `purchases/totals.ts`.
+- **The read-only view:** `purchases/view/PurchaseView` (there is no mockup; it follows the saved-invoice page):
+  - the header, with «ویرایش» behind `can('editAccountingDoc')`;
+  - «مشخصات سند»;
+  - the rows: `ViewLines`, using the invoices' `DetailsTable` with `view/columns.tsx` on desktop and the read-only cards on phones;
+  - «خلاصه مالی»: items, freight, VAT, the total, what was paid and from where, and what is still owed.
+- **Shared with the invoice page:** `components/record-view/` holds `ViewHeader`, `ViewField` and `SummaryRow`. `InvoiceViewHeader` and `InvoiceDetails` now use them, and the invoices' cell formatters (`text`, `amount`, `code`) are exported.
+- On phones the kind switch spans the width.
 
 ### What each document posts
 

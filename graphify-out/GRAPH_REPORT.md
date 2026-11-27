@@ -1,34 +1,34 @@
 # Graph Report - TheRockAccounting  (2026-11-27)
 
 ## Corpus Check
-- 365 files · ~105,491 words
+- 378 files · ~109,042 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 4, .css 1, .ico 1)
 
 ## Summary
-- 1800 nodes · 7360 edges · 80 communities (70 shown, 10 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 215 edges (avg confidence: 0.92)
+- 1837 nodes · 7781 edges · 79 communities (62 shown, 17 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 235 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `be18b730`
+- Built from commit: `4d4c4b54`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- convertToEnDigits
+- store/settings/types.ts
 - warehouse/helpers.ts
 - index.ts
+- dependencies
 - package.json
-- @radix-ui/react-label
-- InvoiceDetails.tsx
+- default-exports.ts
 - receipts/index.tsx
 - cn
 - TableBody
-- summary.ts
-- toggle-group.tsx
-- lucide-react
-- The ledger (`app/store/accounting/sections/ledger.ts`)
+- BlockCards.tsx
+- segmented-control.tsx
+- PurchasesList.tsx
+- useIsMobile
 - FilterSheet.tsx
 - Modern Stone Logo (Rock Fact brand mark)
 - TableCell
@@ -40,7 +40,7 @@
 - useSettingsStore
 - Alert
 - shadcn components.json
-- ServiceCardBody.tsx
+- purchases/columns.tsx
 - TypeScript Config
 - CustomerForm.tsx
 - PersianCalendar.tsx
@@ -54,7 +54,7 @@
 - Invoice Architecture Concepts
 - Design-sync Bundle Rules
 - graphify
-- useInvoiceForm.ts
+- lucide-react
 - InvoicesList.tsx
 - sections/purchases.ts
 - gen-types Script
@@ -63,7 +63,7 @@
 - Stock Ledger Concepts
 - Design-sync Pipeline
 - convertToPersianDigits
-- lucide-react
+- react
 - Design-sync Conventions
 - useAccountingStore
 - Invoice Saving Concepts
@@ -75,50 +75,48 @@
 - Client-only Code & Jalali Dates
 - alphaAgent Template
 - React Compiler Plugin
-- motion
+- DataTable.tsx
 - Button
-- services/ServicesTable.tsx
-- default-exports.ts
-- invoice-table-restyle.md
-- Accounting page (حسابداری) — plan
-- warehouse/types.ts
-- segmented-control.tsx
-- PersonPicker.tsx
+- TablePagination.tsx
+- clsx
+- restate
+- next-themes@^0.4.6
+- @radix-ui/react-select
+- @radix-ui/react-separator@^1.1.0
 - routes/constants.ts
-- delivery/index.tsx
-- invoice/common.tsx
-- invoices/types.ts
-- RowCard.tsx
+- @radix-ui/react-slot
+- table.tsx
+- types/navigation.ts
+- @radix-ui/react-switch@^1.1.0
 - helpers/purchaseDraft.ts
-- DateFilter.tsx
-- invoice/Table.tsx
-- PageHeader
-- FieldTypes
-- @radix-ui/react-tooltip@^1.1.4
+- @radix-ui/react-toggle@^1.1.0
+- react-aria-components
+- root.tsx
+- tailwind-merge
 
 ## God Nodes (most connected - your core abstractions)
-1. `cn()` - 245 edges
-2. `react` - 222 edges
-3. `convertToPersianDigits()` - 183 edges
+1. `cn()` - 254 edges
+2. `react` - 232 edges
+3. `convertToPersianDigits()` - 192 edges
 4. `lucide-react` - 71 edges
-5. `Button` - 59 edges
-6. `convertToEnDigits()` - 55 edges
-7. `useWarehouseStore` - 52 edges
-8. `useAccountingStore` - 51 edges
-9. `Input` - 49 edges
-10. `Card` - 46 edges
+5. `useAccountingStore` - 63 edges
+6. `The ledger (`app/store/accounting/sections/ledger.ts`)` - 61 edges
+7. `Button` - 59 edges
+8. `convertToEnDigits()` - 55 edges
+9. `useWarehouseStore` - 52 edges
+10. `Input` - 51 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Context` --references--> `DataTable()`  [INFERRED]
-  .claude/plans/accounting-page.md → app/components/data-table/DataTable.tsx
-- `Phases (each one is a separate step the user reviews and approves)` --references--> `restate()`  [INFERRED]
-  .claude/plans/accounting-page.md → app/lib/ledger.ts
 - `The ledger (`app/store/accounting/sections/ledger.ts`)` --references--> `DocView`  [INFERRED]
   .claude/plans/accounting-page.md → app/store/accounting/types/navigation.ts
-- `Accounting page (حسابداری) — plan` --references--> `PurchasesList()`  [INFERRED]
-  .claude/plans/accounting-page.md → app/components/accounting/purchases/PurchasesList.tsx
-- `The ledger (`app/store/accounting/sections/ledger.ts`)` --references--> `PurchasesSection()`  [INFERRED]
-  .claude/plans/accounting-page.md → app/components/accounting/purchases/PurchasesSection.tsx
+- `The ledger (`app/store/accounting/sections/ledger.ts`)` --references--> `BlockCards()`  [INFERRED]
+  .claude/plans/accounting-page.md → app/components/accounting/purchases/cards/BlockCards.tsx
+- `The ledger (`app/store/accounting/sections/ledger.ts`)` --references--> `GoodsCards()`  [INFERRED]
+  .claude/plans/accounting-page.md → app/components/accounting/purchases/cards/GoodsCards.tsx
+- `The ledger (`app/store/accounting/sections/ledger.ts`)` --references--> `StoneCards()`  [INFERRED]
+  .claude/plans/accounting-page.md → app/components/accounting/purchases/cards/StoneCards.tsx
+- `Accounting page (حسابداری) — plan` --references--> `PurchaseKindBadge()`  [INFERRED]
+  .claude/plans/accounting-page.md → app/components/accounting/purchases/common.tsx
 
 ## Import Cycles
 - None detected.
@@ -129,91 +127,95 @@
 - **Append-only stock ledger (کاردکس)** — claude_stock_movements_ledger, claude_makemovement, claude_adjuststock, claude_stockcard [EXTRACTED 1.00]
 - **Rock Fact business domains depicted in logo (stone products, warehouse stock, invoicing, accounting)** — app_assets_modern_stone_logo_stone_slabs_motif, app_assets_modern_stone_logo_warehouse_motif, app_assets_modern_stone_logo_invoice_document_motif, app_assets_modern_stone_logo_calculator_motif [INFERRED 0.85]
 
-## Communities (80 total, 10 thin omitted)
+## Communities (79 total, 17 thin omitted)
 
-### Community 0 - "convertToEnDigits"
-Cohesion: 0.18
-Nodes (21): DateRangePicker, DateRangePicker(), DateRangePickerProps, fromDay(), RangeCalendar, toDay(), DateInput(), PersianDatePicker (+13 more)
+### Community 0 - "store/settings/types.ts"
+Cohesion: 0.12
+Nodes (26): SettingsSectionDescriptor, createBackupSection(), initialBackupSettings, createCompanySection(), initialCompany, createInvoiceSection(), DEFAULT_DELIVERY_NOTE, DEFAULT_INVOICE_NOTE (+18 more)
 
 ### Community 1 - "warehouse/helpers.ts"
-Cohesion: 0.12
-Nodes (29): renderStock(), stoneFormFields, TransferDialogProps, can(), AREA_INPUTS, calcStoneArea(), deriveStone(), formatQuantity() (+21 more)
+Cohesion: 0.14
+Nodes (25): AREA_INPUTS, calcBlockVolume(), calcStoneArea(), deriveBlock(), deriveStone(), formatQuantity(), isNegativeVolume(), makeMovement() (+17 more)
 
 ### Community 2 - "index.ts"
-Cohesion: 0.12
-Nodes (24): PurchaseColumnContext, PurchaseContext, createCategoriesSlice(), isTaken(), SEED_NAMES, seedCategories, createLedgerSlice(), createNavigationSlice() (+16 more)
+Cohesion: 0.14
+Nodes (20): createCategoriesSlice(), isTaken(), SEED_NAMES, seedCategories, createLedgerSlice(), createNavigationSlice(), NO_FILTERS, Counters (+12 more)
 
-### Community 3 - "package.json"
-Cohesion: 0.03
-Nodes (84): dependencies, add@^2.0.6, clsx@^2.1.1, @fontsource-variable/vazirmatn@^5.2.8, @hassanmojab/react-modern-calendar-datepicker@^3.1.7, lucide-react@^0.562.0, next-themes@^0.4.6, @radix-ui/react-accordion@^1.2.0 (+76 more)
+### Community 3 - "dependencies"
+Cohesion: 0.05
+Nodes (41): dependencies, add@^2.0.6, @fontsource-variable/vazirmatn@^5.2.8, @hassanmojab/react-modern-calendar-datepicker@^3.1.7, lucide-react@^0.562.0, motion@^13.1.0, radix-ui@^1.4.3, @radix-ui/react-accordion@^1.2.0 (+33 more)
 
-### Community 5 - "InvoiceDetails.tsx"
-Cohesion: 0.17
-Nodes (24): Field(), InvoiceDetails(), SummaryRow(), InvoicesSection(), newCustomerProblems(), BLOCK_INPUTS, BuyerResolution, canEditInvoice() (+16 more)
+### Community 4 - "package.json"
+Cohesion: 0.06
+Nodes (31): @radix-ui/react-aspect-ratio@^1.1.0, @radix-ui/react-checkbox@^1.1.1, @radix-ui/react-collapsible@^1.1.0, @radix-ui/react-context-menu@^2.2.1, @radix-ui/react-dropdown-menu@^2.1.1, @radix-ui/react-hover-card@^1.1.1, @radix-ui/react-popover@^1.1.1, @radix-ui/react-scroll-area@^1.1.0 (+23 more)
+
+### Community 5 - "default-exports.ts"
+Cohesion: 0.06
+Nodes (78): FloatingTable(), InvoiceTableCard(), MIN_TABLE_WIDTH, TotalBar(), BlockTable(), InvoiceItemsCard(), BlockRowCards(), BODY_VARIANTS (+70 more)
 
 ### Community 6 - "receipts/index.tsx"
-Cohesion: 0.17
-Nodes (14): TRANSITION, PageTab, ACCENT, IconComponent, ICONS_BY_NAME, RECEIPT_SECTIONS, PlaceholderSection(), PlaceholderSectionProps (+6 more)
+Cohesion: 0.20
+Nodes (13): PageTab, ACCENT, IconComponent, ICONS_BY_NAME, RECEIPT_SECTIONS, PlaceholderSection(), PlaceholderSectionProps, ReceiptSectionDescriptor (+5 more)
 
 ### Community 7 - "cn"
-Cohesion: 0.10
-Nodes (34): FieldGroup(), FieldLegend(), FieldSeparator(), FieldSet(), SelectLabel, SelectSeparator, Separator(), SidebarContent() (+26 more)
+Cohesion: 0.09
+Nodes (42): FieldGroup(), FieldLegend(), FieldSeparator(), FieldSet(), PopoverDescription(), PopoverHeader(), PopoverTitle(), SelectLabel (+34 more)
 
 ### Community 8 - "TableBody"
-Cohesion: 0.23
-Nodes (11): ReceiptTableProps, DeliveryTableBody(), DeliveryTableBodyProps, Body(), Row(), TableProps, UpperTable(), SalesTableProps (+3 more)
-
-### Community 9 - "summary.ts"
 Cohesion: 0.20
-Nodes (22): BLOCK_ROW_FIELDS, BlockRowField, BLOCK_MEASURE_UNIT, BLOCK_PRICE_LABEL, BLOCK_SIZE_FIELDS, SERVICE_PRICE_LABEL, STONE_MEASURE_UNIT, STONE_PRICE_LABEL (+14 more)
+Nodes (12): deliveryPages(), DeliveryReceipt(), ReceiptTable(), ReceiptTableProps, DeliveryTableBody(), DeliveryTableBodyProps, Body(), Row() (+4 more)
 
-### Community 10 - "toggle-group.tsx"
-Cohesion: 0.31
-Nodes (8): ToggleGroupContext, ToggleGroupItem(), Toggle(), toggleVariants, class-variance-authority@^0.7.1, radix-ui@^1.4.3, class-variance-authority, radix-ui
+### Community 9 - "BlockCards.tsx"
+Cohesion: 0.06
+Nodes (90): BlockCards(), GoodsCards(), StoneCards(), blockLineSummary(), digits(), expenseLineSummary(), goodsLineSummary(), join() (+82 more)
 
-### Community 11 - "lucide-react"
-Cohesion: 0.33
-Nodes (8): PURCHASE_KIND_OPTIONS, matches(), normalize(), PurchasesList(), PurchasesSection(), ListEmpty(), ListEmptyProps, lucide-react
+### Community 10 - "segmented-control.tsx"
+Cohesion: 0.18
+Nodes (14): IconTitle(), SegmentedControl(), SegmentedControlProps, SegmentedOption, Switch(), ToggleGroup(), ToggleGroupContext, ToggleGroupItem() (+6 more)
 
-### Community 12 - "The ledger (`app/store/accounting/sections/ledger.ts`)"
-Cohesion: 0.20
-Nodes (22): BlockLines(), ExpenseLines(), GoodsLines(), amount(), goodsOptions(), LineChange, linkChange(), SIZE_FIELDS (+14 more)
+### Community 11 - "PurchasesList.tsx"
+Cohesion: 0.17
+Nodes (17): PURCHASE_KIND_OPTIONS, matches(), normalize(), PurchasesList(), DataTable(), DataTableCard(), roleOf(), ListEmpty() (+9 more)
+
+### Community 12 - "useIsMobile"
+Cohesion: 0.44
+Nodes (9): BlockLines(), ExpenseLines(), GoodsLines(), StoneLines(), PurchaseLinesCard(), useIsMobile(), handleArrowNavigation(), lineSummaries() (+1 more)
 
 ### Community 13 - "FilterSheet.tsx"
-Cohesion: 0.32
-Nodes (12): FilterSheet(), Sheet(), SheetClose(), SheetContent(), SheetDescription(), SheetFooter(), SheetHeader(), SheetOverlay() (+4 more)
+Cohesion: 0.18
+Nodes (21): clearFilters(), isFilterActive(), resetFilter(), FilterSheet(), FilterSheetProps, filterTriggerActiveClass, filterTriggerClass, ListHeader() (+13 more)
 
 ### Community 14 - "Modern Stone Logo (Rock Fact brand mark)"
 Cohesion: 0.32
 Nodes (8): Modern Stone Logo (Rock Fact brand mark), Calculator icon (accounting), Dark hexagonal shield frame, Embedded base64 PNG raster (1174x1254 RGBA), Gold/bronze swoosh accent, Invoice document icon, Marble and stone slab motif, Warehouse with shelved stone blocks motif
 
 ### Community 15 - "TableCell"
-Cohesion: 0.08
-Nodes (56): BlockRow(), NumberField, BLOCK_LINE_COLUMNS, BLOCK_TABLE, EXPENSE_COLUMNS, EXPENSE_TABLE, GOODS_COLUMNS, GOODS_TABLE (+48 more)
+Cohesion: 0.09
+Nodes (54): BlockRow(), NumberField, BLOCK_LINE_COLUMNS, BLOCK_TABLE, EXPENSE_COLUMNS, EXPENSE_TABLE, GOODS_COLUMNS, GOODS_TABLE (+46 more)
 
 ### Community 16 - "StockCard.tsx"
-Cohesion: 0.31
-Nodes (11): formatDateTime(), formatNumber(), isolateNegative(), stockUnit(), amountClass(), COLUMNS, describe(), isDocument() (+3 more)
+Cohesion: 0.07
+Nodes (39): FieldContent(), FieldTitle(), renderStock(), blockFormFields, FieldTypes, CALCULATED, NUMBER, PRICE (+31 more)
 
 ### Community 17 - "sections/treasury.ts"
-Cohesion: 0.11
-Nodes (34): restate(), Restatement, RestateOptions, Reversal, sameTotals(), totals(), balanceOf(), balances() (+26 more)
+Cohesion: 0.15
+Nodes (29): balanceOf(), balances(), chequesInHand(), moneyInOut(), moneyTotals(), NOT_IN_OR_OUT, personBalance(), personTotals() (+21 more)
 
 ### Community 18 - "useWarehouse.ts"
-Cohesion: 0.15
-Nodes (18): newId(), canBeDisabled(), createBlocksSlice(), createEditorSlice(), createMiscSlice(), emptyMisc, createNavigationSlice(), createRawSlice() (+10 more)
+Cohesion: 0.14
+Nodes (25): newId(), canBeDisabled(), createBlocksSlice(), emptyBlock, createEditorSlice(), selectOpenItemId(), createMiscSlice(), emptyMisc (+17 more)
 
 ### Community 19 - "store/types.ts"
-Cohesion: 0.17
-Nodes (19): InvoiceTableItem, RECEIPT_ROW_NUMBER, RECEIPT_ROW_NUMBER_CELL, blockDeliveryTableItems, BlockDeliveryTableProps, ReceiptPageProps, blockSalesTableItems, BlockSalesTableProps (+11 more)
+Cohesion: 0.09
+Nodes (42): ReceiptPageProps, salesPages(), SalesReceiptPageProps, SalesTable(), SalesTableProps, salesReceiptPager(), buyerFromCustomer(), computeBlockTotals() (+34 more)
 
 ### Community 20 - "ServiceItem"
-Cohesion: 0.16
-Nodes (17): ReceiptProps, CustomerInfoBox(), CustomerInfoBoxProps, RequestProduct(), Body(), Row(), LowerTable(), RequestReceiptHeader() (+9 more)
+Cohesion: 0.19
+Nodes (14): ReceiptProps, CustomerInfoBox(), CustomerInfoBoxProps, Body(), Row(), LowerTable(), RequestReceiptHeader(), RequestReceiptPage() (+6 more)
 
 ### Community 21 - "useSettingsStore"
-Cohesion: 0.11
-Nodes (21): ACCENT, ACCENTS, ALERT, DANGER, IconComponent, SectionCard(), SectionCardProps, Segmented() (+13 more)
+Cohesion: 0.12
+Nodes (19): ACCENTS, DANGER, IconComponent, SectionCard(), SectionCardProps, Segmented(), SegmentedOption, SegmentedProps (+11 more)
 
 ### Community 22 - "Alert"
 Cohesion: 0.25
@@ -223,17 +225,17 @@ Nodes (14): AlertDialog(), AlertDialogAction(), AlertDialogCancel(), AlertDialog
 Cohesion: 0.11
 Nodes (18): aliases, components, hooks, lib, ui, utils, iconLibrary, registries (+10 more)
 
-### Community 24 - "ServiceCardBody.tsx"
-Cohesion: 0.25
-Nodes (14): normalize(), PersianNumericInput(), PersianNumericInputProps, toPersianDisplay(), BlockCardBody(), NumberField(), PriceStrip(), ServiceCardBody() (+6 more)
+### Community 24 - "purchases/columns.tsx"
+Cohesion: 0.18
+Nodes (14): detailOf(), partyOf(), PurchaseColumnContext, purchaseColumns(), PURCHASE_KIND_LABELS, PURCHASE_KIND_SWITCH, PURCHASE_LINES_TITLE, PurchaseKindBadge() (+6 more)
 
 ### Community 25 - "TypeScript Config"
 Cohesion: 0.11
 Nodes (17): compilerOptions, baseUrl, esModuleInterop, jsx, lib, module, moduleResolution, noEmit (+9 more)
 
 ### Community 26 - "CustomerForm.tsx"
-Cohesion: 0.05
-Nodes (84): customerColumns, ACCOUNT_ROLE_OPTIONS, PERSON_TYPE_OPTIONS, roleColors, SALE_RATE_OPTIONS, DigitsField, TextField, ToggleField (+76 more)
+Cohesion: 0.07
+Nodes (67): PersonPicker(), customerColumns, ACCOUNT_ROLE_OPTIONS, PERSON_TYPE_OPTIONS, roleColors, SALE_RATE_OPTIONS, ROLE_FILTER_OPTIONS, ToggleField (+59 more)
 
 ### Community 27 - "PersianCalendar.tsx"
 Cohesion: 0.15
@@ -245,7 +247,7 @@ Nodes (23): Toast, ToastAction, ToastActionElement, ToastClose, ToastDescription
 
 ### Community 29 - "useWarehouseStore"
 Cohesion: 0.18
-Nodes (23): BlockWarehouseSection(), blockColumns, IconComponent, ICONS_BY_NAME, WAREHOUSE_SECTIONS, WarehouseSectionDescriptor, blockFormFields, ItemsCard() (+15 more)
+Nodes (22): useNewStockItem(), BlockWarehouseSection(), blockColumns, goodsCodeColumn, goodsUnitColumn, miscColumns, rawColumns, stoneColumns (+14 more)
 
 ### Community 30 - "devDependencies"
 Cohesion: 0.06
@@ -260,12 +262,12 @@ Cohesion: 0.19
 Nodes (10): Direct slate/teal/emerald palette usage, Theme token classes, cfg.cssEntry (compiled root-*.css), Tailwind v4 CSS-only config (app/app.css), Warm slate/gray remap and brand-* scale, yarn package manager, yarn typecheck (only static check), Docker deployment (+2 more)
 
 ### Community 33 - "useIsMobile"
-Cohesion: 0.27
-Nodes (11): MobilePageTabs(), PageTabsProps, ICONS_BY_NAME, SETTINGS_SECTIONS, SettingsTopBar(), SettingsMobileTablist(), SettingsSectionDescriptor, TabsList (+3 more)
+Cohesion: 0.23
+Nodes (15): MobilePageTabs(), PageTabsProps, ACCENT, ALERT, ICONS_BY_NAME, SETTINGS_SECTIONS, SettingsTopBar(), SettingsMobileTablist() (+7 more)
 
 ### Community 34 - "receipt.tsx"
-Cohesion: 0.15
-Nodes (21): AdditionalNote(), InfoBox(), InfoRow(), Props, Note(), ReceiptPage(), Divider(), MetaRow() (+13 more)
+Cohesion: 0.14
+Nodes (20): AdditionalNote(), InfoBox(), InfoRow(), Props, Note(), ReceiptPage(), Divider(), MetaRow() (+12 more)
 
 ### Community 35 - "Invoice Architecture Concepts"
 Cohesion: 0.17
@@ -275,29 +277,29 @@ Nodes (12): Prop-less page-level components, Draft and editor invoice store inst
 Cohesion: 0.18
 Nodes (10): Sidebar parts require SidebarProvider, componentSrcMap pins, dtsPropsFor overrides for shadcn wrappers, Folder-qualified exports for colliding names, gen-types.mjs prop-contract generator, package.json publishConfig.types, lib/source-kit.mjs component derivation, tsconfigPathsPlugin (lib/bundle.mjs) (+2 more)
 
-### Community 38 - "useInvoiceForm.ts"
-Cohesion: 0.15
-Nodes (26): BlockTable(), blockTableItems, InvoiceActions(), BlockRowCards(), blockTotalStats(), InvoiceEditor(), InvoiceViewHeader(), Saved (+18 more)
+### Community 38 - "lucide-react"
+Cohesion: 0.22
+Nodes (12): IconComponent, ICONS_BY_NAME, WAREHOUSE_SECTIONS, WarehouseSectionDescriptor, sectionTitle(), TransferDialogProps, TRANSFER_TARGET, emptyStone (+4 more)
 
 ### Community 39 - "InvoicesList.tsx"
-Cohesion: 0.26
-Nodes (13): TodayButton(), inDateRange(), invoiceColumns(), INVOICE_KIND_LABELS, InvoiceTypeBadge(), InvoicesList(), KIND_OPTIONS, matches() (+5 more)
+Cohesion: 0.24
+Nodes (13): invoiceColumns(), INVOICE_KIND_LABELS, InvoiceTypeBadge(), KIND_OPTIONS, matches(), normalize(), TYPE_OPTIONS, jalaliKey() (+5 more)
 
 ### Community 40 - "sections/purchases.ts"
-Cohesion: 0.13
-Nodes (34): measure(), PurchaseTotalBar(), purchaseTotalStats(), BLOCK_INPUTS, deriveBlockLine(), deriveGoodsLine(), deriveLines(), deriveStoneLine() (+26 more)
+Cohesion: 0.17
+Nodes (25): BLOCK_INPUTS, deriveBlockLine(), deriveGoodsLine(), deriveLines(), deriveStoneLine(), EXPENSE_INPUTS, GOODS_INPUTS, rials() (+17 more)
 
 ### Community 41 - "gen-types Script"
 Cohesion: 0.20
 Nodes (6): files, lines, out, root, specifier(), srcDir
 
 ### Community 42 - "accounting/index.tsx"
-Cohesion: 0.30
-Nodes (9): ChequesSection(), ACCOUNTING_SECTIONS, AccountingSection, MoneySection(), OverviewSection(), SectionPlaceholder(), TreasurySection(), SECTION_COMPONENTS (+1 more)
+Cohesion: 0.18
+Nodes (17): ChequesSection(), ACCOUNTING_SECTIONS, AccountingSection, MoneySection(), OverviewSection(), SectionPlaceholder(), TreasurySection(), CustomersList() (+9 more)
 
 ### Community 43 - "root.tsx"
-Cohesion: 0.10
-Nodes (13): Header(), Toaster(), streamTimeout, App(), RFC-9110, isbot@^5.1.32, react-dom@^19.2.3, react-router@^7.10.1 (+5 more)
+Cohesion: 0.15
+Nodes (10): streamTimeout, RFC-9110, isbot@^5.1.32, react-dom@^19.2.3, react-router@^7.10.1, @react-router/node@^7.10.1, isbot, react-dom (+2 more)
 
 ### Community 44 - "Stock Ledger Concepts"
 Cohesion: 0.25
@@ -308,20 +310,20 @@ Cohesion: 0.31
 Nodes (5): .design-sync/default-exports.ts re-export module, /design-login upload authorization, design-sync pipeline, [EXPORT_COLLISION] synth-entry artifact, window.RockFact bundle global
 
 ### Community 46 - "convertToPersianDigits"
-Cohesion: 0.12
-Nodes (33): totalAmountStat(), amount(), PaymentSummary(), rial(), BlockSalesTable(), SalesTableFooter(), SalesInvoice(), salesPages() (+25 more)
+Cohesion: 0.15
+Nodes (24): PaymentSummary(), rial(), InfoRow(), Props, SalesInfoBox(), Props, rial(), SalesNote() (+16 more)
 
-### Community 47 - "lucide-react"
-Cohesion: 0.06
-Nodes (95): AccountSelect(), CustomersList(), ROLE_FILTER_OPTIONS, DigitsFieldProps, FieldShell(), SelectField, SelectFieldProps, TextFieldProps (+87 more)
+### Community 47 - "react"
+Cohesion: 0.08
+Nodes (79): TEXT_INPUT, PurchaseHeaderCard(), FixedWarehouse(), GOODS_OPTIONS, WarehouseField(), FormField(), DigitsField, DigitsFieldProps (+71 more)
 
 ### Community 48 - "Design-sync Conventions"
 Cohesion: 0.29
 Nodes (7): Button variant and size props, Customer card example (Card + Table), dir=rtl on each Persian container, Destructive button dark-text render warn, Preview story format, Undefined --destructive-foreground, Per-container dir=rtl
 
 ### Community 49 - "useAccountingStore"
-Cohesion: 0.15
-Nodes (31): detailOf(), partyOf(), purchaseColumns(), documentName(), PURCHASE_KIND_LABELS, PURCHASE_KIND_SWITCH, PURCHASE_LINES_TITLE, PurchaseKindBadge() (+23 more)
+Cohesion: 0.17
+Nodes (33): ExpenseCards(), documentName(), CostsCard(), PurchaseEditor(), PurchaseKindSwitch(), PurchaseTotalBar(), saveNote(), SettlementCard() (+25 more)
 
 ### Community 50 - "Invoice Saving Concepts"
 Cohesion: 0.29
@@ -332,84 +334,48 @@ Cohesion: 0.29
 Nodes (7): scripts, build, dev, format, format:check, start, typecheck
 
 ### Community 52 - "jalali.ts"
-Cohesion: 0.22
-Nodes (15): DATE_OPTIONS, DateFilterPopover(), DateRangePanel(), dateRange(), useDateFilter(), useToday(), DatePreset, dayLabel() (+7 more)
+Cohesion: 0.16
+Nodes (22): DATE_OPTIONS, DateFilterPopover(), DateFilterPopoverProps, DateRangePanel(), DateRangePanelProps, DateRangePicker, TodayButton(), TodayButtonProps (+14 more)
 
 ### Community 53 - "Fonts & Printing"
 Cohesion: 0.33
 Nodes (5): Samim body font and font-vazirmatn for print, cfg.extraFonts (Samim, Vazirmatn), Samim body font, font-vazirmatn for print, receiptPager / salesReceiptPager, Receipt printing (receiptOutputDialog, window.print)
 
+### Community 60 - "DataTable.tsx"
+Cohesion: 0.27
+Nodes (11): EMPTY, LIST_NUMBER_COLUMN, DataTableProps, DataTableCardProps, DataTableRow(), DataTableRowProps, rowStateClass(), DataTableColumn (+3 more)
+
 ### Community 61 - "Button"
-Cohesion: 0.16
-Nodes (31): CustomerForm(), PersianDatePicker(), PersianDatePickerProps, SingleCalendar, previewTitle(), ReceiptOutputDialog(), switchTriggerClass, Button (+23 more)
+Cohesion: 0.12
+Nodes (37): CustomerForm(), AddRowFooter(), InvoiceActions(), PersianDatePicker(), PersianDatePickerProps, SingleCalendar, previewTitle(), ReceiptOutputDialog() (+29 more)
 
-### Community 62 - "services/ServicesTable.tsx"
-Cohesion: 0.33
-Nodes (11): RowCardList(), RowCardTotals(), SavedRowCards(), SavedServiceCards(), ServiceRowCards(), serviceTotalStats(), servicesTableItems, InvoiceServices() (+3 more)
+### Community 62 - "TablePagination.tsx"
+Cohesion: 0.28
+Nodes (13): DataTableFooter(), FLOATING, TablePagination(), TablePaginationProps, SURFACE, Pagination(), PaginationContent(), PaginationEllipsis() (+5 more)
 
-### Community 63 - "default-exports.ts"
-Cohesion: 0.15
-Nodes (20): IdentityField(), IdentityFieldProps, IdentityPart, INPUT, CARD_TEXT_SIZE, StoneCodeInputProps, StoneTypeInputProps, SuggestInputProps (+12 more)
-
-### Community 64 - "invoice-table-restyle.md"
-Cohesion: 0.09
-Nodes (32): LIST_NUMBER_COLUMN, DataTable(), DataTableProps, DataTableCard(), DataTableCardProps, roleOf(), DataTableFooter(), DataTableRow() (+24 more)
-
-### Community 65 - "Accounting page (حسابداری) — plan"
-Cohesion: 0.25
-Nodes (7): Accounting page (حسابداری) — plan, Context, Decisions (the user's answers, 2026-11-13), File layout (aim ≤ ~150 lines per file, one component per file), Page and design, Phases (each one is a separate step the user reviews and approves), Verification
-
-### Community 66 - "warehouse/types.ts"
-Cohesion: 0.14
-Nodes (19): goodsCodeColumn, goodsUnitColumn, miscColumns, rawColumns, stoneColumns, categoryColors, goodsCodeField, goodsUnitField (+11 more)
-
-### Community 67 - "segmented-control.tsx"
-Cohesion: 0.23
-Nodes (14): IconTitle(), SEGMENT_ON, SEGMENT_TRACK, SEGMENT_TRANSITION, SegmentedControl(), SegmentedControlProps, SegmentedOption, SidebarMenuButton() (+6 more)
-
-### Community 68 - "PersonPicker.tsx"
-Cohesion: 0.42
-Nodes (12): PersonPicker(), BuyerInput(), buyerInputClass, CustomerOption(), matchesCustomer(), useActiveCustomers(), SuggestInput(), Permission (+4 more)
+### Community 65 - "restate"
+Cohesion: 0.28
+Nodes (7): restate(), Restatement, RestateOptions, Reversal, sameTotals(), totals(), Phases (each one is a separate step the user reviews and approves)
 
 ### Community 69 - "routes/constants.ts"
 Cohesion: 0.27
 Nodes (11): ACCOUNTING, CARGO, CUSTOMER_REGISTER, DOC_REQUEST, INFO, PRIVATE_INVOICE, PURCHASE_REG, RECEIPT_ISSUE (+3 more)
 
-### Community 70 - "delivery/index.tsx"
-Cohesion: 0.33
-Nodes (9): BlockDeliveryTable(), deliveryPages(), DeliveryReceipt(), ReceiptTable(), DeliveryTableFooter(), DeliveryTableFooterProps, TableFooter(), receiptPager() (+1 more)
+### Community 71 - "table.tsx"
+Cohesion: 0.12
+Nodes (37): FloatingHeader(), deliveryTableItems, InvoiceTableItem, invoiceTableItems, RECEIPT_ROW_NUMBER, RECEIPT_ROW_NUMBER_CELL, ReceiptColumnLabel(), requestLowerTableItems (+29 more)
 
-### Community 71 - "invoice/common.tsx"
-Cohesion: 0.26
-Nodes (15): FloatingHeader(), deliveryTableItems, ReceiptColumnLabel(), requestLowerTableItems, requestUpperTableItems, salesTableItems, DeliveryTableHeader(), DeliveryTableHeaderProps (+7 more)
-
-### Community 72 - "invoices/types.ts"
-Cohesion: 0.19
-Nodes (11): DateFilterPopoverProps, DateFilterValue, DocTabId, DocView, ListFilters, ListTabId, InvoiceDateFilter, InvoiceFilters (+3 more)
-
-### Community 73 - "RowCard.tsx"
-Cohesion: 0.26
-Nodes (10): BODY_VARIANTS, EditingLabel(), RowCard(), RowCardProps, SummaryLine(), CARD_TRANSITION, RowCardListProps, EASE (+2 more)
+### Community 72 - "types/navigation.ts"
+Cohesion: 0.40
+Nodes (4): DocTabId, DocView, ListFilters, ListTabId
 
 ### Community 74 - "helpers/purchaseDraft.ts"
-Cohesion: 0.15
-Nodes (28): baseOf(), blankBlock(), blankExpense(), blankGoods(), blankStone(), DraftBase, draftFromSaved(), draftOfKind() (+20 more)
+Cohesion: 0.14
+Nodes (28): todayJalali(), baseOf(), blankBlock(), blankExpense(), blankGoods(), blankStone(), DraftBase, draftFromSaved() (+20 more)
 
-### Community 75 - "DateFilter.tsx"
-Cohesion: 0.18
-Nodes (10): DateRangePanelProps, TodayButtonProps, filterTriggerActiveClass, filterTriggerClass, Popover(), PopoverDescription(), PopoverHeader(), PopoverTitle() (+2 more)
-
-### Community 76 - "invoice/Table.tsx"
-Cohesion: 0.36
-Nodes (9): invoiceTableItems, InvoiceItemsCard(), StoneCardBody(), StoneRowCards(), stoneTotalStats(), InvoiceTable(), useAddInvoiceItem(), useInvoiceItemCount() (+1 more)
-
-### Community 77 - "PageHeader"
-Cohesion: 0.33
-Nodes (8): AnimatedSections(), PageTabs(), PageHeader(), Accounting(), HOME, Customers(), ReceiptIssue(), Warehouse()
-
-### Community 78 - "FieldTypes"
-Cohesion: 0.33
-Nodes (6): FieldTypes, CALCULATED, NUMBER, PRICE, TEXT, FormFieldProps
+### Community 77 - "root.tsx"
+Cohesion: 0.24
+Nodes (4): Header(), Toaster(), App(), HOME
 
 ## Ambiguous Edges - Review These
 - `Direct slate/teal/emerald palette usage` → `Warm slate/gray remap and brand-* scale`  [AMBIGUOUS]
@@ -417,24 +383,24 @@ Nodes (6): FieldTypes, CALCULATED, NUMBER, PRICE, TEXT, FormFieldProps
 
 ## Knowledge Gaps
 - **38 isolated node(s):** `C:/Users/Ali/AppData/Roaming/uv/tools/graphifyy/Scripts/python.exe`, `PRICE`, `NUMBER`, `TEXT`, `CALCULATED` (+33 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 299 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 300 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `receipt.tsx` to `convertToEnDigits`, `warehouse/helpers.ts`, `package.json`, `InvoiceDetails.tsx`, `receipts/index.tsx`, `cn`, `TableBody`, `summary.ts`, `toggle-group.tsx`, `lucide-react`, `The ledger (`app/store/accounting/sections/ledger.ts`)`, `FilterSheet.tsx`, `TableCell`, `StockCard.tsx`, `store/types.ts`, `ServiceItem`, `useSettingsStore`, `Alert`, `ServiceCardBody.tsx`, `CustomerForm.tsx`, `PersianCalendar.tsx`, `Toast Hook`, `useWarehouseStore`, `useIsMobile`, `useInvoiceForm.ts`, `InvoicesList.tsx`, `sections/purchases.ts`, `accounting/index.tsx`, `root.tsx`, `convertToPersianDigits`, `lucide-react`, `useAccountingStore`, `jalali.ts`, `Button`, `services/ServicesTable.tsx`, `default-exports.ts`, `invoice-table-restyle.md`, `warehouse/types.ts`, `segmented-control.tsx`, `PersonPicker.tsx`, `delivery/index.tsx`, `invoice/common.tsx`, `RowCard.tsx`, `DateFilter.tsx`, `invoice/Table.tsx`, `PageHeader`?**
-  _High betweenness centrality (0.182) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `dependencies`, `package.json`, `default-exports.ts`, `receipts/index.tsx`, `cn`, `TableBody`, `BlockCards.tsx`, `segmented-control.tsx`, `PurchasesList.tsx`, `useIsMobile`, `FilterSheet.tsx`, `TableCell`, `StockCard.tsx`, `store/types.ts`, `ServiceItem`, `useSettingsStore`, `Alert`, `purchases/columns.tsx`, `CustomerForm.tsx`, `PersianCalendar.tsx`, `Toast Hook`, `useWarehouseStore`, `useIsMobile`, `receipt.tsx`, `lucide-react`, `InvoicesList.tsx`, `accounting/index.tsx`, `root.tsx`, `convertToPersianDigits`, `useAccountingStore`, `jalali.ts`, `DataTable.tsx`, `Button`, `TablePagination.tsx`, `table.tsx`, `root.tsx`?**
+  _High betweenness centrality (0.181) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `convertToPersianDigits()` (e.g. with `accounting-design.md` and `accounting-review-later.md`) actually correct?**
   _`convertToPersianDigits()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `C:/Users/Ali/AppData/Roaming/uv/tools/graphifyy/Scripts/python.exe`, `PRICE`, `NUMBER` to the rest of the system?**
   _38 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `store/settings/types.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.12121212121212122 - nodes in this community are weakly interconnected._
+- **Why does `cn()` connect `cn` to `default-exports.ts`, `receipts/index.tsx`, `BlockCards.tsx`, `segmented-control.tsx`, `PurchasesList.tsx`, `FilterSheet.tsx`, `TableCell`, `StockCard.tsx`, `ServiceItem`, `useSettingsStore`, `Alert`, `purchases/columns.tsx`, `CustomerForm.tsx`, `PersianCalendar.tsx`, `Toast Hook`, `useIsMobile`, `receipt.tsx`, `InvoicesList.tsx`, `accounting/index.tsx`, `convertToPersianDigits`, `react`, `useAccountingStore`, `jalali.ts`, `DataTable.tsx`, `Button`, `TablePagination.tsx`, `invoice-table-restyle.md`, `table.tsx`?**
+  _High betweenness centrality (0.087) - this node is a cross-community bridge._
 - **Should `warehouse/helpers.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
-- **Why does `cn()` connect `cn` to `convertToEnDigits`, `InvoiceDetails.tsx`, `receipts/index.tsx`, `TableBody`, `toggle-group.tsx`, `The ledger (`app/store/accounting/sections/ledger.ts`)`, `FilterSheet.tsx`, `TableCell`, `StockCard.tsx`, `useSettingsStore`, `Alert`, `ServiceCardBody.tsx`, `CustomerForm.tsx`, `PersianCalendar.tsx`, `Toast Hook`, `useIsMobile`, `receipt.tsx`, `InvoicesList.tsx`, `convertToPersianDigits`, `lucide-react`, `useAccountingStore`, `jalali.ts`, `Button`, `services/ServicesTable.tsx`, `default-exports.ts`, `invoice-table-restyle.md`, `segmented-control.tsx`, `PersonPicker.tsx`, `delivery/index.tsx`, `invoice/common.tsx`, `RowCard.tsx`, `DateFilter.tsx`, `PageHeader`?**
-  _High betweenness centrality (0.107) - this node is a cross-community bridge._
-- **Should `index.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.12043010752688173 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.14039408866995073 - nodes in this community are weakly interconnected._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
