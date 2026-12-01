@@ -46,7 +46,8 @@ export interface NavigationSlice {
   setFilters: (tab: ListTabId, filters: Partial<ListFilters>) => void;
   pages: Record<ListTabId, number>;
   setPage: (tab: ListTabId, page: number) => void;
-  // The money account whose statement the treasury tab shows.
+  // The money account whose statement the treasury tab shows. Opening
+  // another one goes back to the statement's first page.
   statementAccountId: string;
   openStatement: (id: string) => void;
 }

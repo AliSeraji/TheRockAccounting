@@ -7,10 +7,13 @@ import type {
   MoneyTransfer,
   TreasurySlice,
 } from '../types';
+import { balanceOf } from '../helpers/balances';
 import { entriesToPost, formatAmount, parseAmount } from '../helpers/ledger';
 import {
   DEFAULT_CASH_ID,
+  cleanMoneyAccount,
   emptyMoneyAccount,
+  moneyAccountProblems,
   transferLines,
   transferProblems,
 } from '../helpers/treasury';
@@ -32,33 +35,35 @@ export const createTreasurySlice: StateCreator<
   moneyAccounts: [mainCashBox],
   transfers: [],
 
-  addMoneyAccount: (account) => {
-    const id = newId();
-    set((state) => ({
-      moneyAccounts: [...state.moneyAccounts, { ...account, id }],
-    }));
-    return id;
+  saveMoneyAccount: (draft, id) => {
+    const { moneyAccounts, entries } = get();
+    const saved = moneyAccounts.find((account) => account.id === id);
+    if (id && !saved) return { ok: false, problems: ['حساب پیدا نشد'] };
+
+    const clean = cleanMoneyAccount({
+      ...draft,
+      kind: saved?.kind ?? draft.kind,
+    });
+    const balance = saved
+      ? balanceOf(entries, { kind: 'money', id: saved.id })
+      : 0;
+    const problems = moneyAccountProblems(clean, moneyAccounts, saved, balance);
+    if (problems.length > 0) return { ok: false, problems };
+
+    const account: MoneyAccount = {
+      ...clean,
+      id: saved?.id ?? newId(),
+      isActive: saved?.id === DEFAULT_CASH_ID || clean.isActive,
+    };
+    set({
+      moneyAccounts: saved
+        ? moneyAccounts.map((other) =>
+            other.id === account.id ? account : other
+          )
+        : [...moneyAccounts, account],
+    });
+    return { ok: true, id: account.id };
   },
-
-  updateMoneyAccount: (id, account) =>
-    set((state) => ({
-      moneyAccounts: state.moneyAccounts.map((saved) =>
-        saved.id === id
-          ? { ...account, id, kind: saved.kind, isActive: saved.isActive }
-          : saved
-      ),
-    })),
-
-  setMoneyAccountActive: (id, active) =>
-    set((state) =>
-      id === DEFAULT_CASH_ID
-        ? {}
-        : {
-            moneyAccounts: state.moneyAccounts.map((saved) =>
-              saved.id === id ? { ...saved, isActive: active } : saved
-            ),
-          }
-    ),
 
   saveTransfer: (draft, id) => {
     const { transfers, moneyAccounts, entries, counters } = get();

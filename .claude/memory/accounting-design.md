@@ -1,6 +1,6 @@
 ---
 name: accounting-design
-description: "Accounting page: plan in .claude/plans/accounting-page.md; branch accounting; Phases 0–4 done (4e uncommitted, the rest pushed as 4d4c4b5); next Phase 5 cash & banks"
+description: "Accounting page: plan in .claude/plans/accounting-page.md; branch accounting; Phases 0–4 committed (4e is 04f57a5), Phase 5 cash & banks done uncommitted; next Phase 6 receipts & payments"
 metadata:
   type: project
 ---
@@ -35,8 +35,10 @@ metadata:
   - `convertToPersianDigits` turns «.» into «/» (the Persian decimal sign), so never run it over a whole sentence ending in a full stop.
 - **4d (line tables) done 2026-11-27, uncommitted:** the stone, block and goods tables, «کالای جدید» through the warehouse's own dialog (`onCreated`), and misc/raw `code` and `unit`. A 39-check script (`verify-phase4d.tsx`) passed; the «کالای جدید» round trip isn't browser-tested. Details are in the plan's "4d notes".
 - **2026-11-27:** Phase 2 through 4d were pushed as `4d4c4b5` on `origin/accounting`.
-- **4e (phones and the read-only view) done 2026-11-27, uncommitted:** phone row cards for the four kinds, the phone totals box, and `PurchaseView`. A 29-check script (`verify-phase4e.tsx`) passed, and `yarn build` passes. **Phase 4 is complete.** Details are in the plan's "4e notes".
-- **Next: Phase 5**, the صندوق و بانک tab.
+- **4e (phones and the read-only view) done 2026-11-27, committed by the user as `04f57a5`:** phone row cards for the four kinds, the phone totals box, and `PurchaseView`. A 29-check script (`verify-phase4e.tsx`) passed, and `yarn build` passes. **Phase 4 is complete.** Details are in the plan's "4e notes".
+- **2026-11-30, user's decision for Phase 6:** a purchase's «پرداخت همین الان» becomes a linked payment that shows in the payments list, the mirror of «دریافتی» becoming a linked receipt. Details are in the plan under Phase 6.
+- **Phase 5 (صندوق و بانک) done 2026-12-01, uncommitted:** account cards, the statement, the new-account and transfer dialogs, and `saveMoneyAccount` with checks. A 51-check script (`verify-phase5.tsx`) passed, the Phase 2–4 scripts still pass (2 and 4a were updated to `saveMoneyAccount`), and `yarn build` passes. Not clicked through in a browser yet. Details are in the plan's "Phase 5 notes".
+- **Next: Phase 6**, receipts and payments.
 - Defaults I chose without asking are listed in [[accounting-review-later]]; add new ones there.
 
 **Build quirk:** in this environment, `yarn build` run from a lowercase `d:\…` working directory fails with "Rollup failed to resolve import ~/components/ui/PageHeader". It's Windows drive-letter case. Run it from `D:\…` (PowerShell `Set-Location 'D:\…'`) and it passes. The code is fine.

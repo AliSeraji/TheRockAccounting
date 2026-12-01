@@ -50,6 +50,23 @@ export default function SuggestInput<T>({
   const listRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
+  // The list is portalled to <body>. A Radix modal dialog cancels every
+  // wheel and touchmove that reaches the document from outside its own
+  // content, so inside a dialog the list wouldn't scroll. Stopping those
+  // events at the list keeps its own scrolling; `overscroll-contain` keeps
+  // the page behind from scrolling once the list reaches an end.
+  const attachList = (list: HTMLDivElement | null) => {
+    listRef.current = list;
+    if (!list) return;
+    const keep = (event: Event) => event.stopPropagation();
+    list.addEventListener('wheel', keep, { passive: true });
+    list.addEventListener('touchmove', keep, { passive: true });
+    return () => {
+      list.removeEventListener('wheel', keep);
+      list.removeEventListener('touchmove', keep);
+    };
+  };
+
   const updateScrollHints = () => {
     const list = listRef.current;
     if (!list) return;
@@ -129,9 +146,9 @@ export default function SuggestInput<T>({
       >
         <div className="relative flex min-h-0 flex-col">
           <div
-            ref={listRef}
+            ref={attachList}
             onScroll={updateScrollHints}
-            className="flex max-h-60 min-h-0 flex-col gap-0.5 overflow-y-auto p-1.5"
+            className="flex max-h-60 min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain p-1.5"
           >
             {options.map((option, idx) => (
               <button

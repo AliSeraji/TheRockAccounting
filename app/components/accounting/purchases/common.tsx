@@ -31,6 +31,11 @@ export const PURCHASE_LINES_TITLE: Record<PurchaseKind, string> = {
   expense: 'ردیف‌های هزینه',
 };
 
+// The series a document's number comes from, as its number reads:
+// «خرید #۱۲», «هزینه #۳».
+export const purchaseSeries = (kind: PurchaseKind): string =>
+  kind === 'expense' ? 'هزینه' : 'خرید';
+
 // What a document is called with its number: «سند خرید» or «سند هزینه»,
 // after the series its number comes from.
 export const documentName = (kind: PurchaseKind): string =>

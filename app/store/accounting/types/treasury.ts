@@ -21,6 +21,13 @@ export type MoneyAccount = {
   isActive: boolean;
 };
 
+// What the account form hands in. Saving adds the id.
+export type MoneyAccountDraft = Omit<MoneyAccount, 'id'>;
+
+export type AccountSaveResult =
+  | { ok: true; id: string }
+  | { ok: false; problems: string[] };
+
 // Money moved between two of the company's own accounts, e.g. cash taken to
 // the bank.
 export type MoneyTransfer = {
@@ -47,12 +54,13 @@ export interface TreasurySlice {
   moneyAccounts: MoneyAccount[];
   // Newest first
   transfers: MoneyTransfer[];
-  // Returns the new account's id.
-  addMoneyAccount: (account: MoneyAccount) => string;
-  // Keeps the account's kind and active flag.
-  updateMoneyAccount: (id: string, account: MoneyAccount) => void;
-  // The default cash box always stays active.
-  setMoneyAccountActive: (id: string, active: boolean) => void;
+  // Adds an account, or updates account `id`, once `moneyAccountProblems`
+  // finds nothing wrong. An account keeps the kind it was created with, and
+  // the default cash box always stays active.
+  saveMoneyAccount: (
+    draft: MoneyAccountDraft,
+    id?: string
+  ) => AccountSaveResult;
   // Adds a transfer, or replaces transfer `id` when editing, and posts it to
   // the ledger. A new transfer takes the next number of its series.
   saveTransfer: (draft: TransferDraft, id?: string) => DocSaveResult;

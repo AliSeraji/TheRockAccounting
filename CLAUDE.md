@@ -110,7 +110,7 @@ Read `.claude/plans/accounting-page.md` before working on the accounting page. I
     - A document's lines must sum to zero, or nothing is written.
     - Re-posting a document goes through `restate` (`lib/ledger.ts`): it reverses what the document held, per account and date, then appends the new lines. Entries are never edited or deleted.
     - A document this store saves builds its entries with `helpers/ledger.ts` `entriesToPost` and writes them in the **same** `set()` as the document and its number (see `saveTransfer`).
-  - **Treasury**: `moneyAccounts`, a cash box or bank whose `kind` is fixed once created. `DEFAULT_CASH_ID` «صندوق اصلی» can't be deactivated, and accounts are never deleted. Also `transfers` and `saveTransfer(draft, id?)`; editing a transfer needs `can('editAccountingDoc')`.
+  - **Treasury**: `moneyAccounts`, a cash box or bank whose `kind` is fixed once created, saved through `saveMoneyAccount(draft, id?)`, which checks first (`moneyAccountProblems`). `DEFAULT_CASH_ID` «صندوق اصلی» can't be deactivated, an account holding money can't either, and accounts are never deleted. Also `transfers` and `saveTransfer(draft, id?)`; editing a transfer needs `can('editAccountingDoc')`.
   - **Expense categories**: a fixed-id seed; `normalizeName` refuses duplicates.
   - **Numbering**: `counters` per `NumberSeries`, always automatic (`takeNumber`).
   - **Navigation**: `activeTab`, and per tab `views` (`list | view | edit | create`), `filters` (search and date so far) and `pages`, plus `statementAccountId`.
@@ -133,8 +133,10 @@ Read `.claude/plans/accounting-page.md` before working on the accounting page. I
   - On phones each table renders its cards from `purchases/cards/`. These are built on the invoice `row-cards` pieces, with `IdentityFrame` holding the `StockPicker` fields. The same cards are read-only without `edit`.
   - A saved document opens in `purchases/view/PurchaseView`, laid out like a saved invoice. Its header, fields and money rows are the shared `components/record-view/` pieces, which the invoice page uses too.
   - Form pieces other tabs will reuse are in `components/accounting/shared/`: `FormCard`, `FormField` («(اختیاری)» stays on the label line), `AccountSelect`, `PersonPicker` and `formatRials`.
-  - Jalali dates are entered with `invoice/DateInput`.
-- Balances are never stored. `helpers/balances.ts` (`balanceOf`, `personBalance`, `moneyTotals`, `personTotals`, `chequesInHand`, `moneyInOut`) are plain functions over `entries`: select `entries` and call them in render.
+  - Jalali dates are entered with `invoice/DateInput`. On desktop its calendar opens beside the field, so the card holding it needs `relative z-9` to open over the cards below (as `InvoiceInfo` and `PurchaseHeaderCard` do). Inside a dialog, pass `inDialog`: the calendar then opens in a dialog of its own, as it always does on phones, since the dialog would clip it.
+  - A React Aria popover (`ui/popover`, e.g. `SuggestInput`'s list) is portalled to `<body>`, outside a Radix dialog. `ui/popover` adds `pointer-events-auto` and `SuggestInput` keeps its list's wheel and touchmove events from Radix's scroll lock, so these lists work inside dialogs.
+- The صندوق و بانک tab is `components/accounting/treasury/`: a card per account (`AccountsPanel`, `AccountCard`), the picked account's statement (`AccountStatement`, a `DataTable` whose rows come from `useStatementRows`), and `AccountDialog` and `TransferDialog`, both on `shared/FormDialog`. `shared/documents.ts` `documentTitle` names any ledger document («خرید #۱۲», «انتقال #۴»). Amounts in and out use `text-money-in` / `text-money-out`, and only amounts.
+- Balances are never stored. `helpers/balances.ts` (`balanceOf`, `personBalance`, `moneyTotals`, `personTotals`, `chequesInHand`, `moneyInOut`) and `helpers/statement.ts` (`accountStatement`: one line per document and date, with the running balance) are plain functions over `entries`: select `entries` and call them in render.
 
 ## design-sync (`.design-sync/`)
 

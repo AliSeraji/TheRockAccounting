@@ -20,7 +20,7 @@ export interface PurchaseColumnContext {
 
 // Who the document is with. An expense without a party names its
 // categories instead.
-const partyOf = (
+export const partyOf = (
   purchase: SavedPurchase,
   categories: ExpenseCategory[]
 ): string => {

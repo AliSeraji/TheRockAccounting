@@ -19,9 +19,10 @@
 >   - Moved to `data-table/`: `DateFilter.tsx` and `DateRangePicker.client.tsx`. New there: `useDateFilter` and `inDateRange`, which the invoices list now uses too, and `ListEmpty`, which the invoices, customers and warehouse lists now use.
 > - **4c (editor shell) is done.** See "4c notes" under "Phase 4 steps". A 58-check script passed.
 > - **4d (line tables) is done.** See "4d notes". A 39-check script passed. Phase 2 through 4d are pushed as `4d4c4b5` on `origin/accounting`.
-> - **4e (phones and the read-only view) is done.** See "4e notes". A 29-check script passed, and `yarn build` passes. **Phase 4 is complete.**
+> - **4e (phones and the read-only view) is done.** See "4e notes". A 29-check script passed, and `yarn build` passes. **Phase 4 is complete** (committed by the user as `04f57a5`).
+> - **Phase 5 (صندوق و بانک) is done**, uncommitted: account cards, the statement, the new-account and transfer dialogs. See "Phase 5 notes". A 51-check script passed, the Phase 2–4 scripts still pass, and `yarn build` passes. Not clicked through in a browser yet.
 >
-> **Next step:** Phase 5 (the صندوق و بانک tab: accounts, statement, transfers).
+> **Next step:** Phase 6 (receipts and payments).
 > Each phase is a separate step the user reviews and approves; the user approves every code diff ([review-diffs-before-writing](../memory/review-diffs-before-writing.md)).
 > Update this status line as phases land.
 
@@ -193,6 +194,27 @@ type LedgerEntry = { id; account: LedgerAccount; delta: string /* + debit, − c
 - **Shared with the invoice page:** `components/record-view/` holds `ViewHeader`, `ViewField` and `SummaryRow`. `InvoiceViewHeader` and `InvoiceDetails` now use them, and the invoices' cell formatters (`text`, `amount`, `code`) are exported.
 - On phones the kind switch spans the width.
 
+**Phase 5 notes** (the صندوق و بانک tab, `components/accounting/treasury/`):
+- **Store:**
+  - `saveMoneyAccount(draft, id?)` replaced `addMoneyAccount`, `updateMoneyAccount` and `setMoneyAccountActive`. It checks first (`moneyAccountProblems` in `helpers/treasury.ts`):
+    - a name, unique after `normalizeName`;
+    - for a bank account: the bank, an account number, and a valid card number and IBAN when given;
+    - an account still holding money can't be deactivated.
+  - `cleanMoneyAccount` stores Latin digits and drops a cash box's bank details. An edit keeps the kind, and the main cash box stays active.
+  - `helpers/statement.ts` `accountStatement(entries, accountId)`: one line per document and date, by its net change, sorted by date and then by posting order, with the running balance. An edited document shows what it holds now; its reversals stay in the ledger only.
+  - `openStatement` also goes back to the statement's first page.
+- **The page:**
+  - `TreasurySection` holds which dialog is open. `AccountsPanel` has the heading, the buttons and an `AccountCard` per account; deactivated accounts come last, marked «غیرفعال».
+  - `AccountStatement` is a `DataTable` under `ListHeader` (search and the shared date filter). `useStatementRows` names each line's document (`shared/documents.ts` `documentTitle`) and says what it was: the supplier or expense categories, or the other account of a transfer. A date range adds a «مانده از قبل» row. Newest first.
+  - A purchase line opens the document in its tab; a transfer line opens `TransferDialog` to edit it (`can('editAccountingDoc')`).
+  - `AccountDialog` (with `AccountFields`) and `TransferDialog` are built on `shared/FormDialog`, which Phase 6's dialogs can reuse.
+- **Shared changes:** `ListHeader` gained `titleAction` (the statement's «ویرایش حساب»). The customer form's digit input became `DigitsInput` in `customers/fields.tsx`, used for the account, card and IBAN numbers. `app.css` has `--color-money-in` / `--color-money-out` (`text-money-in`, `text-money-out`) for amounts. `purchaseSeries` and `partyOf` are exported from the purchases tab.
+- **Fixes after the user tried it (2026-12-01), checked in headless Chrome:**
+  - the bank suggestions in the account dialog couldn't be clicked, tapped or scrolled, because the list is portalled outside the Radix dialog (`ui/popover` `pointer-events-auto`; `SuggestInput` stops wheel and touchmove at its list);
+  - the purchase document's calendar opened under the rows card (`PurchaseHeaderCard` is `relative z-9`, like `InvoiceInfo`);
+  - the transfer dialog clipped its calendar (`DateInput inDialog`).
+- **No mockup:** the transfer dialog and the account edit (a pencil beside the statement's title, an active switch in the dialog). The defaults chosen are in the `accounting-review-later` memory.
+
 ### What each document posts
 
 | Document | Ledger lines | Stock |
@@ -351,6 +373,12 @@ Canvas: https://claude.ai/artifact/RbCX6EAJepv8CBP9TXb5xs (18 artboards, desktop
    - Sales and pre-invoices post to the ledger, and «دریافتی» gets its account select.
    - Allocations.
    - «ثبت دریافت» on the saved-invoice view.
+   - **A purchase's «پرداخت همین الان» becomes a linked payment** (user's choice, 2026-11-30), the mirror of «دریافتی» becoming a linked receipt:
+     - Saving a purchase with a paid amount creates a payment document matched to that purchase. Editing the purchase updates it, and setting the amount to 0 empties it (documents are never deleted).
+     - It shows in the payments list tagged «از خرید #n» and opens the purchase. It is changed only through the purchase.
+     - The ledger effect is unchanged: the paid lines move from the purchase's ref to the payment's ref.
+     - Later, the purchase's settlement card may offer a cheque as well.
+     - Build it with the invoice «دریافتی» change, since both work the same way.
 7. **Cheques**: received and issued, registered inside receipts and payments, the step actions, the due list.
 8. **Overview**: KPI tiles, due cheques, chart, quick actions, recent docs.
 9. **Opening balances and حواله مصرف** (consumption from misc/raw).

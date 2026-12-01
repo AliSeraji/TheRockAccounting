@@ -194,6 +194,13 @@ export { default as SummaryRow } from '../app/components/record-view/SummaryRow'
 export { default as AccountingMoneySection } from '../app/components/accounting/money/MoneySection';
 export { default as AccountingChequesSection } from '../app/components/accounting/cheques/ChequesSection';
 export { default as AccountingTreasurySection } from '../app/components/accounting/treasury/TreasurySection';
+export { default as AccountingFormDialog } from '../app/components/accounting/shared/FormDialog';
+export { default as TreasuryAccountsPanel } from '../app/components/accounting/treasury/AccountsPanel';
+export { default as TreasuryAccountCard } from '../app/components/accounting/treasury/AccountCard';
+export { default as TreasuryAccountStatement } from '../app/components/accounting/treasury/AccountStatement';
+export { default as TreasuryAccountDialog } from '../app/components/accounting/treasury/AccountDialog';
+export { default as TreasuryAccountFields } from '../app/components/accounting/treasury/AccountFields';
+export { default as TreasuryTransferDialog } from '../app/components/accounting/treasury/TransferDialog';
 
 // Data table
 export { default as DataTable } from '../app/components/data-table/DataTable';

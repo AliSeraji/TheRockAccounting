@@ -21,6 +21,9 @@ interface PersianDatePickerProps {
   onChange: (value: DayValue | null | undefined) => void;
   displayValue: string;
   placeholder?: string;
+  // Opens the calendar in its own dialog on desktop too, for a field inside
+  // a dialog.
+  inDialog?: boolean;
 }
 
 const INPUT_CLASS = 'cursor-pointer placeholder:text-xs lg:placeholder:text-sm';
@@ -38,13 +41,15 @@ export default function PersianDatePicker({
   onChange,
   displayValue,
   placeholder = '',
+  inDialog = false,
 }: PersianDatePickerProps) {
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
 
-  // On phones the inline popper is cramped and hangs off the card, so the
-  // calendar opens centered in a dialog and closes once a day is picked.
-  if (isMobile) {
+  // On phones the inline popper is cramped and hangs off the card, and
+  // inside a dialog the dialog would clip it, so the calendar opens centered
+  // in a dialog of its own and closes once a day is picked.
+  if (isMobile || inDialog) {
     return (
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>

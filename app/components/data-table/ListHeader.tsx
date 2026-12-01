@@ -27,6 +27,9 @@ interface ListHeaderProps {
   onSearchChange: (value: string) => void;
   searchPlaceholder: string;
   filters?: ListFilter[];
+  // A control right after the title, on phones too, e.g. editing what the
+  // list belongs to.
+  titleAction?: ReactNode;
   // Extra desktop controls after the filters, e.g. a quick toggle.
   actions?: ReactNode;
   // Shows a "+ new" button when both are given.
@@ -56,6 +59,7 @@ export default function ListHeader({
   onSearchChange,
   searchPlaceholder,
   filters = [],
+  titleAction,
   actions,
   addLabel,
   onAdd,
@@ -65,14 +69,24 @@ export default function ListHeader({
     shown === total
       ? `${convertToPersianDigits(total)} ${noun}`
       : `${convertToPersianDigits(shown)} از ${convertToPersianDigits(total)}`;
+  const cardTitle = (
+    <CardTitle className="text-xs leading-normal font-semibold text-slate-800 md:text-base lg:text-lg">
+      {title}
+    </CardTitle>
+  );
 
   return (
     <CardHeader className="gap-3 space-y-0 rounded-t-lg border-b border-slate-200 bg-linear-to-r from-slate-100 to-slate-50 p-4 md:p-6">
       <div className="flex w-full flex-col gap-3">
         <div className="flex min-w-0 items-center justify-between gap-2 md:justify-start">
-          <CardTitle className="text-xs leading-normal font-semibold text-slate-800 md:text-base lg:text-lg">
-            {title}
-          </CardTitle>
+          {titleAction ? (
+            <div className="flex min-w-0 items-center gap-1.5">
+              {cardTitle}
+              {titleAction}
+            </div>
+          ) : (
+            cardTitle
+          )}
           <span className="shrink-0 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-slate-600">
             {count}
           </span>

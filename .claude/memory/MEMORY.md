@@ -3,7 +3,7 @@
 - [Invoice tablist Option C trial](invoice-tablist-option-c-trial.md) — restyle on trial; git blob hash to revert
 - [Block invoice + invoice list](block-invoice-tab.md) — 2026-10-08 block invoice, submit/list/detail/edit flow, user's choices vs my defaults
 - [Backend readiness + stock plan](backend-readiness.md) — 5-point plan for stock changes before backend (ledger, sales-only, ids done, event actions, NUMERIC)
-- [Accounting page design](accounting-design.md) — plan in .claude/plans/accounting-page.md; branch `accounting`; Phases 0–4 done (purchases tab complete); next Phase 5 cash & banks; answers inside
+- [Accounting page design](accounting-design.md) — plan in .claude/plans/accounting-page.md; branch `accounting`; Phases 0–5 done (5 uncommitted); next Phase 6 receipts & payments; answers inside
 - [Accounting files](accounting-files.md) — every file created for the accounting page, by step; add new ones as steps land
 - [Accounting: review later](accounting-review-later.md) — defaults I chose (VAT 0%, rows cleared on kind change, …); revisit with the user after the page is done and tested
 - [Page header glass scroll](page-header-glass-scroll.md) — chosen 2026-10-29: tabs+content scroll under glass PageHeader, no sticky tabs; mobile header 25% shorter
@@ -14,4 +14,5 @@
 - [Prefer shadcn components](prefer-shadcn-components.md) — use ui/ primitives (Button, Card, Badge…), reuse shared components, no copied code; shadcn CLI quirks
 - [Invoice table restyle](invoice-table-restyle.md) — 2026-11-08 desktop floating rows (mockup D) on invoice tables, saved view and all lists; desktop only; shared floating-table/
 - [Units written out](units-written-out.md) — full words everywhere, phone and mockups too: «مترمربع» not «م²», «سانتی‌متر» not «سانت»
+- [Browser testing](browser-testing.md) — headless clicks/taps via playwright-core in the scratchpad + installed Chrome; dev server on :5191 from PowerShell
 - [Scroll lag = GPU choice](scroll-lag-gpu.md) — 2026-11-26 Chrome lag was Windows using the Intel iGPU; set Chrome to the RTX. Not an app bug; check chrome://gpu first

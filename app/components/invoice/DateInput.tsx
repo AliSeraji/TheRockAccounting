@@ -9,15 +9,19 @@ const FIELD_CLASS = 'cursor-pointer placeholder:text-xs lg:placeholder:text-sm';
 
 // A Jalali date field ('y/m/d', '' until picked) that opens the calendar.
 // The calendar only runs in the browser, so the server and the first render
-// show the date in a plain read-only input.
+// show the date in a plain read-only input. Inside a dialog, `inDialog`
+// opens the calendar in a dialog of its own, as phones always do, since the
+// dialog would clip a calendar opened beside the field.
 export default function DateInput({
   value,
   onChange,
   placeholder,
+  inDialog = false,
 }: {
   value: string;
   onChange: (date: string) => void;
   placeholder?: string;
+  inDialog?: boolean;
 }): ReactNode {
   const [isClient, setIsClient] = useState(false);
 
@@ -44,6 +48,7 @@ export default function DateInput({
         }
         displayValue={value}
         placeholder={placeholder}
+        inDialog={inDialog}
       />
     </Suspense>
   );

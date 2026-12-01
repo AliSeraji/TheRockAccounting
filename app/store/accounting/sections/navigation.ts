@@ -47,5 +47,9 @@ export const createNavigationSlice: StateCreator<
     set((state) => ({ pages: { ...state.pages, [tab]: page } })),
 
   statementAccountId: DEFAULT_CASH_ID,
-  openStatement: (id) => set({ statementAccountId: id }),
+  openStatement: (id) =>
+    set((state) => ({
+      statementAccountId: id,
+      pages: { ...state.pages, treasury: 1 },
+    })),
 });

@@ -66,9 +66,19 @@ The files created for the accounting page, by the step that added them. The user
 - `app/components/record-view/ViewHeader.tsx`, `ViewField.tsx`, `SummaryRow.tsx`: shared with the saved-invoice page.
 - `app/components/invoice/row-cards/IdentityFrame.tsx`: the type-and-code frame, split out of `IdentityField`.
 
+**Phase 5 (صندوق و بانک):**
+- `store-acc/helpers/statement.ts`: `accountStatement`, a money account's lines with the running balance.
+- `acc/shared/documents.ts` (`documentTitle`, «خرید #۱۲») and `acc/shared/FormDialog.tsx` (the dialog frame the accounting forms share).
+- `acc/treasury/`:
+  - `AccountsPanel.tsx` (heading, buttons, card grid) and `AccountCard.tsx`;
+  - `AccountStatement.tsx`, `statementColumns.tsx`, `useStatementRows.ts`: the statement;
+  - `AccountDialog.tsx`, `AccountFields.tsx`, `banks.ts`: the account form;
+  - `TransferDialog.tsx`.
+- No file moved. `DigitsInput` was split out inside `app/components/customers/fields.tsx`.
+
 **Memory notes:** `accounting-design.md` existed before; `accounting-review-later.md` and this file are new.
 
-**Not in the repo:** the verification scripts (`verify-phase2.ts` … `verify-phase4d.tsx`) live in the session scratchpad.
+**Not in the repo:** the verification scripts (`verify-phase2.ts` … `verify-phase5.tsx`) live in the session scratchpad.
 
 **Why:** the user wants to see the whole footprint of the accounting work at a glance.
 **How to apply:** when a step adds or moves a file, add it here under that step. `git diff --name-status --diff-filter=AR d4b8d73..HEAD` plus `git status` rebuilds the list. Related: [[accounting-design]], [[accounting-review-later]].
