@@ -46,6 +46,7 @@ export default function PurchasesList(): ReactNode {
   const startDraft = useAccountingStore((state) => state.startDraft);
   const accounts = useAccountingStore((state) => state.moneyAccounts);
   const categories = useAccountingStore((state) => state.expenseCategories);
+  const moneyDocs = useAccountingStore((state) => state.moneyDocs);
 
   const filter = (change: Partial<ListFilters>) =>
     setFilters('purchases', change);
@@ -105,7 +106,7 @@ export default function PurchasesList(): ReactNode {
           )
         ) : (
           <DataTable
-            columns={purchaseColumns({ accounts, categories })}
+            columns={purchaseColumns({ accounts, categories, moneyDocs })}
             items={visible}
             firstRowNumber={(page - 1) * PAGE_SIZE + 1}
             onSelect={(purchase) =>

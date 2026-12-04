@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   ".design-sync/default-exports.ts": {
-    "mtime": 1796151748.1757853,
-    "seen": 1796152059.8949842,
-    "ast_hash": "4eb202e5cfbe7d9cb9cf7e46b026c5a9",
+    "mtime": 1796398876.6646216,
+    "seen": 1796399453.805909,
+    "ast_hash": "fe4f6a6e4d10089fae7babe28170855a",
     "semantic_hash": ""
   },
   ".design-sync/gen-types.mjs": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "app/components/customers/CustomerForm.tsx": {
-    "mtime": 1795699707.115697,
-    "seen": 1795699984.5259361,
-    "ast_hash": "ec7b711953da5465604b3d6f515365c6",
+    "mtime": 1796361964.6791108,
+    "seen": 1796362513.1296036,
+    "ast_hash": "9452e90c9899a3db90b3a1bde1ecff3e",
     "semantic_hash": ""
   },
   "app/components/customers/CustomersList.tsx": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "app/components/invoice/InvoiceSummary.tsx": {
-    "mtime": 1794250796.784105,
-    "seen": 1795681125.2441306,
-    "ast_hash": "6a55c9724e3757dee00a4bc576a122b5",
+    "mtime": 1796398828.3008037,
+    "seen": 1796399453.8060474,
+    "ast_hash": "a4f9a2d3bd50c937e6e9a95f2f325cce",
     "semantic_hash": ""
   },
   "app/components/invoice/PersianDatePicker.client.tsx": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "app/components/invoices/InvoiceDetails.tsx": {
-    "mtime": 1795810766.4297416,
-    "seen": 1795810951.3203738,
-    "ast_hash": "d24fbaeb04193bd9c44b6badee707710",
+    "mtime": 1796398864.9088478,
+    "seen": 1796399453.8060849,
+    "ast_hash": "597db13fe7a6da6e5806171eaf00f28e",
     "semantic_hash": ""
   },
   "app/components/invoices/InvoiceEditor.tsx": {
@@ -1122,15 +1122,15 @@
     "semantic_hash": ""
   },
   "app/store/invoiceFormSlice.ts": {
-    "mtime": 1794250796.8091044,
-    "seen": 1795681125.244295,
-    "ast_hash": "b99453ad05225f69a64e7c4285ca6cff",
+    "mtime": 1796361397.6434424,
+    "seen": 1796362513.1298375,
+    "ast_hash": "a0f0982bedc8b2d6491607f079a35332",
     "semantic_hash": ""
   },
   "app/store/invoices/helpers.ts": {
-    "mtime": 1795687148.0742333,
-    "seen": 1795693891.1732943,
-    "ast_hash": "c89662e88845c443f9847251037feeac",
+    "mtime": 1796361463.0772188,
+    "seen": 1796362513.129838,
+    "ast_hash": "8d6fc5d23effd8d475e356d2d0d05af7",
     "semantic_hash": ""
   },
   "app/store/invoices/types.ts": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "app/store/invoices/useInvoicesStore.ts": {
-    "mtime": 1795687168.531591,
-    "seen": 1795693891.1732962,
-    "ast_hash": "8076bfe1924cd6fa7a75105d67e1b574",
+    "mtime": 1796362306.0892541,
+    "seen": 1796362513.12984,
+    "ast_hash": "6f3e7a10b71abf5ed148a170d046926b",
     "semantic_hash": ""
   },
   "app/store/receipt_issue/useReceiptIssueStore.ts": {
@@ -1194,9 +1194,9 @@
     "semantic_hash": ""
   },
   "app/store/types.ts": {
-    "mtime": 1794250796.8101041,
-    "seen": 1795681125.2443044,
-    "ast_hash": "64dc108cf7321e24a76d7342cd2bd2b0",
+    "mtime": 1796361385.7165241,
+    "seen": 1796362513.1298473,
+    "ast_hash": "3c40e482ba509688f72cc65140ae2946",
     "semantic_hash": ""
   },
   "app/store/useBlockInvoiceStore.ts": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796153829.1605253,
-    "seen": 1796153837.501611,
-    "ast_hash": "4deef80488b0db38c249afcce20c385c",
+    "mtime": 1796395896.1833105,
+    "seen": 1796399453.8062954,
+    "ast_hash": "288f109e72e28bdd685f91c3922b345d",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1428,15 +1428,15 @@
     "semantic_hash": ""
   },
   ".claude/memory/MEMORY.md": {
-    "mtime": 1796152477.061628,
-    "seen": 1796153406.2288718,
-    "ast_hash": "ce5e994124e6f1c03f1a0292c5b05129",
+    "mtime": 1796395997.383661,
+    "seen": 1796399453.8062754,
+    "ast_hash": "15f83d1afcde9f1ee5609fd66d792f4e",
     "semantic_hash": ""
   },
   ".claude/memory/accounting-design.md": {
-    "mtime": 1796152103.4922583,
-    "seen": 1796152460.090533,
-    "ast_hash": "f8d6ef4fce91cc9b0a646dfcd61c8942",
+    "mtime": 1796395921.3749473,
+    "seen": 1796399453.806277,
+    "ast_hash": "5e0f6284a990af9b179294c07b2a34af",
     "semantic_hash": ""
   },
   ".claude/memory/backend-readiness.md": {
@@ -1656,9 +1656,9 @@
     "semantic_hash": ""
   },
   "app/lib/jalali.ts": {
-    "mtime": 1795709771.6415753,
-    "seen": 1795804691.6578326,
-    "ast_hash": "c6a1900431311845bacea46d4d566b55",
+    "mtime": 1796381730.365607,
+    "seen": 1796382392.5705154,
+    "ast_hash": "fe534293a9bfde545eeb7d34cdb86169",
     "semantic_hash": ""
   },
   "app/components/floating-table/DeleteCell.tsx": {
@@ -1740,9 +1740,9 @@
     "semantic_hash": ""
   },
   ".claude/plans/accounting-page.md": {
-    "mtime": 1796153831.820634,
-    "seen": 1796153837.5016084,
-    "ast_hash": "341dc8d2b28a3067df38f7db1760fd8d",
+    "mtime": 1796395888.912247,
+    "seen": 1796399453.806293,
+    "ast_hash": "86efff12dc86321a5f98d67501e66599",
     "semantic_hash": ""
   },
   "app/components/accounting/cheques/ChequesSection.tsx": {
@@ -1758,9 +1758,9 @@
     "semantic_hash": ""
   },
   "app/components/accounting/money/MoneySection.tsx": {
-    "mtime": 1795679910.5364697,
-    "seen": 1795681125.244092,
-    "ast_hash": "faa69b1bb0d9578dd6d22836493e10f8",
+    "mtime": 1796398644.8461113,
+    "seen": 1796399453.805928,
+    "ast_hash": "d8ad3f1a0137cddb261464991d3f3b3c",
     "semantic_hash": ""
   },
   "app/components/accounting/overview/OverviewSection.tsx": {
@@ -1824,9 +1824,9 @@
     "semantic_hash": ""
   },
   "app/store/accounting/useAccounting.ts": {
-    "mtime": 1795709977.7160554,
-    "seen": 1795804691.6578634,
-    "ast_hash": "04d1edc2ed20499d9e837b7ffa8720be",
+    "mtime": 1796361835.183125,
+    "seen": 1796362513.1298327,
+    "ast_hash": "f47baba7628275a7e6c2ea59f45ae82c",
     "semantic_hash": ""
   },
   "app/lib/ledger.ts": {
@@ -1878,9 +1878,9 @@
     "semantic_hash": ""
   },
   "app/store/accounting/types/index.ts": {
-    "mtime": 1795709811.6694589,
-    "seen": 1795804691.6578593,
-    "ast_hash": "e9f00c0ba61fdedd0f9c1ee68bd9a57a",
+    "mtime": 1796361597.5193026,
+    "seen": 1796362513.1298275,
+    "ast_hash": "de44bb80f64dbe941f4c1bcd5bca5aab",
     "semantic_hash": ""
   },
   "app/store/accounting/types/ledger.ts": {
@@ -1914,15 +1914,15 @@
     "semantic_hash": ""
   },
   "app/store/accounting/helpers/purchasePosting.ts": {
-    "mtime": 1795699777.0731485,
-    "seen": 1795699984.5261416,
-    "ast_hash": "417cbce0c8f5029c7f9cc89689eeaa78",
+    "mtime": 1796362306.1164143,
+    "seen": 1796362513.129817,
+    "ast_hash": "4a15c4d8c855e20f18b17d5a866912c1",
     "semantic_hash": ""
   },
   "app/store/accounting/helpers/purchases.ts": {
-    "mtime": 1795699777.0609405,
-    "seen": 1795699984.5261424,
-    "ast_hash": "0b9f4cb579dae45d009ef10e95300bea",
+    "mtime": 1796361477.7494903,
+    "seen": 1796362513.129818,
+    "ast_hash": "5793355bb2f0cdfada891737536fa074",
     "semantic_hash": ""
   },
   "app/store/accounting/helpers/suppliers.ts": {
@@ -1932,9 +1932,9 @@
     "semantic_hash": ""
   },
   "app/store/accounting/sections/purchases.ts": {
-    "mtime": 1795699777.0939844,
-    "seen": 1795699984.5261488,
-    "ast_hash": "55b9125666474b478de7fdf5b1159903",
+    "mtime": 1796361883.2315838,
+    "seen": 1796362513.129826,
+    "ast_hash": "50268bb54f500f2eef4cd7bce4e73dff",
     "semantic_hash": ""
   },
   "app/store/accounting/types/purchases.ts": {
@@ -1944,21 +1944,21 @@
     "semantic_hash": ""
   },
   "app/components/accounting/purchases/PurchasesList.tsx": {
-    "mtime": 1795804372.115243,
-    "seen": 1795804691.6576128,
-    "ast_hash": "169f9f29dd0f4578556d10064bcc0c90",
+    "mtime": 1796398797.1251867,
+    "seen": 1796399453.805948,
+    "ast_hash": "34f494edcdca0ba62700832878ba2dc7",
     "semantic_hash": ""
   },
   "app/components/accounting/purchases/columns.tsx": {
-    "mtime": 1796150262.9358828,
-    "seen": 1796152059.8950083,
-    "ast_hash": "a1e2c1e2b548fc7d5cb8cff34ddcc7aa",
+    "mtime": 1796398770.2484474,
+    "seen": 1796399453.8059556,
+    "ast_hash": "8ffadbdc35ad0fb74655aa72aecdd0b0",
     "semantic_hash": ""
   },
   "app/components/accounting/purchases/common.tsx": {
-    "mtime": 1796150247.6472435,
-    "seen": 1796152059.8950093,
-    "ast_hash": "5945f35a9c630a90b67850d1506968c1",
+    "mtime": 1796361482.9057899,
+    "seen": 1796362513.1295595,
+    "ast_hash": "ca1273959560ae3ab5031d711331a3a0",
     "semantic_hash": ""
   },
   "app/components/data-table/DateFilter.tsx": {
@@ -2022,9 +2022,9 @@
     "semantic_hash": ""
   },
   "app/components/accounting/purchases/editor/SettlementCard.tsx": {
-    "mtime": 1795804409.4391203,
-    "seen": 1795804691.6576226,
-    "ast_hash": "370b2b6c46d56db675078ba0a8d51b65",
+    "mtime": 1796398814.6750078,
+    "seen": 1796399453.805964,
+    "ast_hash": "cb5cfb7ecf2d323ccf9a631219d4ccfc",
     "semantic_hash": ""
   },
   "app/components/accounting/purchases/editor/WarehouseField.tsx": {
@@ -2064,9 +2064,9 @@
     "semantic_hash": ""
   },
   "app/components/accounting/shared/AccountSelect.tsx": {
-    "mtime": 1795710344.4640045,
-    "seen": 1795804691.6576366,
-    "ast_hash": "d77b946970632d678d891cfd405bc410",
+    "mtime": 1796394194.1720018,
+    "seen": 1796395609.9863982,
+    "ast_hash": "ee2f2ff1208e051e3db21b3f4986dee1",
     "semantic_hash": ""
   },
   "app/components/accounting/shared/FormCard.tsx": {
@@ -2082,9 +2082,9 @@
     "semantic_hash": ""
   },
   "app/components/accounting/shared/PersonPicker.tsx": {
-    "mtime": 1795710374.4070048,
-    "seen": 1795804691.6576393,
-    "ast_hash": "4e6170e2d2a1e10b446873dc68bb8324",
+    "mtime": 1796393952.6032424,
+    "seen": 1796395609.9864025,
+    "ast_hash": "8067288ef1ed2486a72eb66d96c5efbb",
     "semantic_hash": ""
   },
   "app/components/accounting/shared/format.ts": {
@@ -2184,15 +2184,15 @@
     "semantic_hash": ""
   },
   ".claude/memory/accounting-review-later.md": {
-    "mtime": 1796152111.399287,
-    "seen": 1796152460.0905347,
-    "ast_hash": "94531179422f2f6be95fd72d0ceee45d",
+    "mtime": 1796395995.3798018,
+    "seen": 1796399453.8062787,
+    "ast_hash": "b188df71ddb26b771270efa8416add55",
     "semantic_hash": ""
   },
   ".claude/memory/accounting-files.md": {
-    "mtime": 1796152109.0817654,
-    "seen": 1796152460.090534,
-    "ast_hash": "192c1316913ab07abf89d79f6679111d",
+    "mtime": 1796396001.5066147,
+    "seen": 1796399453.806278,
+    "ast_hash": "8ab501da2ccc5eea5576203295e0d156",
     "semantic_hash": ""
   },
   "app/components/accounting/purchases/cards/BlockCards.tsx": {
@@ -2232,9 +2232,9 @@
     "semantic_hash": ""
   },
   "app/components/accounting/purchases/view/PurchaseView.tsx": {
-    "mtime": 1795810722.819312,
-    "seen": 1795810951.3202877,
-    "ast_hash": "2ef319f41ccf6f15a9c549f5ba5f7105",
+    "mtime": 1796398757.273932,
+    "seen": 1796399453.8059819,
+    "ast_hash": "359bde31449303b189c25b98ab3fff35",
     "semantic_hash": ""
   },
   "app/components/accounting/purchases/view/ViewLines.tsx": {
@@ -2274,21 +2274,21 @@
     "semantic_hash": ""
   },
   "app/components/accounting/shared/FormDialog.tsx": {
-    "mtime": 1796151765.2223399,
-    "seen": 1796152059.89504,
-    "ast_hash": "80febb6044d0b585edb0e4c675668428",
+    "mtime": 1796399345.2958567,
+    "seen": 1796399453.805987,
+    "ast_hash": "d3490123e259cb41e6cb6f5b8c2224e9",
     "semantic_hash": ""
   },
   "app/components/accounting/shared/documents.ts": {
-    "mtime": 1796150304.15518,
-    "seen": 1796152059.895044,
-    "ast_hash": "b8fca209e69362f6c4892aa0decc8134",
+    "mtime": 1796361928.2321486,
+    "seen": 1796362513.1295927,
+    "ast_hash": "1e42335a2def1cfc22d4340786983d5f",
     "semantic_hash": ""
   },
   "app/components/accounting/treasury/AccountCard.tsx": {
-    "mtime": 1796150904.092755,
-    "seen": 1796152059.8950455,
-    "ast_hash": "59087ba078b3d1dc792328658ca8b25c",
+    "mtime": 1796361944.1315727,
+    "seen": 1796362513.1295943,
+    "ast_hash": "32847b847eca6b5a28f895a987d8ec1e",
     "semantic_hash": ""
   },
   "app/components/accounting/treasury/AccountDialog.tsx": {
@@ -2304,9 +2304,9 @@
     "semantic_hash": ""
   },
   "app/components/accounting/treasury/AccountStatement.tsx": {
-    "mtime": 1796151765.255946,
-    "seen": 1796152059.895048,
-    "ast_hash": "8ffa8f7132a4088b24c4e8480360ddc6",
+    "mtime": 1796398661.320013,
+    "seen": 1796399453.8059978,
+    "ast_hash": "bb84d130eba6e895b7e546d4e287e06b",
     "semantic_hash": ""
   },
   "app/components/accounting/treasury/AccountsPanel.tsx": {
@@ -2328,15 +2328,15 @@
     "semantic_hash": ""
   },
   "app/components/accounting/treasury/statementColumns.tsx": {
-    "mtime": 1796151765.2469475,
-    "seen": 1796152059.8950515,
-    "ast_hash": "f95d924b7a312b6de9a3e3bc5ec0cf86",
+    "mtime": 1796381803.086305,
+    "seen": 1796382392.570318,
+    "ast_hash": "a9fd3a40c318ec868f80259aefbda0f0",
     "semantic_hash": ""
   },
   "app/components/accounting/treasury/useStatementRows.ts": {
-    "mtime": 1796150349.0606506,
-    "seen": 1796152059.8950522,
-    "ast_hash": "1ab6a2d2bd3e356eff9b44ff4b36c667",
+    "mtime": 1796361933.805712,
+    "seen": 1796362513.1296017,
+    "ast_hash": "3201a89ba761acdd9dd8c81a36108004",
     "semantic_hash": ""
   },
   "app/store/accounting/helpers/statement.ts": {
@@ -2349,6 +2349,150 @@
     "mtime": 1796153434.8215353,
     "seen": 1796153837.501597,
     "ast_hash": "b9b37c9ebbc58531ab770867e0ed492f",
+    "semantic_hash": ""
+  },
+  "app/store/accounting/helpers/allocations.ts": {
+    "mtime": 1796398592.8524697,
+    "seen": 1796399453.8062189,
+    "ast_hash": "1c0b12f28feaaae313fee7ab2ca3399b",
+    "semantic_hash": ""
+  },
+  "app/store/accounting/helpers/money.ts": {
+    "mtime": 1796381744.370403,
+    "seen": 1796382392.5705314,
+    "ast_hash": "ca0e1337aac9dacd317c4846300713c2",
+    "semantic_hash": ""
+  },
+  "app/store/accounting/sections/money.ts": {
+    "mtime": 1796361827.4252107,
+    "seen": 1796362513.1298227,
+    "ast_hash": "7430d85e3b08c2fcb0653bfd21c431f6",
+    "semantic_hash": ""
+  },
+  "app/store/accounting/types/money.ts": {
+    "mtime": 1796362305.6111085,
+    "seen": 1796362513.1298294,
+    "ast_hash": "ddb2d33dc69081e28273b472f5c02050",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/money/MoneyList.tsx": {
+    "mtime": 1796394174.127906,
+    "seen": 1796395609.9863484,
+    "ast_hash": "8b651e67a874c1b615286fbcfc5289bb",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/money/MoneyTiles.tsx": {
+    "mtime": 1796381931.886049,
+    "seen": 1796382392.5702603,
+    "ast_hash": "e4ab1fd4b1c55be78d35dd00572342c5",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/money/NewDocButtons.tsx": {
+    "mtime": 1796394164.1826842,
+    "seen": 1796395609.9863513,
+    "ast_hash": "15fa7f7234ffc7cded60bdc9eed5933f",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/money/columns.tsx": {
+    "mtime": 1796381931.875043,
+    "seen": 1796382392.570262,
+    "ast_hash": "a2d3e454fbefd2d42227ded952707af6",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/money/common.tsx": {
+    "mtime": 1796381827.2535906,
+    "seen": 1796382392.5702627,
+    "ast_hash": "7f04cbdd8198531be8f764fabd32adbf",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/money/useMoneyRows.ts": {
+    "mtime": 1796398717.5089712,
+    "seen": 1796399453.8059452,
+    "ast_hash": "8e37a5f85771c94ddc14712329d67358",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/shared/MoneyAmount.tsx": {
+    "mtime": 1796381752.503064,
+    "seen": 1796382392.5703049,
+    "ast_hash": "0d404236666ab108232a6c3864b05056",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/shared/StatTile.tsx": {
+    "mtime": 1796381756.5717041,
+    "seen": 1796382392.5703077,
+    "ast_hash": "618eb5ee4c7a46b2aa0207eaf4bd5e5a",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/shared/useOpenDocument.ts": {
+    "mtime": 1796381776.374957,
+    "seen": 1796382392.5703104,
+    "ast_hash": "c2f6eeccf7eefb1c1d396ec92724d2ed",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/money/MoneyDialog.tsx": {
+    "mtime": 1796399348.9493039,
+    "seen": 1796399453.805925,
+    "ast_hash": "96f708a43a5083e1ba0f81f09a1e8927",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/money/dialog/AllocationList.tsx": {
+    "mtime": 1796395373.8554332,
+    "seen": 1796395609.9863546,
+    "ast_hash": "663910a42fc730ea28cd008444d06fb8",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/money/dialog/InstrumentCard.tsx": {
+    "mtime": 1796394002.321942,
+    "seen": 1796395609.986356,
+    "ast_hash": "5e8b9c4f348aa392a0455626571dc78f",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/money/dialog/InstrumentList.tsx": {
+    "mtime": 1796394008.5824366,
+    "seen": 1796395609.9863565,
+    "ast_hash": "2d0eefd7660fd91642a4e702aa67946b",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/money/dialog/MoneySummary.tsx": {
+    "mtime": 1796394193.8322856,
+    "seen": 1796395609.9863572,
+    "ast_hash": "ba99a8f24ed3743712ec78135a539889",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/money/dialog/PersonBalance.tsx": {
+    "mtime": 1796394069.8537457,
+    "seen": 1796395609.986358,
+    "ast_hash": "e476c5d36f72790ac2addf1e975ad88d",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/money/dialog/texts.ts": {
+    "mtime": 1796394193.780871,
+    "seen": 1796395609.9863594,
+    "ast_hash": "62d9de9020ea1b31962e4375a571d0d9",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/money/dialog/useMoneyForm.ts": {
+    "mtime": 1796398615.1500323,
+    "seen": 1796399453.805943,
+    "ast_hash": "9f0e6be6aa01ca581b8624c0ff3aec29",
+    "semantic_hash": ""
+  },
+  ".claude/memory/accountant-questions.md": {
+    "mtime": 1796392462.9809766,
+    "seen": 1796395609.98668,
+    "ast_hash": "67cc30d649f0f6009b4e5ed632b55426",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/money/SettlementList.tsx": {
+    "mtime": 1796398733.7005625,
+    "seen": 1796399453.8059318,
+    "ast_hash": "9eff480552e87d888547a8787473853b",
+    "semantic_hash": ""
+  },
+  "app/components/accounting/money/useMoneyDialog.tsx": {
+    "mtime": 1796398636.951755,
+    "seen": 1796399453.8059437,
+    "ast_hash": "bfb80c11a1bd7f856ff4e165a458b996",
     "semantic_hash": ""
   },
   "yarn.lock": {

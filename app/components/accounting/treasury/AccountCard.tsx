@@ -4,6 +4,7 @@ import { cn, convertToPersianDigits } from '~/lib/utils';
 import { accountStatement } from '~/store/accounting/helpers/statement';
 import type { MoneyAccount } from '~/store/accounting/types';
 import { useAccountingStore } from '~/store/accounting/useAccounting';
+import { useInvoicesStore } from '~/store/invoices/useInvoicesStore';
 import { documentTitle } from '../shared/documents';
 import { formatRials } from '../shared/format';
 
@@ -26,6 +27,8 @@ export default function AccountCard({
   const entries = useAccountingStore((state) => state.entries);
   const purchases = useAccountingStore((state) => state.purchases);
   const transfers = useAccountingStore((state) => state.transfers);
+  const moneyDocs = useAccountingStore((state) => state.moneyDocs);
+  const invoices = useInvoicesStore((state) => state.invoices);
   const last = accountStatement(entries, account.id).at(-1);
   const balance = last?.balance ?? 0;
   const kind = KIND[account.kind];
@@ -72,7 +75,7 @@ export default function AccountCard({
       </span>
       <span className="hidden text-xs text-slate-600 md:block">
         {last
-          ? `آخرین گردش: ${documentTitle(last.ref, { purchases, transfers })} · ${convertToPersianDigits(last.date)}`
+          ? `آخرین گردش: ${documentTitle(last.ref, { invoices, purchases, transfers, moneyDocs })} · ${convertToPersianDigits(last.date)}`
           : 'هنوز گردشی ندارد'}
       </span>
     </button>

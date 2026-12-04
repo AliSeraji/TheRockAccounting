@@ -8,6 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { useInvoiceForm } from '~/store/useInvoiceForm';
+import { DEFAULT_CASH_ID } from '~/store/accounting/helpers/treasury';
+import AccountSelect from '../accounting/shared/AccountSelect';
 import { memo, useCallback } from 'react';
 
 const InvoiceSummary = memo(function InvoiceSummary(): React.ReactNode {
@@ -17,6 +19,11 @@ const InvoiceSummary = memo(function InvoiceSummary(): React.ReactNode {
   const setTax = useInvoiceForm((state) => state.setTax);
   const received = useInvoiceForm((state) => state.received);
   const setReceived = useInvoiceForm((state) => state.setReceived);
+  const receivedAccountId = useInvoiceForm((state) => state.receivedAccountId);
+  const setReceivedAccountId = useInvoiceForm(
+    (state) => state.setReceivedAccountId
+  );
+  const hasReceived = (parseFloat(convertToEnDigits(received)) || 0) > 0;
   const totalPaymentAmount = useInvoiceForm(
     (state) => state.totals.totalPaymentAmount
   );
@@ -110,13 +117,27 @@ const InvoiceSummary = memo(function InvoiceSummary(): React.ReactNode {
             </span>
           </div>
         </div>
-        <div className="flex flex-col space-y-2">
-          <Label className="text-slate-700 pr-1">دریافتی</Label>
-          <Input
-            value={formatRialAmount(convertToPersianDigits(received))}
-            onChange={handleReceivedChange}
-            placeholder="مبلغ دریافتی"
-          />
+        {/* «دریافتی» is saved as a receipt into this account; '' is the
+            main cash box. Side by side until the card narrows on lg. */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          <div className="flex flex-col space-y-2">
+            <Label className="text-slate-700 pr-1">دریافتی</Label>
+            <Input
+              value={formatRialAmount(convertToPersianDigits(received))}
+              onChange={handleReceivedChange}
+              placeholder="مبلغ دریافتی"
+            />
+          </div>
+          <div className="flex flex-col space-y-2">
+            <Label className="text-slate-700 pr-1">به صندوق یا حساب</Label>
+            <AccountSelect
+              value={hasReceived ? receivedAccountId || DEFAULT_CASH_ID : ''}
+              onChange={setReceivedAccountId}
+              disabled={!hasReceived}
+              placeholder="—"
+              label="صندوق یا حساب دریافتی"
+            />
+          </div>
         </div>
         <div className="border-t border-slate-200 pt-4 ">
           <div className="flex justify-between items-center text-base lg:text-lg font-bold text-slate-800">

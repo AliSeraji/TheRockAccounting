@@ -1,31 +1,10 @@
-import type { ReactNode } from 'react';
 import { Badge } from '~/components/ui/badge';
 import { cn, convertToPersianDigits } from '~/lib/utils';
 import { EMPTY } from '../../data-table/constants';
 import type { DataTableColumn } from '../../data-table/types';
 import { formatRials } from '../shared/format';
+import MoneyAmount from '../shared/MoneyAmount';
 import type { StatementRow } from './useStatementRows';
-
-const MONEY_CLASS = { in: 'text-money-in', out: 'text-money-out' };
-
-// An amount into (+) or out of (−) the account. `side` picks which of the
-// two the cell shows; without it the cell shows either, with its sign.
-function Amount({
-  amount,
-  side,
-}: {
-  amount: number;
-  side?: 'in' | 'out';
-}): ReactNode {
-  const direction = amount > 0 ? 'in' : 'out';
-  if (amount === 0 || (side && side !== direction)) return EMPTY;
-  return (
-    <span dir="ltr" className={cn('font-bold', MONEY_CLASS[direction])}>
-      {!side && (amount > 0 ? '+ ' : '− ')}
-      {formatRials(Math.abs(amount))}
-    </span>
-  );
-}
 
 const balanceColumn: DataTableColumn<StatementRow> = {
   key: 'balance',
@@ -97,13 +76,13 @@ export const STATEMENT_COLUMNS: DataTableColumn<StatementRow>[] = [
     key: 'in',
     label: 'واریز (ریال)',
     width: 'w-[14%]',
-    render: (row) => <Amount amount={row.amount} side="in" />,
+    render: (row) => <MoneyAmount amount={row.amount} side="in" />,
   },
   {
     key: 'out',
     label: 'برداشت (ریال)',
     width: 'w-[14%]',
-    render: (row) => <Amount amount={row.amount} side="out" />,
+    render: (row) => <MoneyAmount amount={row.amount} side="out" />,
   },
   balanceColumn,
 ];
@@ -123,7 +102,7 @@ export const STATEMENT_CARD_COLUMNS: DataTableColumn<StatementRow>[] = [
     key: 'amount',
     label: 'مبلغ (ریال)',
     width: '',
-    render: (row) => <Amount amount={row.amount} />,
+    render: (row) => <MoneyAmount amount={row.amount} />,
   },
   balanceColumn,
 ];

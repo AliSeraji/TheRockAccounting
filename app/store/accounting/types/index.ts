@@ -2,11 +2,13 @@
 // sections/*.ts file adds one slice, and AccountingStore is their
 // intersection. The design is in .claude/plans/accounting-page.md.
 import type { LedgerSlice } from './ledger';
+import type { MoneySlice } from './money';
 import type { NavigationSlice } from './navigation';
 import type { PurchaseDraftSlice, PurchasesSlice } from './purchases';
 import type { CategoriesSlice, TreasurySlice } from './treasury';
 
 export type * from './ledger';
+export type * from './money';
 export type * from './navigation';
 export type * from './purchases';
 export type * from './treasury';
@@ -37,4 +39,5 @@ export type AccountingStore = LedgerSlice &
   NumberingSlice &
   NavigationSlice &
   PurchasesSlice &
-  PurchaseDraftSlice;
+  PurchaseDraftSlice &
+  MoneySlice;

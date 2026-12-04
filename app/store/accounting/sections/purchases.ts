@@ -12,8 +12,19 @@ import type {
   PurchasesSlice,
   SavedPurchase,
 } from '../types';
+import {
+  allocatedTo,
+  isLinkedTo,
+  purchaseTitle,
+  settledDocProblems,
+} from '../helpers/allocations';
 import { entriesToPost } from '../helpers/ledger';
-import { deriveLines, withoutBlankLines } from '../helpers/purchaseLines';
+import { writeLinkedDoc } from '../helpers/money';
+import {
+  deriveLines,
+  purchaseTotals,
+  withoutBlankLines,
+} from '../helpers/purchaseLines';
 import {
   blockFromLine,
   nextBlockCodes,
@@ -81,8 +92,14 @@ export const createPurchasesSlice: StateCreator<
   purchases: [],
 
   savePurchase: (input, id) => {
-    const { purchases, moneyAccounts, expenseCategories, entries, counters } =
-      get();
+    const {
+      purchases,
+      moneyAccounts,
+      expenseCategories,
+      entries,
+      counters,
+      moneyDocs,
+    } = get();
     const existing = purchases.find((saved) => saved.id === id);
     if (id && !existing) return refused('سند پیدا نشد');
     if (existing && !can('editAccountingDoc')) {
@@ -105,6 +122,21 @@ export const createPurchasesSlice: StateCreator<
     const customers = useCustomersStore.getState();
     const supplier = resolveSupplier(draft, customers.customers);
     if (!supplier.ok) return supplier;
+    // Payments that settle the document hold it to its total and person.
+    if (existing) {
+      const settled = settledDocProblems(
+        { type: 'purchase', id: existing.id },
+        {
+          title: purchaseTitle(existing.kind, existing.number),
+          total: purchaseTotals(draft).total,
+          personId: supplier.personId,
+          isDebt: true,
+        },
+        moneyDocs,
+        'payment'
+      );
+      if (settled.length > 0) return { ok: false, problems: settled };
+    }
 
     // Everything is checked: from here on nothing is refused. With a backend
     // this is one transaction.
@@ -132,13 +164,46 @@ export const createPurchasesSlice: StateCreator<
         purchaseLedgerLines(saved),
         now
       ) ?? [];
+    // What was paid now becomes the document's linked payment, settling it
+    // as far as other payments left it open. Without a party there is no
+    // one to pay: the document pays itself, and any earlier linked payment
+    // is emptied.
+    const { total, paid } = purchaseTotals(saved);
+    const open = Math.max(
+      0,
+      total -
+        allocatedTo(
+          moneyDocs.filter((doc) => !isLinkedTo(doc, ref)),
+          ref
+        )
+    );
+    const linked = writeLinkedDoc(
+      {
+        moneyDocs,
+        counters: numbered.counters,
+        entries: [...entries, ...added],
+        moneyAccounts,
+      },
+      {
+        direction: 'payment',
+        source: ref,
+        personId: saved.personId,
+        personName: saved.personName,
+        date: saved.date,
+        amount: saved.personId ? paid : 0,
+        accountId: saved.paidFrom,
+        settle: Math.min(paid, open),
+      },
+      now
+    );
 
     set({
       purchases: existing
         ? purchases.map((other) => (other.id === saved.id ? saved : other))
         : [saved, ...purchases],
-      entries: [...entries, ...added],
-      counters: numbered.counters,
+      entries: [...entries, ...added, ...linked.added],
+      counters: linked.counters,
+      moneyDocs: linked.moneyDocs,
     });
     // The warehouse follows the saved document: an edit returns what it
     // brought in and brings its lines in again.

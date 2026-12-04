@@ -1,0 +1,79 @@
+import type { SavedInvoice } from '../../invoices/types';
+import type { InvoiceSnapshot } from '../../types';
+import type { DocSaveResult } from './index';
+
+// A receipt brings money in from a person; a payment pays a person.
+export type MoneyDirection = 'receipt' | 'payment';
+
+// How the money moved: cash into or out of a cash box, or a bank transfer.
+// Cheques join in Phase 7.
+export type MoneyMethod = 'cash' | 'transfer';
+
+// One way part of the money moved. A document can mix several, e.g. some
+// cash and a transfer.
+export type MoneyInstrument = {
+  id: number;
+  method: MoneyMethod;
+  // Rials, Latin digits.
+  amount: string;
+  // The cash box (cash) or bank account (transfer) the money went into or
+  // came out of.
+  accountId: string;
+  // A transfer's tracking number (شماره پیگیری); '' for cash.
+  reference: string;
+};
+
+// A document money can settle: a sales invoice (by a receipt), or a
+// purchase or expense (by a payment).
+export type SettledDocRef = { type: 'invoice' | 'purchase'; id: string };
+
+// How much of a receipt or payment goes to one document.
+export type MoneyAllocation = SettledDocRef & { amount: string };
+
+export type MoneyDoc = {
+  id: string;
+  direction: MoneyDirection;
+  // From the receipt or payment series, always automatic.
+  number: string;
+  personId: string;
+  // The person's name when the document was saved.
+  personName: string;
+  // Jalali y/m/d
+  date: string;
+  instruments: MoneyInstrument[];
+  // What the money settles. Whatever the allocations leave of the total
+  // stays علی‌الحساب, on the person's account.
+  allocations: MoneyAllocation[];
+  notes: string;
+  // A document another one writes: an invoice's «دریافتی» or a purchase's
+  // «پرداخت همین الان». It changes only through that document, and holds
+  // nothing once its amount is cleared (documents are never deleted). null
+  // for one entered on the receipts and payments tab.
+  source: SettledDocRef | null;
+  // ISO timestamps
+  createdAt: string;
+  updatedAt: string;
+};
+
+// What the receipt and payment form hands in. Saving adds the id, number,
+// the person's name and the times.
+export type MoneyDraft = Pick<
+  MoneyDoc,
+  'direction' | 'personId' | 'date' | 'instruments' | 'allocations' | 'notes'
+>;
+
+export interface MoneySlice {
+  // Newest first
+  moneyDocs: MoneyDoc[];
+  // Adds a receipt or payment, or replaces `id` when editing, and posts it
+  // to the ledger. Checks everything first (`moneyDocProblems`). A linked
+  // document is refused: it changes through its source.
+  saveMoneyDoc: (draft: MoneyDraft, id?: string) => DocSaveResult;
+  // What stops `invoice` (saved over `id` when editing) as far as money is
+  // concerned: the account its «دریافتی» goes to, and the receipts that
+  // settle it. The invoice store asks before writing anything.
+  invoiceMoneyProblems: (invoice: InvoiceSnapshot, id?: string) => string[];
+  // Posts a saved invoice: a sales invoice charges its customer, and its
+  // «دریافتی» becomes, or updates, its linked receipt.
+  postInvoice: (invoice: SavedInvoice) => void;
+}

@@ -37,6 +37,7 @@ export const initialFormState = {
   discount: '0',
   tax: '0',
   received: '0',
+  receivedAccountId: '',
   services: [emptyService(1)],
 };
 
@@ -56,6 +57,7 @@ export const selectFormData = (state: InvoiceFormData): InvoiceFormData => ({
   discount: state.discount,
   tax: state.tax,
   received: state.received,
+  receivedAccountId: state.receivedAccountId,
   totals: state.totals,
   services: state.services,
 });
@@ -119,6 +121,7 @@ export const createInvoiceFormSlice =
         received: value,
         totals: withTotals({ ...get(), received: value }),
       }),
+    setReceivedAccountId: (value) => set({ receivedAccountId: value }),
 
     addService: () =>
       set((state) => {

@@ -109,17 +109,18 @@ export default function CustomerForm(): ReactNode {
     handleClose();
   };
 
-  // A customer on a saved invoice or purchase stays, so the document keeps
-  // its link.
+  // A customer on a saved invoice, purchase, receipt or payment stays, so
+  // the document keeps its link.
   const requestDelete = () => {
     const { id } = selectedCustomer;
+    const accounting = useAccountingStore.getState();
     const count =
       useInvoicesStore
         .getState()
         .invoices.filter((invoice) => invoice.data.customerId === id).length +
-      useAccountingStore
-        .getState()
-        .purchases.filter((purchase) => purchase.personId === id).length;
+      accounting.purchases.filter((purchase) => purchase.personId === id)
+        .length +
+      accounting.moneyDocs.filter((doc) => doc.personId === id).length;
     if (count > 0) setDocumentCount(count);
     else setConfirmDelete(true);
   };
@@ -286,7 +287,7 @@ export default function CustomerForm(): ReactNode {
           open={documentCount > 0}
           set={() => setDocumentCount(0)}
           title="حذف ممکن نیست"
-          description={`«${selectedCustomer.businessName}» در ${convertToPersianDigits(documentCount)} سند (فاکتور یا خرید) ثبت شده است و حذف نمی‌شود. برای کنار گذاشتن این شخص، «حساب فعال» را خاموش کنید.`}
+          description={`«${selectedCustomer.businessName}» در ${convertToPersianDigits(documentCount)} سند (فاکتور، خرید، دریافت یا پرداخت) ثبت شده است و حذف نمی‌شود. برای کنار گذاشتن این شخص، «حساب فعال» را خاموش کنید.`}
           variant="error"
         />
       </DialogContent>

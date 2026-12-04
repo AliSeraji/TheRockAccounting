@@ -1,6 +1,6 @@
 import { printableServices } from '~/helper/helper';
 import { can } from '~/lib/permissions';
-import { convertToPersianDigits } from '~/lib/utils';
+import { convertToEnDigits, convertToPersianDigits } from '~/lib/utils';
 import {
   customerFromBuyer,
   findCustomerForBuyer,
@@ -34,6 +34,19 @@ export const PROJECT_LABEL: Record<InvoiceKind, string> = {
 // Only sales invoices move stock, never pre-invoices.
 export const isSalesInvoice = (invoice: InvoiceSnapshot): boolean =>
   invoice.data.invoiceType === INVOICE_TYPES.SALES;
+
+// What an invoice charges: its items and services, less the discount, plus
+// the tax. `totalPaymentAmount` is what is left after «دریافتی», so the
+// received amount is added back. Rounded to the rial.
+export const invoiceTotal = (invoice: InvoiceSnapshot): number =>
+  Math.round(
+    invoice.data.totals.totalPaymentAmount +
+      (parseFloat(convertToEnDigits(invoice.data.received)) || 0)
+  );
+
+// What the customer paid on the invoice itself, in rials.
+export const invoiceReceived = (invoice: InvoiceSnapshot): number =>
+  Math.round(parseFloat(convertToEnDigits(invoice.data.received)) || 0);
 
 // Every invoice stays editable, but a sales invoice has moved stock, so
 // editing one is for users allowed to.

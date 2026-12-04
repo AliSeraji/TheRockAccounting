@@ -3,9 +3,10 @@ import { normalizeName } from '~/store/customers/helpers';
 import { accountStatement } from '~/store/accounting/helpers/statement';
 import type { DocRef } from '~/store/accounting/types';
 import { useAccountingStore } from '~/store/accounting/useAccounting';
+import { useInvoicesStore } from '~/store/invoices/useInvoicesStore';
 import { inDateRange } from '../../data-table/useDateFilter';
 import { partyOf } from '../purchases/columns';
-import { documentTitle } from '../shared/documents';
+import { documentTitle, sourceTitle } from '../shared/documents';
 
 // One row of the statement table. The row carrying what the account held
 // before the picked dates has no document.
@@ -35,13 +36,27 @@ export function useStatementRows(
   const transfers = useAccountingStore((state) => state.transfers);
   const accounts = useAccountingStore((state) => state.moneyAccounts);
   const categories = useAccountingStore((state) => state.expenseCategories);
+  const moneyDocs = useAccountingStore((state) => state.moneyDocs);
+  const invoices = useInvoicesStore((state) => state.invoices);
+  const lookup = { invoices, purchases, transfers, moneyDocs };
 
   const accountName = (id: string) =>
     accounts.find((account) => account.id === id)?.name ?? '';
 
-  // What the line was: who a purchase was with, or the other account of a
-  // transfer.
+  // What the line was: who a purchase, receipt or payment was with, or the
+  // other account of a transfer. A linked receipt or payment notes the
+  // document it came from.
   const describe = (ref: DocRef, amount: number) => {
+    if (ref.type === 'receipt' || ref.type === 'payment') {
+      const doc = moneyDocs.find((saved) => saved.id === ref.id);
+      if (doc) {
+        const source = sourceTitle(doc, lookup);
+        return {
+          description: doc.personName,
+          note: source ? `از ${source}` : doc.notes,
+        };
+      }
+    }
     if (ref.type === 'purchase') {
       const purchase = purchases.find((saved) => saved.id === ref.id);
       if (purchase) {
@@ -74,7 +89,7 @@ export function useStatementRows(
     ...line,
     ...describe(line.ref, line.amount),
     id: `${line.ref.type}:${line.ref.id}|${line.date}`,
-    document: documentTitle(line.ref, { purchases, transfers }),
+    document: documentTitle(line.ref, lookup),
   }));
 
   const query = normalizeName(search);

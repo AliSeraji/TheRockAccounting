@@ -11,9 +11,10 @@ import { purchaseWarehouse } from './purchases';
 
 // The ledger lines a saved purchase posts. Goods bought for stock go to the
 // warehouse's inventory account at their full cost (items + freight + VAT);
-// an expense goes to each line's category. The supplier is owed the total,
-// less what was paid now from `paidFrom`. An expense without a party is paid
-// in full, straight from the money account.
+// an expense goes to each line's category. The party is owed the total:
+// what was paid now is the linked payment's to post (`savePurchase`). An
+// expense without a party has no one to owe, so it is paid in full here,
+// straight from the money account.
 export function purchaseLedgerLines(doc: PurchaseDraft): LedgerLine[] {
   const { total, paid } = purchaseTotals(doc);
   const lines: LedgerLine[] = [];
@@ -35,11 +36,11 @@ export function purchaseLedgerLines(doc: PurchaseDraft): LedgerLine[] {
   }
 
   if (doc.personId) {
-    const person = { kind: 'person', id: doc.personId } as const;
-    lines.push({ account: person, amount: -total });
-    if (paid > 0) lines.push({ account: person, amount: paid });
-  }
-  if (paid > 0) {
+    lines.push({
+      account: { kind: 'person', id: doc.personId },
+      amount: -total,
+    });
+  } else if (paid > 0) {
     lines.push({ account: { kind: 'money', id: doc.paidFrom }, amount: -paid });
   }
   return lines;

@@ -3,8 +3,9 @@
 - [Invoice tablist Option C trial](invoice-tablist-option-c-trial.md) — restyle on trial; git blob hash to revert
 - [Block invoice + invoice list](block-invoice-tab.md) — 2026-10-08 block invoice, submit/list/detail/edit flow, user's choices vs my defaults
 - [Backend readiness + stock plan](backend-readiness.md) — 5-point plan for stock changes before backend (ledger, sales-only, ids done, event actions, NUMERIC)
-- [Accounting page design](accounting-design.md) — plan in .claude/plans/accounting-page.md; branch `accounting`; Phases 0–5 done (5 uncommitted); next Phase 6 receipts & payments; answers inside
+- [Accounting page design](accounting-design.md) — plan in .claude/plans/accounting-page.md; branch `accounting`; Phases 0–5 committed; Phase 6 receipts & payments done (6a–6d, uncommitted); next Phase 7 cheques; answers inside
 - [Accounting files](accounting-files.md) — every file created for the accounting page, by step; add new ones as steps land
+- [Questions for the accountants](accountant-questions.md) — user will ask them: on-account tile counts all time; tax before discount. Don't change until they answer
 - [Accounting: review later](accounting-review-later.md) — defaults I chose (VAT 0%, rows cleared on kind change, …); revisit with the user after the page is done and tested
 - [Page header glass scroll](page-header-glass-scroll.md) — chosen 2026-10-29: tabs+content scroll under glass PageHeader, no sticky tabs; mobile header 25% shorter
 - [Invoices editable, never deleted](invoices-editable-never-deleted.md) — 2026-11-02: sales invoices editable (future: highest access level only via `can()`), edits return+resell stock, no delete ever

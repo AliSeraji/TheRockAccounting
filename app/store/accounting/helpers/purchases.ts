@@ -1,7 +1,17 @@
 import { convertToPersianDigits } from '~/lib/utils';
 import type { WarehouseId } from '~/store/warehouse/types';
-import type { ExpenseCategory, MoneyAccount, PurchaseDraft } from '../types';
+import type {
+  ExpenseCategory,
+  MoneyAccount,
+  PurchaseDraft,
+  PurchaseKind,
+} from '../types';
 import { lineSummaries, purchaseTotals, toNumber } from './purchaseLines';
+
+// The series a document's number comes from, as its number reads:
+// «خرید #۱۲», «هزینه #۳».
+export const purchaseSeries = (kind: PurchaseKind): string =>
+  kind === 'expense' ? 'هزینه' : 'خرید';
 
 // What a purchase needs to know about the rest of the app.
 export interface PurchaseContext {

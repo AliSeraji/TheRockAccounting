@@ -47,6 +47,19 @@ const keyOf = (date: Date): number =>
 export const todayJalali = (now: Date = new Date()): string =>
   `${getYear(now)}/${getMonth(now) + 1}/${getDate(now)}`;
 
+// The Jalali month `now` falls in: its name («آبان») and all its days,
+// including those still to come.
+export function monthOf(now: Date = new Date()): {
+  name: string;
+  range: DayRangeKeys;
+} {
+  const start = getYear(now) * 10000 + (getMonth(now) + 1) * 100;
+  return {
+    name: MONTHS[getMonth(now)],
+    range: { from: start + 1, to: start + 31 },
+  };
+}
+
 // The days a preset covers, counted back from `now`. A week starts on
 // Saturday, a month on its 1st.
 export function presetRange(

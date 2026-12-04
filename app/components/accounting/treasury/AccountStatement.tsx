@@ -11,14 +11,17 @@ import { can } from '~/lib/permissions';
 import { convertToPersianDigits } from '~/lib/utils';
 import type { ListFilters, MoneyAccount } from '~/store/accounting/types';
 import { useAccountingStore } from '~/store/accounting/useAccounting';
+import { useMoneyDialog } from '../money/useMoneyDialog';
+import { useOpenDocument } from '../shared/useOpenDocument';
 import { STATEMENT_CARD_COLUMNS, STATEMENT_COLUMNS } from './statementColumns';
 import { useStatementRows, type StatementRow } from './useStatementRows';
 
 const PAGE_SIZE = 20;
 
 // گردش حساب: one account's statement, newest first, with the balance after
-// each line. A purchase line opens the document in its tab, and a transfer
-// line the transfer dialog.
+// each line. A purchase line opens the document in its tab, a linked
+// receipt or payment the invoice or purchase it came from, another receipt
+// or payment its form, and a transfer line the transfer dialog.
 export default function AccountStatement({
   account,
   onEdit,
@@ -32,8 +35,9 @@ export default function AccountStatement({
   const page = useAccountingStore((state) => state.pages.treasury);
   const setFilters = useAccountingStore((state) => state.setFilters);
   const setPage = useAccountingStore((state) => state.setPage);
-  const setActiveTab = useAccountingStore((state) => state.setActiveTab);
-  const setView = useAccountingStore((state) => state.setView);
+  const moneyDocs = useAccountingStore((state) => state.moneyDocs);
+  const openDocument = useOpenDocument();
+  const moneyDialog = useMoneyDialog();
   const isMobile = useIsMobile();
 
   const filter = (change: Partial<ListFilters>) =>
@@ -49,8 +53,11 @@ export default function AccountStatement({
 
   const open = ({ ref }: StatementRow) => {
     if (ref?.type === 'purchase') {
-      setView('purchases', { mode: 'view', id: ref.id });
-      setActiveTab('purchases');
+      openDocument({ type: 'purchase', id: ref.id });
+    } else if (ref?.type === 'receipt' || ref?.type === 'payment') {
+      const doc = moneyDocs.find((other) => other.id === ref.id);
+      if (doc?.source) openDocument(doc.source);
+      else if (doc) moneyDialog.openDoc(doc);
     } else if (ref?.type === 'transfer' && can('editAccountingDoc')) {
       onOpenTransfer(ref.id);
     }
@@ -108,6 +115,7 @@ export default function AccountStatement({
           />
         )}
       </CardContent>
+      {moneyDialog.dialog}
     </Card>
   );
 }

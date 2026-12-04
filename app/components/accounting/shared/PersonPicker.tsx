@@ -21,18 +21,22 @@ import { useCustomersStore } from '~/store/customers/useCustomers';
 // a new name. Typing unlinks the person; picking one from the dropdown, or
 // leaving the field on the exact name of one active person, links them.
 // The end of the field shows the linked person's role, or «جدید» for a name
-// nobody has: saving the document adds them.
+// nobody has: saving the document adds them. Without `allowNew` (receipts
+// and payments) the person must already be in the list, so there is no
+// «جدید».
 export default function PersonPicker({
   name,
   personId,
   onChange,
   placeholder,
+  allowNew = true,
 }: {
   name: string;
   personId: string;
   // The typed name without an id, or a picked person's name and id.
   onChange: (name: string, personId?: string) => void;
   placeholder?: string;
+  allowNew?: boolean;
 }): ReactNode {
   const everyone = useCustomersStore((state) => state.customers);
   const customers = useActiveCustomers();
@@ -44,6 +48,7 @@ export default function PersonPicker({
   const linked = everyone.find((customer) => customer.id === personId);
   // The same lookup saving does, so «جدید» means a new person is added.
   const isNew =
+    allowNew &&
     !linked &&
     query !== '' &&
     findCustomerForBuyer(everyone, { buyer: name, nationalId: '' }).kind ===

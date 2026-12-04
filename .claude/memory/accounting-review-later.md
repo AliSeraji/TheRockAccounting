@@ -36,5 +36,44 @@ Defaults I picked for the accounting page without asking. The user asked on 2026
 - **The transfer dialog had no mockup:** from, to, amount, date and an optional note. It starts from the account whose statement is open, shows that account's balance, and doesn't stop a transfer larger than it.
 - **Negative balances show in red** on cards and statements.
 
+**Receipts and payments, store (6a, 2026-12-04):**
+- **A receipt or payment needs a person already in the people list.** It doesn't add one, as purchases do.
+- **A pre-invoice's «دریافتی» is an advance** (a receipt on account). When the pre-invoice becomes a sales invoice, its receipt settles it.
+- **An expense without a party has no linked payment**: it stays paid inside the expense, so it shows in the cash statement but not in the payments list.
+- **Money on account isn't applied to later invoices by itself**; editing the receipt's allocation does that.
+- **«دریافتی» or «پرداخت همین الان» larger than what is still owed** settles what is owed, and the rest stays on account rather than being refused.
+- **A cleared «دریافتی» or «پرداخت همین الان» leaves its linked document empty** (amount ۰, same number), since documents are never deleted.
+- **Sales tax on invoices goes into sales**, as VAT on purchases goes into cost; there is no VAT account. The invoice still applies tax before the discount, as the plan's open question for the accountant notes.
+
+**Receipts and payments list (6b, 2026-12-04):**
+- **«علی‌الحساب مشتریان» counts every receipt's unallocated part, all time**, advances on pre-invoices included. It isn't limited to the month like the two other tiles. The user will ask the accountants about this one ([[accountant-questions]]).
+- **The month tiles cover the whole Jalali month by document date** (later-dated documents too) and count only documents that moved money.
+- **Phones show only the two month tiles**, as in the mockup; the on-account tile is desktop only.
+- **An emptied linked receipt or payment stays in the list** with «بدون مبلغ», so its number isn't missing.
+- **The period filter is the lists' shared date filter**, not the mockup's month button (as on the treasury statement).
+- **No eye button on rows**: the whole row opens, as on the other lists. Numbers show without «#», as on the purchases list.
+- **The direction chips are gold and blue**, as in the mockup, although elsewhere gold and blue are kept for amounts.
+- **The phone card's line under the name has labels** («تاریخ … · روش …»), as every list card does; the mockup had none.
+
+**Receipt and payment dialogs (6c, 2026-12-04):**
+- **The allocation fills itself oldest first until a share is typed.** After that, changing the amount doesn't re-fill; picking another person starts the auto-fill again. A saved document opens with its own allocation.
+- **The table lists only documents still owing**, plus any this document already settles.
+- **A row entered on the tab opens straight into the edit form**, with no read-only view first (editing needs `can('editAccountingDoc')`, like purchases).
+- **Switching a method between نقد and واریز resets its account** to that method's default (the main cash box, or the first active bank account) and clears the tracking number.
+- **An optional «شرح» field** was added; the mockup had none.
+- **The number in the title badge is the next free number**, shown before saving.
+- **The phone summary of a payment leaves out «پیش‌پرداخت»**, as the phone mockup does; desktop shows it.
+- **Only نقد and واریز** until Phase 7 adds cheques.
+
+**Receipts and payments on the invoice and purchase pages (6d, 2026-12-04):**
+- **«ثبت پرداخت» on the purchase view** was added as the mirror of «ثبت دریافت»; the plan only named the invoice one.
+- **«ثبت دریافت» / «ثبت پرداخت» sit in the view's header** beside «ویرایش», and show only while the document owes something (and, for a purchase, has a party). A pre-invoice gets neither the button nor «تسویه فاکتور».
+- **The form they open is filled with what is still owed, paid by cash into the main cash box**, and pays that document first; a larger amount goes on to the person's oldest documents.
+- **«تسویه فاکتور» is a new card under «خلاصه مالی»** on the saved invoice. «مبلغ قابل پرداخت» above it stays the printed figure from when the invoice was saved, so the two can differ after later receipts.
+- **The invoice list's «قابل پرداخت» column is unchanged**: it still shows what was left after «دریافتی», not what later receipts left. Ask whether it should become «مانده».
+- **The invoice form's account field is labelled «به صندوق یا حساب»** and sits beside «دریافتی» (under it on wide screens, where the card is narrow).
+- **The purchase editor's «مانده بدهی» subtracts other payments** on the document being edited and says so («پس از … ریال پرداخت‌های دیگر»).
+- **A form that opens filled in doesn't put the cursor in the person field**, so the suggestion list doesn't cover it; the cursor goes nowhere in particular.
+
 **Why:** these were judgement calls, not the user's decisions. Users of the real business may want them otherwise.
 **How to apply:** when the accounting page is done (after Phase 9) and has been tested, bring this list to the user. Add any new default of this kind here as later phases make them. Related: [[accounting-design]].

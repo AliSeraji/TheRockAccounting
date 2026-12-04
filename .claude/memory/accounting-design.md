@@ -1,6 +1,6 @@
 ---
 name: accounting-design
-description: "Accounting page: plan in .claude/plans/accounting-page.md; branch accounting; Phases 0–4 committed (4e is 04f57a5), Phase 5 cash & banks done uncommitted; next Phase 6 receipts & payments"
+description: "Accounting page: plan in .claude/plans/accounting-page.md; branch accounting; Phases 0–5 committed (5 is df051ca); Phase 6 receipts & payments done (6a–6d, uncommitted); next Phase 7 cheques"
 metadata:
   type: project
 ---
@@ -37,8 +37,14 @@ metadata:
 - **2026-11-27:** Phase 2 through 4d were pushed as `4d4c4b5` on `origin/accounting`.
 - **4e (phones and the read-only view) done 2026-11-27, committed by the user as `04f57a5`:** phone row cards for the four kinds, the phone totals box, and `PurchaseView`. A 29-check script (`verify-phase4e.tsx`) passed, and `yarn build` passes. **Phase 4 is complete.** Details are in the plan's "4e notes".
 - **2026-11-30, user's decision for Phase 6:** a purchase's «پرداخت همین الان» becomes a linked payment that shows in the payments list, the mirror of «دریافتی» becoming a linked receipt. Details are in the plan under Phase 6.
-- **Phase 5 (صندوق و بانک) done 2026-12-01, uncommitted:** account cards, the statement, the new-account and transfer dialogs, and `saveMoneyAccount` with checks. A 51-check script (`verify-phase5.tsx`) passed, the Phase 2–4 scripts still pass (2 and 4a were updated to `saveMoneyAccount`), and `yarn build` passes. Not clicked through in a browser yet. Details are in the plan's "Phase 5 notes".
-- **Next: Phase 6**, receipts and payments.
+- **Phase 5 (صندوق و بانک) done 2026-12-01, committed and pushed by the user as `df051ca`:** account cards, the statement, the new-account and transfer dialogs, and `saveMoneyAccount` with checks. A 51-check script (`verify-phase5.tsx`) passed, the Phase 2–4 scripts still pass (2 and 4a were updated to `saveMoneyAccount`), and `yarn build` passes. Not clicked through in a browser yet. Details are in the plan's "Phase 5 notes".
+- **2026-12-01:** the user tried Phase 5 and three fixes followed (bank list clicks and scrolling in the dialog, the purchase calendar under the rows card, the transfer dialog's clipped calendar); see the plan's "Phase 5 notes". They are part of `df051ca`.
+- **Phase 6** (receipts and payments) started 2026-12-04, in four steps (6a store → 6b list → 6c dialogs → 6d invoice and purchase screens), listed in the plan's "Phase 6 steps".
+  - **6a (store) done 2026-12-04, uncommitted:** `MoneyDoc` and `saveMoneyDoc`, allocations, sales invoices posting to the ledger, linked receipts from «دریافتی» and linked payments from «پرداخت همین الان». A 67-check script (`verify-phase6a.ts`) passed, and every earlier script still passes (Phase 5's was updated for the linked payment). Details in the plan's "6a notes".
+  - **6b (the tab's list) done 2026-12-04, uncommitted:** tiles, the list with its filters, phone cards, and linked documents opening their invoice or purchase (pulled forward from 6d). A 41-check script (`verify-phase6b.tsx`) and a headless Chrome check (`browser/money-list.mjs`, seeding through the page's own store modules with `import('/app/store/…')`) passed. Details in the plan's "6b notes".
+  - **6c (the receipt and payment dialogs) done 2026-12-04, uncommitted:** `MoneyDialog` and `money/dialog/`, built to the Receipt, Payment, PhoneReceipt and PhonePayment artboards, full screen on phones. A 26-check headless Chrome run (`browser/money-dialog.mjs`: receipt and payment, desktop and phone, with screenshots) passed, the earlier scripts still pass, and `yarn build` passes. Details in the plan's "6c notes".
+  - **6d (the other tabs) done 2026-12-04, uncommitted:** the «دریافتی» account select, «تسویه فاکتور» and «ثبت دریافت» on the saved invoice, the purchase view's payments and «ثبت پرداخت», the purchases list and editor counting payments, and the statement opening tab-entered receipts and payments (`useMoneyDialog`). A 44-check script (`verify-phase6d.tsx`) and a 25-check Chrome run (`browser/money-6d.mjs`) passed. Details in the plan's "6d notes". **Phase 6 is complete.**
+  - **Next: Phase 7, cheques.** Received and issued cheques inside receipts and payments (the dialogs' «چک», «چک صادره», «خرج چک» methods), the cheque list, the step actions and the due list. Read the cheque artboards and the receipt and payment artboards' cheque rows first.
 - Defaults I chose without asking are listed in [[accounting-review-later]]; add new ones there.
 
 **Build quirk:** in this environment, `yarn build` run from a lowercase `d:\…` working directory fails with "Rollup failed to resolve import ~/components/ui/PageHeader". It's Windows drive-letter case. Run it from `D:\…` (PowerShell `Set-Location 'D:\…'`) and it passes. The code is fine.

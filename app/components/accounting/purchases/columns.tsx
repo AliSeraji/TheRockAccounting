@@ -1,9 +1,11 @@
 import { convertToPersianDigits } from '~/lib/utils';
+import { purchaseSettlement } from '~/store/accounting/helpers/allocations';
 import { purchaseTotals } from '~/store/accounting/helpers/purchaseLines';
 import { purchaseWarehouse } from '~/store/accounting/helpers/purchases';
 import type {
   ExpenseCategory,
   MoneyAccount,
+  MoneyDoc,
   SavedPurchase,
 } from '~/store/accounting/types';
 import { EMPTY } from '../../data-table/constants';
@@ -12,10 +14,12 @@ import { warehouseTitle } from '../../warehouse/common';
 import { formatRials } from '../shared/format';
 import { PurchaseKindBadge } from './common';
 
-// What the columns look up by id.
+// What the columns look up: accounts and categories by id, and the
+// payments that settled each document.
 export interface PurchaseColumnContext {
   accounts: MoneyAccount[];
   categories: ExpenseCategory[];
+  moneyDocs: MoneyDoc[];
 }
 
 // Who the document is with. An expense without a party names its
@@ -50,6 +54,7 @@ const detailOf = (
 export const purchaseColumns = ({
   accounts,
   categories,
+  moneyDocs,
 }: PurchaseColumnContext): DataTableColumn<SavedPurchase>[] => [
   {
     key: 'number',
@@ -102,14 +107,15 @@ export const purchaseColumns = ({
     key: 'paid',
     label: 'پرداخت‌شده',
     width: 'w-[10%]',
-    render: (purchase) => formatRials(purchaseTotals(purchase).paid),
+    render: (purchase) =>
+      formatRials(purchaseSettlement(purchase, moneyDocs).paid),
   },
   {
     key: 'remaining',
     label: 'مانده بدهی',
     width: 'w-[11%]',
     render: (purchase) => {
-      const { remaining } = purchaseTotals(purchase);
+      const { remaining } = purchaseSettlement(purchase, moneyDocs);
       return (
         <span className={remaining > 0 ? 'font-semibold' : 'text-slate-500'}>
           {formatRials(remaining)}

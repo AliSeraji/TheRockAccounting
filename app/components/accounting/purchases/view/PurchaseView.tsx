@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Lock, Pencil } from 'lucide-react';
+import { ArrowUpRight, Lock, Pencil } from 'lucide-react';
 import InvoiceTableCard from '~/components/floating-table/InvoiceTableCard';
 import SummaryRow from '~/components/record-view/SummaryRow';
 import ViewField from '~/components/record-view/ViewField';
@@ -8,10 +8,13 @@ import { Button } from '~/components/ui/button';
 import { warehouseTitle } from '~/components/warehouse/common';
 import { can } from '~/lib/permissions';
 import { convertToPersianDigits } from '~/lib/utils';
+import { purchaseSettlement } from '~/store/accounting/helpers/allocations';
 import { purchaseTotals } from '~/store/accounting/helpers/purchaseLines';
 import { purchaseWarehouse } from '~/store/accounting/helpers/purchases';
 import type { SavedPurchase } from '~/store/accounting/types';
 import { useAccountingStore } from '~/store/accounting/useAccounting';
+import SettlementList from '../../money/SettlementList';
+import { useMoneyDialog } from '../../money/useMoneyDialog';
 import FormCard from '../../shared/FormCard';
 import { formatRials } from '../../shared/format';
 import {
@@ -24,29 +27,42 @@ import ViewLines from './ViewLines';
 const rials = (amount: number): string => `${formatRials(amount)} ریال`;
 
 // A saved purchase or expense, read-only, laid out like a saved invoice:
-// the header with «ویرایش», the document's details, its rows, and what it
-// cost, what was paid and what is still owed.
+// the header with «ثبت پرداخت» and «ویرایش», the document's details, its
+// rows, and what it cost, the payments that settled it and what is still
+// owed.
 export default function PurchaseView({
   purchase,
 }: {
   purchase: SavedPurchase;
 }): ReactNode {
   const accounts = useAccountingStore((state) => state.moneyAccounts);
+  const moneyDocs = useAccountingStore((state) => state.moneyDocs);
   const setView = useAccountingStore((state) => state.setView);
   const loadDraft = useAccountingStore((state) => state.loadDraft);
+  const moneyDialog = useMoneyDialog();
 
   const isExpense = purchase.kind === 'expense';
   const warehouse = purchaseWarehouse(purchase);
   const party = convertToPersianDigits(purchase.personName.trim());
+  // An expense without a party pays itself, from this account.
   const account = accounts.find((a) => a.id === purchase.paidFrom);
   const vatRate = purchase.kind === 'expense' ? '' : purchase.vatRate;
-  const { items, freight, vat, total, paid, remaining } =
-    purchaseTotals(purchase);
+  const { items, freight, vat, total } = purchaseTotals(purchase);
+  const { paid, remaining } = purchaseSettlement(purchase, moneyDocs);
+  const target = { type: 'purchase', id: purchase.id } as const;
 
   const edit = () => {
     loadDraft(purchase);
     setView('purchases', { mode: 'edit', id: purchase.id });
   };
+
+  const pay = () =>
+    moneyDialog.openNew('payment', {
+      personId: purchase.personId,
+      personName: purchase.personName,
+      target,
+      amount: remaining,
+    });
 
   return (
     <div className="flex w-full flex-col gap-4">
@@ -58,6 +74,16 @@ export default function PurchaseView({
         onBack={() => setView('purchases', { mode: 'list' })}
         backLabel="فهرست اسناد"
       >
+        {purchase.personId && remaining > 0 && (
+          <Button
+            variant="outline"
+            onClick={pay}
+            className="gap-2 border-brand-300 text-brand-900 hover:bg-brand-50 hover:cursor-pointer"
+          >
+            <ArrowUpRight className="size-4" />
+            ثبت پرداخت
+          </Button>
+        )}
         {can('editAccountingDoc') ? (
           <Button
             onClick={edit}
@@ -114,20 +140,28 @@ export default function PurchaseView({
             </>
           )}
           <SummaryRow label="جمع سند" value={rials(total)} strong />
-          <SummaryRow
-            label={
-              paid > 0 && account
-                ? `پرداخت‌شده از ${convertToPersianDigits(account.name)}`
-                : 'پرداخت‌شده'
-            }
-            value={rials(paid)}
-          />
-          <SummaryRow
-            label={party ? `مانده بدهی به ${party}` : 'مانده بدهی'}
-            value={rials(remaining)}
-          />
+          {purchase.personId ? (
+            <>
+              <SettlementList target={target} onOpen={moneyDialog.openDoc} />
+              <SummaryRow label="پرداخت‌شده" value={rials(paid)} />
+              <SummaryRow
+                label={`مانده بدهی به ${party}`}
+                value={rials(remaining)}
+              />
+            </>
+          ) : (
+            <SummaryRow
+              label={
+                account
+                  ? `پرداخت‌شده از ${convertToPersianDigits(account.name)}`
+                  : 'پرداخت‌شده'
+              }
+              value={rials(paid)}
+            />
+          )}
         </div>
       </FormCard>
+      {moneyDialog.dialog}
     </div>
   );
 }

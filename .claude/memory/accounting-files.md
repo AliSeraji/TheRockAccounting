@@ -76,9 +76,34 @@ The files created for the accounting page, by the step that added them. The user
   - `TransferDialog.tsx`.
 - No file moved. `DigitsInput` was split out inside `app/components/customers/fields.tsx`.
 
-**Memory notes:** `accounting-design.md` existed before; `accounting-review-later.md` and this file are new.
+**6a (receipts and payments store):**
+- `store-acc/types/money.ts`: `MoneyDoc`, `MoneyDraft`, `MoneySlice`.
+- `store-acc/helpers/allocations.ts`: what each document still owes, what a person can settle, the oldest-first auto-fill, and the checks on settled documents.
+- `store-acc/helpers/money.ts`: totals, ledger lines, `moneyDocProblems`, `writeLinkedDoc`.
+- `store-acc/sections/money.ts`: `saveMoneyDoc`, `invoiceMoneyProblems`, `postInvoice`.
 
-**Not in the repo:** the verification scripts (`verify-phase2.ts` … `verify-phase5.tsx`) live in the session scratchpad.
+**6b (receipts and payments list):**
+- `acc/money/`:
+  - `MoneyTiles.tsx` (the month's figures), `NewDocButtons.tsx` («دریافت جدید», «پرداخت جدید»);
+  - `MoneyList.tsx`, `useMoneyRows.ts` (rows, filters, order), `columns.tsx`, `common.tsx` (method labels, direction filter and chip).
+- `acc/shared/StatTile.tsx` (a summary tile), `MoneyAmount.tsx` (a signed, coloured amount, moved out of `treasury/statementColumns.tsx`), `useOpenDocument.ts` (opens an invoice or purchase where it lives).
+
+**6c (receipt and payment dialogs):**
+- `acc/money/MoneyDialog.tsx`: the form, for both directions, new or edit.
+- `acc/money/dialog/`:
+  - `useMoneyForm.ts` (the form's state and derived figures), `texts.ts` (wording per direction);
+  - `InstrumentCard.tsx`, `InstrumentList.tsx` (how the money moved);
+  - `AllocationList.tsx` (the open invoices or purchases and this document's share);
+  - `MoneySummary.tsx` (the dark totals), `PersonBalance.tsx` (the person's balance under the picker).
+- Changed, not new: `acc/shared/FormDialog.tsx`, `AccountSelect.tsx`, `PersonPicker.tsx`; `acc/money/MoneySection.tsx`, `MoneyList.tsx`, `NewDocButtons.tsx`.
+
+**6d (receipts and payments on the other pages):**
+- `acc/money/useMoneyDialog.tsx` (opens the form from any page), `acc/money/SettlementList.tsx` (the receipts or payments on one document).
+- Changed, not new: `store-acc/helpers/allocations.ts`; `acc/money/` `MoneyDialog`, `MoneySection`, `useMoneyRows`, `dialog/useMoneyForm`; `acc/shared/FormDialog.tsx`; `acc/treasury/AccountStatement.tsx`; `acc/purchases/` `columns.tsx`, `PurchasesList.tsx`, `view/PurchaseView.tsx`, `editor/SettlementCard.tsx`; outside accounting, `app/components/invoice/InvoiceSummary.tsx` and `app/components/invoices/InvoiceDetails.tsx`.
+
+**Memory notes:** `accountant-questions.md` is new in 6b. `accounting-design.md` existed before; `accounting-review-later.md` and this file are new.
+
+**Not in the repo:** the verification scripts (`verify-phase2.ts` … `verify-phase6d.tsx`) and the browser tests (`browser/`) live in the session scratchpad.
 
 **Why:** the user wants to see the whole footprint of the accounting work at a glance.
 **How to apply:** when a step adds or moves a file, add it here under that step. `git diff --name-status --diff-filter=AR d4b8d73..HEAD` plus `git status` rebuilds the list. Related: [[accounting-design]], [[accounting-review-later]].

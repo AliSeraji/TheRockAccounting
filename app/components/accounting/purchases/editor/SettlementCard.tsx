@@ -3,6 +3,10 @@ import { Info } from 'lucide-react';
 import PersianNumericInput from '~/components/invoice/PersianNumericInput';
 import { cn, convertToPersianDigits } from '~/lib/utils';
 import {
+  allocatedTo,
+  isLinkedTo,
+} from '~/store/accounting/helpers/allocations';
+import {
   isPaidInFull,
   settledDraft,
 } from '~/store/accounting/helpers/purchaseDraft';
@@ -17,14 +21,26 @@ const BOX =
   'flex items-center gap-2.5 rounded-xl border border-brand-200 bg-brand-100 px-3.5 py-3 text-sm text-brand-950 sm:col-span-2';
 
 // تسویه: what is paid now and from which account; the rest is owed to the
-// party. An expense without a party is paid in full, so its payment follows
-// the total and can't be typed.
+// party, less what other payments have settled of a saved document. An
+// expense without a party is paid in full, so its payment follows the total
+// and can't be typed.
 export default function SettlementCard(): ReactNode {
   const draft = useAccountingStore((state) => state.draft);
   const setDraftFields = useAccountingStore((state) => state.setDraftFields);
+  const view = useAccountingStore((state) => state.views.purchases);
+  const moneyDocs = useAccountingStore((state) => state.moneyDocs);
   const locked = isPaidInFull(draft);
   const { paid, remaining } = purchaseTotals(settledDraft(draft));
   const party = draft.personName.trim();
+
+  const target =
+    view.mode === 'edit' ? ({ type: 'purchase', id: view.id } as const) : null;
+  const paidByOthers = target
+    ? allocatedTo(
+        moneyDocs.filter((doc) => !isLinkedTo(doc, target)),
+        target
+      )
+    : 0;
 
   return (
     <FormCard title="تسویه" className="min-w-0 flex-1">
@@ -61,8 +77,15 @@ export default function SettlementCard(): ReactNode {
           <p className={cn(BOX, 'justify-between')}>
             <span>
               مانده بدهی به {party ? convertToPersianDigits(party) : 'طرف حساب'}
+              {paidByOthers > 0 && (
+                <span className="block text-xs text-brand-800">
+                  پس از {formatRials(paidByOthers)} ریال پرداخت‌های دیگر
+                </span>
+              )}
             </span>
-            <b className="text-base">{formatRials(remaining)} ریال</b>
+            <b className="text-base">
+              {formatRials(Math.max(0, remaining - paidByOthers))} ریال
+            </b>
           </p>
         )}
       </div>

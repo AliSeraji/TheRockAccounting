@@ -22,7 +22,13 @@
 > - **4e (phones and the read-only view) is done.** See "4e notes". A 29-check script passed, and `yarn build` passes. **Phase 4 is complete** (committed by the user as `04f57a5`).
 > - **Phase 5 (صندوق و بانک) is done**, uncommitted: account cards, the statement, the new-account and transfer dialogs. See "Phase 5 notes". A 51-check script passed, the Phase 2–4 scripts still pass, and `yarn build` passes. Not clicked through in a browser yet.
 >
-> **Next step:** Phase 6 (receipts and payments).
+> - Phase 5 was committed and pushed by the user as `df051ca`.
+> - **Phase 6 (receipts and payments) in progress.** **6a (store) is done**, uncommitted: see "Phase 6 steps" and "6a notes". A 67-check script passed; the Phase 2–5 scripts still pass (Phase 5's now expect the linked payment's line in the cash statement); `yarn build` passes.
+> - **6b (the tab's list) is done**, uncommitted: see "6b notes". A 41-check script passed, every earlier script still passes, and a headless Chrome check at desktop and phone width passed.
+> - **6c (the receipt and payment dialogs) is done**, uncommitted: see "6c notes". A 26-check headless Chrome run (receipt and payment, desktop and phone) passed, every earlier script still passes, and `yarn build` passes.
+> - **6d (the other tabs) is done**, uncommitted: see "6d notes". A 44-check script and a 25-check headless Chrome run passed, every earlier script still passes (4b and 4e updated), and `yarn build` passes. **Phase 6 is complete.**
+>
+> **Next step:** Phase 7, cheques.
 > Each phase is a separate step the user reviews and approves; the user approves every code diff ([review-diffs-before-writing](../memory/review-diffs-before-writing.md)).
 > Update this status line as phases land.
 
@@ -214,6 +220,57 @@ type LedgerEntry = { id; account: LedgerAccount; delta: string /* + debit, − c
   - the purchase document's calendar opened under the rows card (`PurchaseHeaderCard` is `relative z-9`, like `InvoiceInfo`);
   - the transfer dialog clipped its calendar (`DateInput inDialog`).
 - **No mockup:** the transfer dialog and the account edit (a pencil beside the statement's title, an active switch in the dialog). The defaults chosen are in the `accounting-review-later` memory.
+
+**Phase 6 steps** (started 2026-12-04; each reviewed on its own):
+- **6a. Store, no UI:**
+  - receipt and payment documents (`MoneyDoc`) and `saveMoneyDoc`, with cash and transfer only (cheques are Phase 7);
+  - allocation helpers: what each sales invoice or purchase still owes, the documents a person can settle (oldest first), and the oldest-first auto-fill;
+  - sales invoices post to the ledger (person + total, sales − total); a pre-invoice posts nothing;
+  - linked documents: an invoice's «دریافتی» becomes a receipt (with a new `receivedAccountId`, '' meaning the main cash box), and a purchase's «پرداخت همین الان» a payment. Each settles its own document first; the rest stays on account;
+  - an invoice or purchase that other receipts or payments settle can't drop below what they settled, change its person, or (an invoice) stop being a sales invoice;
+  - a vite-node script.
+- **6b. The tab's list:** the three tiles (this month's receipts and payments, customers' unallocated money), the list with its direction, date and search filters, and phone cards.
+- **6c. The receipt and payment dialogs:** person, date, instrument rows (نقد / واریز), the allocation table, the dark summary bar; full-screen forms on phones.
+- **6d. The other tabs:** the «دریافتی» account select on invoices, «ثبت دریافت» on the saved-invoice view, the purchases list and view showing what payments settled, and the cash and bank statement opening a receipt or payment entered on the tab in its dialog. (Linked documents opening their source was done in 6b.)
+
+**6a decisions** (my defaults, also in the `accounting-review-later` memory):
+- A receipt or payment needs a person already in the people list; it doesn't add one.
+- A pre-invoice's «دریافتی» is an advance: a receipt on account. When the pre-invoice becomes a sales invoice, its receipt settles it.
+- An expense without a party stays paid inside the expense document: there's no person to pay, so no linked payment.
+- Money a customer has on account isn't applied to later invoices by itself; editing the receipt's allocation does that.
+
+**6a notes** (what was built; the code is the reference):
+- **New files:** `types/money.ts`, `helpers/allocations.ts`, `helpers/money.ts`, `sections/money.ts`. `purchaseSeries` moved to `helpers/purchases.ts` (the purchases tab re-exports it).
+- **Invoices:** `InvoiceFormData.receivedAccountId` (with `setReceivedAccountId`); `invoiceTotal` and `invoiceReceived` in `invoices/helpers.ts`. `saveInvoice` asks `invoiceMoneyProblems` before writing and calls `postInvoice` after.
+- **Purchases:** `purchaseLedgerLines` no longer posts the paid part when there is a party; `savePurchase` writes the linked payment in the same `set()`. A party removed on edit empties the linked payment.
+- **The cash and bank statement** now shows a purchase's paid-now line as «پرداخت #n», described by the person with «از خرید #n» under it. `shared/documents.ts` gained `sourceTitle`, and `DocumentLookup` takes invoices and money documents.
+- A person on a receipt or payment can't be deleted either.
+- The purchases list's «پرداخت‌شده» / «مانده بدهی» still read the purchase's own paid amount; 6d switches them to what payments settled.
+
+**6b notes** (the دریافت و پرداخت tab's list, `components/accounting/money/`):
+- `MoneySection`: `MoneyTiles` above `MoneyList`. «دریافت جدید» and «پرداخت جدید» (`NewDocButtons`) sit under the tiles on phones and in the list header's `actions` from md up. They are disabled until 6c passes them `onNew`.
+- **Tiles** (`shared/StatTile`, reusable by the overview in Phase 8): this Jalali month's receipts and payments (`monthOf` in `lib/jalali.ts`; `moneyDocsIn` counts the documents that moved money), and, from md up, «علی‌الحساب مشتریان» (`onAccountTotal`: what receipts hold unallocated, advances on pre-invoices included). Phones show only the two month tiles, as in the mockup.
+- **List:** `useMoneyRows` builds each row's method («نقد · صندوق اصلی», «نقد + واریز», «واریز × ۲») and what it settled («فاکتور #۱، #۲ + علی‌الحساب»; an emptied linked document reads «بدون مبلغ»), filters by direction (`ListFilters.type`), date and search (number, person, method, settled documents, notes, tracking numbers), and sorts newest first by date, then by when saved. `columns.tsx` has the desktop columns and the phone order (amount before «بابت»). `MoneyDirectionBadge` and `METHOD_LABELS` are in `money/common.tsx`.
+- **Pulled forward from 6d:** a linked receipt or payment opens its source (`shared/useOpenDocument`: a purchase in its tab, an invoice in the invoice list on `/issue_receipt`). The cash and bank statement's receipt and payment lines do the same. Rows entered on the tab open their dialog in 6c.
+- `shared/MoneyAmount` is the statement's signed, coloured amount, moved out of `statementColumns` so the list shares it. Because the statement now navigates, rendering it needs a router (the Phase 5 script wraps its renders in `MemoryRouter`).
+
+**6c notes** (the receipt and payment dialog, `money/MoneyDialog` and `money/dialog/`):
+- `MoneySection` opens one `MoneyDialog` for «دریافت جدید» / «پرداخت جدید» and for a list row entered on the tab (a linked row still opens its source). It saves through `saveMoneyDoc`; refused saves show the problems in an `Alert`, and a saved one toasts «دریافت #n ثبت شد.» (or «ویرایش شد»).
+- `dialog/useMoneyForm` holds the form: the draft, the person's name, and whether the allocation still fills itself. Until a share is typed, the allocation is `autoAllocate(total, settleableDocs)` (oldest first); typing a share keeps the others as shown and stops the auto-fill; picking another person starts it again. It also gives the number the document will take, the total, what is allocated and left over, and the person's balance without this document.
+- `dialog/texts.ts` words each direction (از شخص / به شخص, به صندوق / از صندوق, علی‌الحساب / پیش‌پرداخت …).
+- Pieces: `InstrumentCard` / `InstrumentList` (نقد / واریز segmented; switching the method resets the account to that method's default and clears the tracking number), `AllocationList` (floating table on desktop, cards on phones), `MoneySummary` (`TotalBar` on desktop, a compact dark box on phones; a payment adds «بدهی ما بعد از ثبت»), `PersonBalance` (the person's balance under the picker).
+- Shared changes: `FormDialog` gained `badge`, `summary` (a fixed strip above the footer) and `fullScreenOnPhone`; `AccountSelect` gained `kind` and says when no account of that kind exists; `PersonPicker` gained `allowNew` (false here: a receipt or payment needs someone already in the people list).
+- Added beyond the mockup: an optional «شرح» field (the store already had `notes`).
+- The cash and bank statement still opens only purchases and linked documents; opening a tab-entered receipt or payment from it is in 6d.
+
+**6d notes** (receipts and payments on the other pages):
+- **`money/useMoneyDialog`** owns the form's open state (moved out of `MoneySection`): `openNew(direction, prefill?)`, `openDoc(doc)` and the `dialog` to render. The money tab, the cash and bank statement (a receipt or payment entered on the tab now opens its form), the saved invoice and the purchase view use it.
+- **`MoneyPrefill`** (`dialog/useMoneyForm`): the person, the document to settle (`target`) and what it still owes as the amount. The auto-fill pays `target` first (`autoAllocate`'s new `first`), then the oldest; picking another person drops the target. A form that opens filled in (prefill or edit) keeps the cursor out of the person field (`FormDialog focusFields`), so its suggestion list doesn't cover the form.
+- **Helpers** (`helpers/allocations.ts`): `settlingDocs` (the receipts or payments on one document, oldest first), `purchaseSettlement` (paid and owed from payments; an expense without a party pays itself) and `invoiceSettlement`.
+- **`money/SettlementList`**: those documents with their share, date and method. A row opens its form; the document's own linked one is marked («دریافتیِ همین فاکتور», «پرداختِ همراه همین سند») and doesn't open.
+- **Invoices:** `InvoiceSummary` has «به صندوق یا حساب» beside «دریافتی» (disabled at ۰, the main cash box by default). `InvoiceDetails` names the account in «دریافتی (…)», adds «تسویه فاکتور» under «خلاصه مالی» for a sales invoice, and «ثبت دریافت» in the header while it owes. The printed figures («مبلغ قابل پرداخت») stay as they were when the invoice was saved.
+- **Purchases:** `PurchaseView` lists the payments, «پرداخت‌شده» and «مانده بدهی» come from them, and «ثبت پرداخت» shows while a party is owed. The list's columns read `purchaseSettlement`. The editor's settlement box subtracts what other payments settled of the document being edited («پس از … ریال پرداخت‌های دیگر»).
+- `methodText` is exported from `useMoneyRows` for the settlement lines.
 
 ### What each document posts
 

@@ -77,6 +77,9 @@ export interface InvoiceFormData {
   discount: string;
   tax: string;
   received: string;
+  // The cash box or bank account `received` went into; '' means the main
+  // cash box. Saving the invoice writes it as a linked receipt.
+  receivedAccountId: string;
   totals: PaymentTotals;
   services: ServiceItem[];
 }
@@ -117,6 +120,7 @@ export interface InvoiceFormState extends InvoiceFormData {
   setDiscount: (value: string) => void;
   setTax: (value: string) => void;
   setReceived: (value: string) => void;
+  setReceivedAccountId: (value: string) => void;
   addService: () => void;
   removeService: (id: number) => void;
   updateService: (id: number, field: keyof ServiceItem, value: string) => void;
