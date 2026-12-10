@@ -124,5 +124,45 @@ Defaults I picked for the accounting page without asking. The user asked on 2026
 - **The phone shows this month's two bars**, not the six-month chart.
 - **The printed sales receipt has no «مبلغ مشمول مالیات» row** (the VAT fix added it on screen only).
 
+**The opening balances and حواله مصرف (Phase 9, 2026-12-10):**
+- **One opening document, correctable at any time** by whoever has `can('enterOpeningBalances')`. A correction reverses and posts again; it is never deleted.
+- **Old debts are settleable** as «مانده افتتاحیه», so a customer paying a paper-era debt isn't left «علی‌الحساب». A settled opening balance can't be lowered below what settled it.
+- **An opening cheque that bounces** only puts its amount back on the person's account (there is no receipt to reopen).
+- **Opening stock has an optional unit cost.** Without one the stock adds nothing to the warehouse's value.
+- **A stock correction restates every item** the opening holds (each gets a reversal and a new line on its stock card), as invoices and purchases do.
+- **The last purchase price** for a حواله مصرف is the newest purchase row's unit price, without freight or VAT; then the opening unit cost; then zero. It is fixed on the row when the item is picked.
+- **A حواله مصرف** has one warehouse (misc or raw), one expense category (default «ملزومات مصرفی»), no party and no payment, and can't take more than an item holds.
+
+**The opening form (9b, 2026-12-10):**
+- **No mockup** (the user's choice): cards in the accounting forms' style, one per kind of balance, and a dark totals strip.
+- **A new opening is dated today.**
+- **The unsaved form survives a switch to another settings tab** (it lives in the store), and «بازگرداندن تغییرات» asks before dropping it.
+- **People must already be in the people list**, as on receipts and payments. The form doesn't add them.
+- **A person's balance is one amount with a بدهکار / بستانکار switch**, rather than two columns.
+- **Stock shows one warehouse at a time**, and an item can be on only one row.
+- **Picking a block fills in its full volume.**
+- **«افزودن چک» starts a received cheque**; the line's switch turns it into an issued one.
+- **«سرمایه اول دوره»** is shown: money, receivables, stock value and cheques in hand, minus payables and issued cheques.
+- **Saving always asks first**, even when only a date changed.
+- **Without the permission the form is shown read-only** (with a note), not hidden.
+
+**The حواله مصرف store (9c, 2026-12-10):**
+- **The last purchase price is as of the حواله's date**: a purchase dated after it doesn't count. On the same day, the purchase saved later wins.
+- **Only goods purchases of the same warehouse count** toward the price (an item lives in one warehouse).
+- **The price changes only when the item is picked again.** Changing the date doesn't re-price a line, and an edited line keeps its saved price even after newer purchases.
+- **A zero price is allowed** (an item never bought, with no opening cost). The حواله still moves the stock but posts nothing.
+- **An item on several lines counts once, in all**, against what the warehouse holds; on an edit, what the حواله already took counts as available.
+- **Switching to «مصرف» drops a typed supplier, bill number and payment.** Switching back doesn't restore them.
+- **Any category may be picked**, an inactive one too (as on expense lines).
+
+**The حواله مصرف screens (9d, 2026-12-10):**
+- **Its chip is teal**, beside the expense's violet and the purchases' cream.
+- **It has an optional «شرح» field** (the document's `notes`) in place of the supplier and bill number, with «مثلاً مصرف کارگاه» as its hint.
+- **The list's «پرداخت‌شده» and «مانده بدهی» show «—»** for a حواله, and its party column shows the category.
+- **The price is read-only everywhere**, and a حواله offers no «کالای جدید» (an item that was never stocked can't be consumed).
+- **The view's summary is one «جمع سند» row** plus a sentence on where the money went, not the purchase's items/freight/VAT rows.
+- **In the overview's latest documents it is unsigned**, since it moved no money, and its account column names the warehouse.
+- **Saving a new حواله returns to the list** with a toast, as purchases do; it doesn't open the saved document.
+
 **Why:** these were judgement calls, not the user's decisions. Users of the real business may want them otherwise.
 **How to apply:** when the accounting page is done (after Phase 9) and has been tested, bring this list to the user. Add any new default of this kind here as later phases make them. Related: [[accounting-design]].

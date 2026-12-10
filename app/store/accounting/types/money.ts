@@ -37,9 +37,14 @@ export type MoneyInstrument = {
   chequeId?: string;
 };
 
-// A document money can settle: a sales invoice (by a receipt), or a
-// purchase or expense (by a payment).
-export type SettledDocRef = { type: 'invoice' | 'purchase'; id: string };
+// A document that writes a receipt or payment of its own: a sales invoice
+// («دریافتی») or a purchase or expense («پرداخت همین الان»).
+export type SourceRef = { type: 'invoice' | 'purchase'; id: string };
+
+// What money can settle: a sales invoice (by a receipt), a purchase or
+// expense (by a payment), or a person's opening balance, whose `id` is the
+// person's: what they owed (by a receipt) or were owed (by a payment).
+export type SettledDocRef = SourceRef | { type: 'opening'; id: string };
 
 // How much of a receipt or payment goes to one document.
 export type MoneyAllocation = SettledDocRef & { amount: string };
@@ -63,7 +68,7 @@ export type MoneyDoc = {
   // «پرداخت همین الان». It changes only through that document, and holds
   // nothing once its amount is cleared (documents are never deleted). null
   // for one entered on the receipts and payments tab.
-  source: SettledDocRef | null;
+  source: SourceRef | null;
   // ISO timestamps
   createdAt: string;
   updatedAt: string;

@@ -50,5 +50,14 @@ export default function PurchaseLinesCard(): ReactNode {
           <ExpenseLines draft={draft} />
         </InvoiceTableCard>
       );
+    case 'consumption':
+      return (
+        <InvoiceTableCard
+          {...card}
+          hint="بهای هر کالا آخرین بهای خرید آن تا تاریخ حواله است و با انتخاب کالا خوانده می‌شود."
+        >
+          <GoodsLines draft={draft} />
+        </InvoiceTableCard>
+      );
   }
 }

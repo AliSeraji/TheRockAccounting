@@ -1,10 +1,17 @@
 import type { Customer } from '~/store/customers/types';
 import type { StoneWarehouseId } from '~/store/warehouse/types';
 
-// The four kinds of document the خرید و هزینه tab writes. Stone, block and
+// The five kinds of document the خرید و هزینه tab writes. Stone, block and
 // goods purchases bring stock in; an expense is bought for the company's own
-// use and never reaches a warehouse.
-export type PurchaseKind = 'stone' | 'block' | 'goods' | 'expense';
+// use and never reaches a warehouse. A حواله مصرف (consumption) takes goods
+// out of a warehouse for the company's own use, or as broken, and books
+// them as an expense.
+export type PurchaseKind =
+  | 'stone'
+  | 'block'
+  | 'goods'
+  | 'expense'
+  | 'consumption';
 
 export type GoodsWarehouseId = 'misc' | 'raw';
 
@@ -100,7 +107,17 @@ export type PurchaseDraft =
       warehouse: GoodsWarehouseId;
       lines: GoodsPurchaseLine[];
     })
-  | (PurchaseBase & { kind: 'expense'; lines: ExpenseLine[] });
+  | (PurchaseBase & { kind: 'expense'; lines: ExpenseLine[] })
+  // No party, bill or payment: those fields stay blank. Its goods leave the
+  // warehouse at their last purchase price, which the store puts on each
+  // line when its item is picked (never typed), and the whole document goes
+  // to one expense category.
+  | (PurchaseBase & {
+      kind: 'consumption';
+      warehouse: GoodsWarehouseId;
+      categoryId: string;
+      lines: GoodsPurchaseLine[];
+    });
 
 // One line of any kind of document.
 export type PurchaseLine = PurchaseDraft['lines'][number];
@@ -110,14 +127,15 @@ export type PurchaseLine = PurchaseDraft['lines'][number];
 export type PurchaseWarehouseId = StoneWarehouseId | GoodsWarehouseId;
 
 // The fields outside the lines that the editor's cards change. Freight and
-// VAT only apply to goods bought for stock.
+// VAT only apply to goods bought for stock, the category to a حواله مصرف.
 export type PurchaseFields = Partial<
-  Omit<StockPurchaseBase, 'personId' | 'personName'>
+  Omit<StockPurchaseBase, 'personId' | 'personName'> & { categoryId: string }
 >;
 
 export type SavedPurchase = PurchaseDraft & {
   id: string;
-  // From the 'purchase' series, or 'expense' for an expense.
+  // From the 'purchase' series, 'expense' for an expense or 'consumption'
+  // for a حواله مصرف.
   number: string;
   createdAt: string;
   updatedAt: string;
@@ -133,7 +151,9 @@ export interface PurchasesSlice {
   // Checks everything first, then writes the document with its number and
   // ledger entries, a new supplier, the blocks a block purchase creates, and
   // its stock. `id` edits a saved document: that needs
-  // can('editAccountingDoc'), and keeps its kind and number.
+  // can('editAccountingDoc'), and keeps its kind and number. A حواله مصرف
+  // posts and moves stock under `{ type: 'consumption', id }`, and can't
+  // take more than an item holds.
   savePurchase: (draft: PurchaseDraft, id?: string) => PurchaseSaveResult;
 }
 
@@ -158,7 +178,9 @@ export interface PurchaseDraftSlice {
   // Typing a name unlinks the person; picking one links them.
   setDraftPerson: (personName: string, personId?: string) => void;
   addDraftLine: () => void;
-  // Recalculates the line's area, volume or total.
+  // Recalculates the line's area, volume or total. On a حواله مصرف, picking
+  // an item puts its last purchase price on the line; a typed price is
+  // ignored.
   updateDraftLine: (id: number, change: Partial<PurchaseLine>) => void;
   // The last line stays.
   removeDraftLine: (id: number) => void;

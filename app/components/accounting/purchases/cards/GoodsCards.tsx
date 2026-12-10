@@ -16,29 +16,34 @@ import StockPicker from '../editor/lines/StockPicker';
 import type { StockOption } from '../editor/lines/stockLink';
 import { goodsLineSummary } from './summary';
 
-// A goods purchase's rows on a phone. The unit is read from the item. With
-// `edit` they are the editor's forms; without it they show a saved
-// document's rows.
+// A goods purchase's rows on a phone, or a حواله مصرف's (`kind`), whose
+// price comes with the item and is only shown. The unit is read from the
+// item. With `edit` they are the editor's forms; without it they show a
+// saved document's rows.
 export default function GoodsCards({
   lines,
+  kind = 'goods',
   edit,
   totals,
 }: {
   lines: GoodsPurchaseLine[];
+  kind?: 'goods' | 'consumption';
   edit?: {
     options: StockOption[];
-    onNewItem: (line: GoodsPurchaseLine) => void;
+    onNewItem?: (line: GoodsPurchaseLine) => void;
   };
   totals?: ReactNode;
 }): ReactNode {
   const update = useAccountingStore((state) => state.updateDraftLine);
   const remove = useAccountingStore((state) => state.removeDraftLine);
   const add = useAccountingStore((state) => state.addDraftLine);
+  const newItem = edit?.onNewItem;
+  const typesPrice = edit && kind === 'goods';
 
   return (
     <RowCardList
       items={lines}
-      isFilled={(line) => isFilledLine('goods', line)}
+      isFilled={(line) => isFilledLine(kind, line)}
       summarize={goodsLineSummary}
       onRemove={edit && remove}
       renderBody={(line, autoFocus) => (
@@ -53,7 +58,7 @@ export default function GoodsCards({
                   line={line}
                   field="name"
                   options={edit.options}
-                  onNewItem={() => edit.onNewItem(line)}
+                  onNewItem={newItem && (() => newItem(line))}
                   placeholder="شرح کالا"
                   className={IDENTITY_TYPE_INPUT}
                 />
@@ -63,7 +68,7 @@ export default function GoodsCards({
                   line={line}
                   field="code"
                   options={edit.options}
-                  onNewItem={() => edit.onNewItem(line)}
+                  onNewItem={newItem && (() => newItem(line))}
                   placeholder="کد"
                   className={IDENTITY_CODE_INPUT}
                 />
@@ -84,10 +89,14 @@ export default function GoodsCards({
             />
           </div>
           <PriceStrip
-            label="بهای واحد (ریال)"
+            label={
+              kind === 'goods' ? 'بهای واحد (ریال)' : 'بهای آخرین خرید (ریال)'
+            }
             price={line.price}
-            onPriceChange={edit && ((price) => update(line.id, { price }))}
-            addItem={edit && add}
+            onPriceChange={
+              typesPrice ? (price) => update(line.id, { price }) : undefined
+            }
+            addItem={typesPrice ? add : undefined}
             total={formatAmount(line.total)}
           />
         </>

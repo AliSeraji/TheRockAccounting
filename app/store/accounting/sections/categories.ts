@@ -26,6 +26,11 @@ const seedCategories: ExpenseCategory[] = SEED_NAMES.map((name, index) => ({
   isActive: true,
 }));
 
+// «ملزومات مصرفی», where a new حواله مصرف books its goods.
+export const SUPPLIES_CATEGORY_ID = String(
+  SEED_NAMES.indexOf('ملزومات مصرفی') + 1
+);
+
 // Whether `name` is blank or already names a category other than `id`.
 const isTaken = (
   categories: ExpenseCategory[],

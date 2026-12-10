@@ -2,13 +2,16 @@ import { todayJalali } from '~/lib/jalali';
 import { convertToPersianDigits } from '~/lib/utils';
 import { chequeStatus } from '~/store/accounting/helpers/cheques';
 import { MONEY_LABELS } from '~/store/accounting/helpers/money';
+import { isOpeningCheque } from '~/store/accounting/helpers/openingCheques';
 import type {
   Cheque,
   ChequeStatus,
   ChequeStep,
   MoneyAccount,
   MoneyDoc,
+  OpeningBalances,
 } from '~/store/accounting/types';
+import { DOC_TYPE_LABELS } from '../shared/documents';
 
 // One line of a cheque's timeline.
 export type TimelineEvent = {
@@ -83,15 +86,44 @@ function stepEvent(
   }
 }
 
-// A cheque's life, oldest first: the receipt or payment it came with, each
-// move (undone ones included), the payment it was passed on with, and
-// then what it still waits on (`waiting`, null at the end of its life).
+// Where the cheque came from, as one line: its receipt or payment and the
+// debt it paid, or the opening balances it was entered with, which paid
+// nothing.
+function originDetail(
+  cheque: Cheque,
+  moneyDocs: MoneyDoc[],
+  opening: OpeningBalances | null
+): string {
+  if (isOpeningCheque(cheque)) {
+    return line(opening?.date, DOC_TYPE_LABELS.opening);
+  }
+  const origin = moneyDocs.find((doc) => doc.id === cheque.origin.id);
+  return line(
+    origin?.date,
+    origin && docTitle(origin),
+    cheque.direction === 'received'
+      ? `بدهی ${cheque.personName} کم شد`
+      : `بدهی ما به ${cheque.personName} کم شد`
+  );
+}
+
+// A cheque's life, oldest first: the receipt or payment it came with (or
+// the opening balances), each move (undone ones included), the payment it
+// was passed on with, and then what it still waits on (`waiting`, null at
+// the end of its life).
 export function chequeTimeline(
   cheque: Cheque,
-  { moneyDocs, accounts }: { moneyDocs: MoneyDoc[]; accounts: MoneyAccount[] }
+  {
+    moneyDocs,
+    accounts,
+    opening,
+  }: {
+    moneyDocs: MoneyDoc[];
+    accounts: MoneyAccount[];
+    opening: OpeningBalances | null;
+  }
 ): { events: TimelineEvent[]; waiting: string | null } {
   const received = cheque.direction === 'received';
-  const origin = moneyDocs.find((doc) => doc.id === cheque.origin.id);
   const events: TimelineEvent[] = [
     {
       key: 'origin',
@@ -100,13 +132,7 @@ export function chequeTimeline(
           ? `دریافت از ${cheque.personName}`
           : `صدور در وجه ${cheque.personName}`
       ),
-      detail: line(
-        origin?.date,
-        origin && docTitle(origin),
-        received
-          ? `بدهی ${cheque.personName} کم شد`
-          : `بدهی ما به ${cheque.personName} کم شد`
-      ),
+      detail: originDetail(cheque, moneyDocs, opening),
       tone: received ? 'inHand' : 'issued',
     },
     ...cheque.steps.map((step) => stepEvent(cheque, step, accounts)),

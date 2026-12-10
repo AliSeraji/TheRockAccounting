@@ -17,25 +17,30 @@ import StockPicker from './StockPicker';
 import type { StockOption } from './stockLink';
 
 // One row of a goods purchase: the item by code or description, its unit
-// (read from the item), the amount and the unit price.
+// (read from the item), the amount and the unit price. On a حواله مصرف the
+// price comes with the item (`fixedPrice`), so Enter in the amount adds a
+// row.
 export default function GoodsRow({
   line,
   number,
   blank,
   options,
   onNewItem,
+  fixedPrice = false,
 }: {
   line: GoodsPurchaseLine;
   number: number;
   blank: boolean;
   options: StockOption[];
-  onNewItem: () => void;
+  onNewItem?: () => void;
+  fixedPrice?: boolean;
 }): ReactNode {
   const update = useAccountingStore((state) => state.updateDraftLine);
   const remove = useAccountingStore((state) => state.removeDraftLine);
   const add = useAccountingStore((state) => state.addDraftLine);
   const removeRow = () => remove(line.id);
   const placeholder = blank ? '۰' : undefined;
+  const rowKeys = { addItem: add, removeItem: removeRow };
 
   return (
     <FloatingRow number={number} blank={blank} className="min-h-13.5">
@@ -71,15 +76,16 @@ export default function GoodsRow({
         value={line.quantity}
         onChange={(quantity) => update(line.id, { quantity })}
         placeholder={placeholder}
+        {...(fixedPrice ? rowKeys : {})}
       />
       <NumberCell
         column={COLUMNS.price}
+        look={fixedPrice ? 'result' : 'field'}
         value={line.price}
         onChange={(price) => update(line.id, { price })}
         isPrice
-        addItem={add}
-        removeItem={removeRow}
         placeholder={placeholder}
+        {...(fixedPrice ? {} : rowKeys)}
       />
       <NumberCell
         column={COLUMNS.total}

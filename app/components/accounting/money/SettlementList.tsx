@@ -5,18 +5,18 @@ import {
   settlingDocs,
 } from '~/store/accounting/helpers/allocations';
 import { MONEY_LABELS } from '~/store/accounting/helpers/money';
-import type { MoneyDoc, SettledDocRef } from '~/store/accounting/types';
+import type { MoneyDoc, SourceRef } from '~/store/accounting/types';
 import { useAccountingStore } from '~/store/accounting/useAccounting';
 import { formatRials } from '../shared/format';
 import { methodText } from './useMoneyRows';
 
 // What the document's own «دریافتی» or «پرداخت همین الان» is called.
-const LINKED: Record<SettledDocRef['type'], string> = {
+const LINKED: Record<SourceRef['type'], string> = {
   invoice: 'دریافتیِ همین فاکتور',
   purchase: 'پرداختِ همراه همین سند',
 };
 
-const NONE: Record<SettledDocRef['type'], string> = {
+const NONE: Record<SourceRef['type'], string> = {
   invoice: 'هنوز دریافتی برای این فاکتور ثبت نشده است.',
   purchase: 'هنوز پرداختی برای این سند ثبت نشده است.',
 };
@@ -32,7 +32,7 @@ export default function SettlementList({
   target,
   onOpen,
 }: {
-  target: SettledDocRef;
+  target: SourceRef;
   onOpen: (doc: MoneyDoc) => void;
 }): ReactNode {
   const moneyDocs = useAccountingStore((state) => state.moneyDocs);

@@ -13,9 +13,10 @@ import {
 const NEW_ITEM = 'new';
 type Choice = StockOption | typeof NEW_ITEM;
 
-// A stone or goods row's code or name, with the destination warehouse's
-// items to pick from (their code, name and stock), and «کالای جدید…» last,
-// which opens the warehouse form to create one.
+// A stone or goods row's code or name, with the warehouse's items to pick
+// from (their code, name and stock), and with `onNewItem` «کالای جدید…»
+// last, which opens the warehouse form to create one. A حواله مصرف has no
+// use for a new item, which holds nothing yet.
 export default function StockPicker({
   line,
   field,
@@ -27,16 +28,16 @@ export default function StockPicker({
   line: StockLine;
   field: 'code' | 'name';
   options: StockOption[];
-  onNewItem: () => void;
+  onNewItem?: () => void;
   placeholder?: string;
   className?: string;
 }): ReactNode {
   const update = useAccountingStore((state) => state.updateDraftLine);
   const value = line[field];
-  const choices: Choice[] = [
-    ...options.filter((option) => matchesQuery(option[field], value)),
-    NEW_ITEM,
-  ];
+  const matching = options.filter((option) =>
+    matchesQuery(option[field], value)
+  );
+  const choices: Choice[] = onNewItem ? [...matching, NEW_ITEM] : matching;
 
   return (
     <SuggestInput<Choice>
@@ -52,7 +53,7 @@ export default function StockPicker({
       isSelected={(choice) => choice !== NEW_ITEM && choice.id === line.stockId}
       onSelect={(choice) =>
         choice === NEW_ITEM
-          ? onNewItem()
+          ? onNewItem?.()
           : update(line.id, linkChange(line, choice))
       }
       renderOption={(choice) =>

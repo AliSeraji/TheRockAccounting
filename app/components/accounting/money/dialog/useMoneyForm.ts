@@ -161,6 +161,7 @@ export function useMoneyForm(
   );
   const accounts = useAccountingStore((s) => s.moneyAccounts);
   const purchases = useAccountingStore((s) => s.purchases);
+  const opening = useAccountingStore((s) => s.opening);
   const moneyDocs = useAccountingStore((s) => s.moneyDocs);
   const entries = useAccountingStore((s) => s.entries);
   const counters = useAccountingStore((s) => s.counters);
@@ -189,7 +190,7 @@ export function useMoneyForm(
     ? settleableDocs(
         direction,
         personId,
-        { invoices, purchases, moneyDocs },
+        { invoices, purchases, moneyDocs, opening },
         doc?.id
       )
     : [];

@@ -5,6 +5,7 @@ import type { ChequesSlice } from './cheques';
 import type { LedgerSlice } from './ledger';
 import type { MoneySlice } from './money';
 import type { NavigationSlice } from './navigation';
+import type { OpeningSlice } from './opening';
 import type { PurchaseDraftSlice, PurchasesSlice } from './purchases';
 import type { CategoriesSlice, TreasurySlice } from './treasury';
 
@@ -12,6 +13,7 @@ export type * from './cheques';
 export type * from './ledger';
 export type * from './money';
 export type * from './navigation';
+export type * from './opening';
 export type * from './purchases';
 export type * from './treasury';
 
@@ -43,4 +45,5 @@ export type AccountingStore = LedgerSlice &
   PurchasesSlice &
   PurchaseDraftSlice &
   MoneySlice &
-  ChequesSlice;
+  ChequesSlice &
+  OpeningSlice;

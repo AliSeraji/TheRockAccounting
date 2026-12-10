@@ -36,9 +36,19 @@
 >
 > - **The VAT rule is fixed (2026-12-10):** the discount comes before VAT (see item 13 of "What the brief was missing").
 >
-> - **Phase 8 (the overview) is done (2026-12-10):** see "Phase 8 notes". A 47-check headless Chrome run (desktop and phone) passed; the 6d, 7b, 7c and 7d runs and every store script still pass (7c now waits for the cheques list, and phase 2 expects the new counts); typecheck and `yarn build` pass. Not committed yet.
+> - **Phase 8 (the overview) is done (2026-12-10):** see "Phase 8 notes". A 47-check headless Chrome run (desktop and phone) passed; the 6d, 7b, 7c and 7d runs and every store script still pass (7c now waits for the cheques list, and phase 2 expects the new counts); typecheck and `yarn build` pass. Phases 7 and 8 (with the VAT fix) were committed by the user as `0da2347`.
 >
-> **Next step:** Phase 9 (opening balances and حواله مصرف), once the user has reviewed Phase 8. The overview stays without a date filter (the user, 2026-12-10).
+> - **Phase 9 (opening balances and حواله مصرف) started 2026-12-10:** see "Phase 9 decisions" and "Phase 9 steps" (9a opening store, 9b opening form, 9c consumption store, 9d consumption screens).
+>
+> - **9a (the opening store) is done (2026-12-10):** see "9a notes". The new store script (opening, correction, settling old debts, opening cheques) and every earlier one pass; typecheck passes. Not committed yet.
+>
+> - **9b (the opening form) is done (2026-12-10):** see "9b notes". A 37-check headless Chrome run (`browser/opening-9b.mjs`, desktop and phone) passed; every store script still passes; typecheck passes. Not committed yet.
+>
+> - **9c (the consumption store) is done (2026-12-10):** see "9c notes". The new store script (67 checks) and every earlier one pass, the 6d and Phase 8 browser runs still pass, and typecheck passes. Not committed yet.
+>
+> - **9d (the consumption screens) is done (2026-12-10), so Phase 9 and the plan's phases are complete:** see "9d notes". A 44-check headless Chrome run (`browser/consumption-9d.mjs`, desktop and phone) passed; the 6d, Phase 8 and 9b runs and every store script still pass; typecheck and Prettier pass. 9a–9d are not committed yet.
+>
+> **Next step:** go through [accounting-review-later](../memory/accounting-review-later.md) with the user, and the accountants' questions ([accountant-questions](../memory/accountant-questions.md)) once they answer.
 > Each phase is a separate step the user reviews and approves; the user approves every code diff ([review-diffs-before-writing](../memory/review-diffs-before-writing.md)).
 > Update this status line as phases land.
 
@@ -457,6 +467,81 @@ type LedgerEntry = { id; account: LedgerAccount; delta: string /* + debit, − c
   - **Invoices** are not in «آخرین اسناد», as in the artboard; their receipts are.
   - **A party-less expense's party** is its categories, as on the purchases list, without the artboard's line description.
 - **The user's decision (2026-12-10):** the overview gets no date filter or period choice, as in the artboard.
+
+**Phase 9 decisions** (the user, 2026-12-10, when Phase 9 started):
+- **The opening balances are a section of `/settings`**, «افتتاحیه», beside «پشتیبان‌گیری و داده». The accounting tabs stay as designed.
+- **حواله مصرف is a fifth kind on «خرید و هزینه»** («مصرف»), sharing the list, editor and view with purchases. Its rows are goods picked from the misc or raw warehouse.
+- **A حواله مصرف books each item at its last purchase price**, worked out automatically, not typed.
+- **No mockups.** Both screens are built in the page's existing style (form cards, floating tables, row cards on phones), and the user reviews the result.
+
+**Phase 9 defaults** (mine; also in the `accounting-review-later` memory):
+- **One opening document** (`{ type: 'opening', id: 'opening' }`), dated once. Users with `can('enterOpeningBalances')` can correct it at any time; a correction reverses what it held and posts again, like any document. It is never deleted.
+- **What it holds:**
+  - each cash box's and bank account's balance;
+  - what each person owes or is owed;
+  - each warehouse item's stock, with an optional unit cost (the stock's value goes to `inventory`);
+  - received cheques in our hands and issued cheques not yet cleared, which become cheque records with `origin` the opening.
+  - Every amount's other side is the `opening` account.
+- **Old debts can be settled.** A person's opening balance is a settleable document (`{ type: 'opening', id: personId }`, «مانده افتتاحیه»): a receipt can be put against what they owed, and a payment against what we owed them. Without that, every old debt paid would land «علی‌الحساب». Like an invoice, an opening balance that receipts or payments settle can't be lowered below them.
+- **A cheque from the opening that bounces** makes its person owe again. It has no receipt or payment, so there are no allocations to reopen.
+- **The last purchase price** is the unit price on the newest purchase row naming the item, without its share of freight or VAT. When the item has never been bought, its unit cost in the opening balances is used; failing that, the cost is zero. The price is stored on the row when the item is picked, so later purchases don't change a saved حواله.
+- **A حواله مصرف** has its own number series («حواله مصرف #n»), one warehouse (misc or raw), one expense category for the whole document (default «ملزومات مصرفی»), no party and no payment. It posts the expense category +cost and `inventory` −cost, and takes the stock out under the 'consumption' reason with its ref `{ type: 'consumption', id }`. It can't take more than an item holds.
+
+**Phase 9 steps** (each reviewed on its own):
+- **9a. The opening store:** types, `saveOpening`, its ledger lines, its stock, its cheques, the settleable opening balances (allocations, settlement and their guards), and opening documents from elsewhere (`useOpenDocument`, `documentTitle`, the stock card).
+- **9b. The opening form in `/settings`:** the date, cash and banks, people, stock per warehouse, cheques, the totals, and a confirmation before saving. Read-only without the permission.
+- **9c. The consumption store:** the 'consumption' kind of `PurchaseDraft`, the last purchase price, its checks, ledger lines, stock and numbering, and its number on the stock card.
+- **9d. The consumption screens:** «مصرف» in the editor's kind switch, its rows table and phone cards, the list filter and chip, the read-only view, and the overview's latest documents.
+
+**9a notes** (done 2026-12-10):
+- **Store:** `sections/opening.ts` (`opening`, `saveOpening(draft)`), types in `types/opening.ts`, helpers in `helpers/opening.ts` (cleaning, checks, ledger lines, stock changes, `openingAmount`, `openingNames`, `openingUnitCost`) and `helpers/openingCheques.ts` (the cheque lines: prepare, check, write).
+- **Saving** works like every other document: `permission → clean → every check → one set()` (opening, cheques, ledger entries), then `setDocumentStock({ type: 'opening', id: 'opening' })`. A correction restates both the ledger and the stock card, so every item the opening holds gets a reversal and a new «موجودی اول دوره» line when any of them changes.
+- **Stored figures** are cleaned as receipts clean theirs: `cleanAmount` and `digitsOnly` moved from `helpers/money.ts` to `helpers/ledger.ts` so both share them; quantities keep every decimal typed (a block's cubic metres).
+- **Allocations:** `SettledDocRef` is now `SourceRef | { type: 'opening'; id: personId }`. `SourceRef` (invoice or purchase) is what a linked receipt or payment comes from, and what `SettlementList` and `useOpenDocument` take. `settleableDocs` lists a person's opening balance first by date (it is dated on the opening day), titled «مانده افتتاحیه», and the money list names such an allocation that way.
+- **Guards:** a settled opening balance can't drop below what settled it, change direction or be removed (`settledDocProblems` per person and direction). An opening cheque with history can't be removed; one that has moved can't change. A person named in the opening can't be deleted (`openingNames` in `CustomerForm`).
+- **Opening cheques** move like any other: `moveCheque` dates their first move from the opening day and has no allocations to release, so a bounce just puts the amount back on the person's account. The timeline's first line reads «‹date› · افتتاحیه».
+- **Statement rows:** done in 9b. `useOpenRef` opens the opening in `/settings`.
+
+**9b notes** (done 2026-12-10):
+- **Where:** a «افتتاحیه» section in `/settings` (`SectionId` `'opening'`, icon `BookOpenCheck`), placed before «پشتیبان‌گیری و داده». The files are in `app/components/settings/sections/opening/`. On phones the settings tablist now scrolls sideways to reach it.
+- **Working copy:** the form edits `openingDraft` in the accounting store, so it survives a switch to another settings tab (a reload loses it, like everything else). `useOpeningForm` reads it, or else the saved opening (`draftOf`), or else an empty one dated today (`emptyOpening`). Saving clears it; «بازگرداندن تغییرات» asks first, then drops it.
+- **Line keys:** `OpeningPerson` and `OpeningStock` gained an `id`, the line's key in the form (cheques already had one).
+- **Cards**, each a `FormCard`, which gained an optional `icon` before the title:
+  - `OpeningHeader`: the date, what the opening is, and a note when the user lacks the permission. Its badges say whether there are unsaved changes and when it was last saved.
+  - `OpeningMoneyCard`: one amount per cash box and bank account (active ones, plus any inactive one holding an amount). With no bank account, it links to «حسابداری › صندوق و بانک».
+  - `OpeningPeopleCard` / `PersonLine`: a person from the people list (`PersonPicker allowNew={false}`), بدهکار or بستانکار, and an amount. A balance that receipts or payments settle can't be removed, and its row says by how much.
+  - `OpeningStockCard` / `StockLine`: one warehouse at a time (a SegmentedControl over the enabled warehouses, plus any with lines). A row picks an item by code or name (`SuggestInput`, options from `itemOptions.ts`, reusing the purchases' `stockLink` options). Items already on another row aren't offered. Picking a block fills in its volume. The unit cost is optional, and the row shows its value.
+  - `OpeningChequesCard` / `ChequeLine`: a received cheque «نزد ما» or an issued one not yet cleared. It reuses the money form's `ChequeFields` (through `asInstrument` / `fromInstrument`). A cheque that has moved shows as its `ChequeSummary`, read-only; one with any history has no remove button.
+  - `OpeningSummary`: a dark strip with money, receivables, payables, stock value, cheques in and out, and «سرمایه اول دوره» (assets and receivables, minus payables).
+- **Saving** (`useOpeningSaver`): always asks first (a warning Alert, worded for a first save or a correction), then lists any refusal in an error Alert and toasts on success. The button reads «ثبت افتتاحیه», or «ذخیره اصلاحات» once saved, and is disabled while nothing has changed.
+- **Without `can('enterOpeningBalances')`:** the cards sit in a disabled `fieldset`, and the save bar is hidden.
+- **Store:** `openingProblems` now refuses a stock row with no item picked.
+
+**9c notes** (done 2026-12-10):
+- **The kind:** `PurchaseKind` gained `'consumption'`. Its draft has a goods `warehouse` (misc or raw), one `categoryId`, and goods lines (`GoodsPurchaseLine`, so 9d can reuse the goods rows). It keeps `PurchaseBase`'s fields, but its party, bill and payment stay blank: `draftOfKind` starts them blank, and `cleanConsumption` blanks them again before the checks. It has no freight or VAT (`purchaseTotals` and `baseOf` test `'freight' in draft`).
+- **Where it lives:** in `purchases`, numbered from its own `consumption` series (`numberSeries(kind)`). Its ledger entries and stock movements use `{ type: 'consumption', id }`, built by `purchaseRef(kind, id)`, which the warehouse already logged under the 'consumption' reason. `documentTitle` and the stock card look such a ref up among the purchases, so it reads «حواله مصرف #۲».
+- **The price** (`helpers/consumption.ts`):
+  - `lastPurchasePrice` takes the newest goods purchase row naming the item in that warehouse, dated on or before the حواله; on the same day, the one saved later wins. It takes the row's unit price, without freight or VAT. Failing that, the opening unit cost, else 0.
+  - `updateDraftLine` runs `withPickedPrice`: picking an item puts the price on the line, unlinking clears it, and a typed price is dropped. The price changes only when the item does, so an edited line keeps its saved price.
+  - At save, `cleanConsumption` prices a linked line that has no price (one built outside the editor).
+- **Checks** (`purchaseProblems`, then `consumptionProblems`):
+  - no party is needed;
+  - each filled line must be linked to an item and have a quantity, and its price may be zero;
+  - the category must exist;
+  - the warehouse must be enabled («انبار حواله غیرفعال است»);
+  - **no item may go below zero.** An item's lines count together against its stock plus what the document being edited already took (`heldByDocument`, a new warehouse helper). The problem names the item with its stock and unit.
+- **Posting:** expense category +cost and `inventory` −cost on the document's date, with nothing when the cost is zero. No linked payment: `savePurchase`'s linked-payment step moved into `payNow`, which a حواله skips. Stock goes out through `setDocumentStock(purchaseRef(...))`, so an edit returns what the document took and takes its lines again.
+- **Defaults:** a new حواله starts in misc, booked to «ملزومات مصرفی» (`SUPPLIES_CATEGORY_ID` in `sections/categories.ts`). `withWarehouse` starts its lines over like goods, and `withFields` keeps the category only on a حواله (freight and VAT only on stock purchases).
+- **UI touched so it compiles:** the kind's labels in `purchases/common.tsx` (`PURCHASE_KIND_LABELS`, `PURCHASE_LINES_TITLE`, `documentName`), `CostsCard` hidden without freight, `purchaseTotalStats` counting a حواله's rows, and `PurchaseView`'s VAT rate. «مصرف» isn't in the kind switch or the list filter yet.
+- **Not yet (9d):** the screens; the list, its filter, chip and badge colour; `purchaseSettlement` (a party-less حواله would read as owing); the overview's latest documents and `useOpenRef` for a `consumption` ref.
+
+**9d notes** (done 2026-12-10):
+- **Kind switch and list:** «مصرف» is the fifth kind in `PURCHASE_KIND_OPTIONS`, so the editor's switch (five options, sharing the width on phones) and the list's filter (six, with «همه اسناد») both offer it. Its chip is teal (`KIND_CHIP`, next to the expense's violet). The list's party column shows its category, and «پرداخت‌شده» and «مانده بدهی» are empty (`—`); `purchaseSettlement` gives a حواله 0 and 0.
+- **Header** (`PurchaseHeaderCard`): `ConsumptionFields` replaces the party and bill fields: «دسته هزینه» (`CategorySelect`, active categories plus the one picked; `ExpenseRow` now uses it too) and an optional «شرح» on `notes`. The number preview reads the kind's own series. `WarehouseField` calls it «انبار مبدأ» and shows the misc/raw switch.
+- **Editor body:** no costs or settlement row. The save button and the stock confirmation read «ثبت حواله مصرف» (`documentName`), and `saveNote` says the stock of n items goes down.
+- **Rows:** `GoodsLines` takes a حواله too, with `CONSUMPTION_TABLE` (the price column is «بهای آخرین خرید»). `GoodsRow fixedPrice` shows the price as a read-only result and moves Enter-adds-a-row to the quantity. `StockPicker`'s `onNewItem` is optional, so a حواله offers no «کالای جدید». On phones `GoodsCards kind="consumption"` shows the price in the strip without an input.
+- **View:** `ConsumptionDetails` (category, description, date, source warehouse) and `ConsumptionSummary` («جمع سند» and a sentence saying the prices are the last purchase prices, and that the total left the warehouse's value for the category's expense) replace the purchase cards. No «ثبت پرداخت». `ViewLines` uses `consumptionViewColumns`. A row card's summary line leaves the price out when there is none.
+- **Overview and links:** `recentRows` files a حواله under its `consumption` ref, unsigned, with the warehouse in the account column. `useOpenRef` opens a `consumption` ref as the purchase it is.
 
 ### What each document posts
 

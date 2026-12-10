@@ -14,12 +14,14 @@ import type {
   MoneyInstrument,
   MoneyMethod,
   NumberingSlice,
-  SettledDocRef,
+  SourceRef,
 } from '../types';
 import { takeNumber } from '../sections/numbering';
 import { isLinkedTo, sameDocRef, type SettleableDoc } from './allocations';
 import { lostChequesTotal } from './cheques';
 import {
+  cleanAmount,
+  digitsOnly,
   entriesToPost,
   formatAmount,
   parseAmount,
@@ -129,12 +131,6 @@ export const onAccountTotal = (
         0
       )
   );
-
-const cleanAmount = (amount: string): string =>
-  formatAmount(parseAmount(convertToEnDigits(amount).replace(/[,٬]/g, '')));
-
-const digitsOnly = (text: string): string =>
-  convertToEnDigits(text).replace(/\D/g, '');
 
 // One line as it is kept: only a transfer has a tracking number, only a
 // received or issued cheque has what is written on it, and only cheque
@@ -303,7 +299,7 @@ export function moneyDocProblems(
 // «دریافتی» or «پرداخت همین الان».
 export interface LinkedDocSpec {
   direction: MoneyDirection;
-  source: SettledDocRef;
+  source: SourceRef;
   personId: string;
   personName: string;
   date: string;

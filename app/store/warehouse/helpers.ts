@@ -1,6 +1,8 @@
 import { newId } from '~/lib/id';
+import { convertToPersianDigits } from '~/lib/utils';
 import type {
   BlockItem,
+  StockDocumentRef,
   StockMovement,
   StoneStockItem,
   StoneWarehouseId,
@@ -108,6 +110,51 @@ export const stockOf = (
       return state.misc.find((i) => i.id === id)?.quantity;
     case 'raw':
       return state.raw.find((i) => i.id === id)?.quantity;
+  }
+};
+
+// What a document's movements have changed one item's stock by, reversals
+// included: what it holds of the item now (− for what it took).
+export const heldByDocument = (
+  movements: StockMovement[],
+  ref: StockDocumentRef,
+  warehouse: WarehouseId,
+  itemId: string
+): number =>
+  movements
+    .filter(
+      (movement) =>
+        movement.ref?.type === ref.type &&
+        movement.ref?.id === ref.id &&
+        movement.warehouse === warehouse &&
+        movement.itemId === itemId
+    )
+    .reduce((sum, movement) => sum + parseQuantity(movement.delta), 0);
+
+// What to call an item in a message: its code and name («۱۰۴ مرمریت»).
+// Undefined when the warehouse no longer has it.
+export const itemNameOf = (
+  state: WarehouseStore,
+  warehouse: WarehouseId,
+  id: string
+): string | undefined => {
+  const name = (...parts: string[]) =>
+    convertToPersianDigits(parts.filter(Boolean).join(' '));
+  switch (warehouse) {
+    case 'main':
+    case 'secondary': {
+      const item = state.stones[warehouse].find((i) => i.id === id);
+      return item && name(item.code, item.name);
+    }
+    case 'block': {
+      const item = state.blocks.find((i) => i.id === id);
+      return item && name(item.code, item.name);
+    }
+    case 'misc':
+    case 'raw': {
+      const item = state[warehouse].find((i) => i.id === id);
+      return item && name(item.code, item.description);
+    }
   }
 };
 

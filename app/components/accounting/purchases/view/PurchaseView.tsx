@@ -22,6 +22,8 @@ import {
   PURCHASE_LINES_TITLE,
   PurchaseKindBadge,
 } from '../common';
+import ConsumptionDetails from './ConsumptionDetails';
+import ConsumptionSummary from './ConsumptionSummary';
 import ViewLines from './ViewLines';
 
 const rials = (amount: number): string => `${formatRials(amount)} ریال`;
@@ -29,7 +31,7 @@ const rials = (amount: number): string => `${formatRials(amount)} ریال`;
 // A saved purchase or expense, read-only, laid out like a saved invoice:
 // the header with «ثبت پرداخت» and «ویرایش», the document's details, its
 // rows, and what it cost, the payments that settled it and what is still
-// owed.
+// owed. A حواله مصرف pays no one, so its details and summary are its own.
 export default function PurchaseView({
   purchase,
 }: {
@@ -46,7 +48,7 @@ export default function PurchaseView({
   const party = convertToPersianDigits(purchase.personName.trim());
   // An expense without a party pays itself, from this account.
   const account = accounts.find((a) => a.id === purchase.paidFrom);
-  const vatRate = purchase.kind === 'expense' ? '' : purchase.vatRate;
+  const vatRate = 'vatRate' in purchase ? purchase.vatRate : '';
   const { items, freight, vat, total } = purchaseTotals(purchase);
   const { paid, remaining } = purchaseSettlement(purchase, moneyDocs);
   const target = { type: 'purchase', id: purchase.id } as const;
@@ -100,25 +102,29 @@ export default function PurchaseView({
         )}
       </ViewHeader>
 
-      <FormCard title="مشخصات سند">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <ViewField
-            label={isExpense ? 'طرف حساب' : 'تامین‌کننده'}
-            value={party || (isExpense ? 'بدون طرف حساب' : '')}
-          />
-          <ViewField
-            label={isExpense ? 'شماره قبض / فاکتور' : 'شماره فاکتور فروشنده'}
-            value={purchase.billNumber}
-          />
-          <ViewField label="تاریخ" value={purchase.date} />
-          <ViewField
-            label={isExpense ? 'انبار' : 'انبار مقصد'}
-            value={
-              warehouse ? warehouseTitle(warehouse) : 'هزینه به انبار نمی‌رود'
-            }
-          />
-        </div>
-      </FormCard>
+      {purchase.kind === 'consumption' ? (
+        <ConsumptionDetails purchase={purchase} />
+      ) : (
+        <FormCard title="مشخصات سند">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ViewField
+              label={isExpense ? 'طرف حساب' : 'تامین‌کننده'}
+              value={party || (isExpense ? 'بدون طرف حساب' : '')}
+            />
+            <ViewField
+              label={isExpense ? 'شماره قبض / فاکتور' : 'شماره فاکتور فروشنده'}
+              value={purchase.billNumber}
+            />
+            <ViewField label="تاریخ" value={purchase.date} />
+            <ViewField
+              label={isExpense ? 'انبار' : 'انبار مقصد'}
+              value={
+                warehouse ? warehouseTitle(warehouse) : 'هزینه به انبار نمی‌رود'
+              }
+            />
+          </div>
+        </FormCard>
+      )}
 
       <InvoiceTableCard
         title={PURCHASE_LINES_TITLE[purchase.kind]}
@@ -127,40 +133,44 @@ export default function PurchaseView({
         <ViewLines purchase={purchase} />
       </InvoiceTableCard>
 
-      <FormCard title="خلاصه مالی">
-        <div className="flex flex-col gap-3">
-          {!isExpense && (
-            <>
-              <SummaryRow label="جمع اقلام" value={rials(items)} />
-              <SummaryRow label="کرایه حمل" value={rials(freight)} />
+      {purchase.kind === 'consumption' ? (
+        <ConsumptionSummary purchase={purchase} />
+      ) : (
+        <FormCard title="خلاصه مالی">
+          <div className="flex flex-col gap-3">
+            {!isExpense && (
+              <>
+                <SummaryRow label="جمع اقلام" value={rials(items)} />
+                <SummaryRow label="کرایه حمل" value={rials(freight)} />
+                <SummaryRow
+                  label={`ارزش افزوده (${convertToPersianDigits(vatRate || '0')}٪)`}
+                  value={rials(vat)}
+                />
+              </>
+            )}
+            <SummaryRow label="جمع سند" value={rials(total)} strong />
+            {purchase.personId ? (
+              <>
+                <SettlementList target={target} onOpen={moneyDialog.openDoc} />
+                <SummaryRow label="پرداخت‌شده" value={rials(paid)} />
+                <SummaryRow
+                  label={`مانده بدهی به ${party}`}
+                  value={rials(remaining)}
+                />
+              </>
+            ) : (
               <SummaryRow
-                label={`ارزش افزوده (${convertToPersianDigits(vatRate || '0')}٪)`}
-                value={rials(vat)}
+                label={
+                  account
+                    ? `پرداخت‌شده از ${convertToPersianDigits(account.name)}`
+                    : 'پرداخت‌شده'
+                }
+                value={rials(paid)}
               />
-            </>
-          )}
-          <SummaryRow label="جمع سند" value={rials(total)} strong />
-          {purchase.personId ? (
-            <>
-              <SettlementList target={target} onOpen={moneyDialog.openDoc} />
-              <SummaryRow label="پرداخت‌شده" value={rials(paid)} />
-              <SummaryRow
-                label={`مانده بدهی به ${party}`}
-                value={rials(remaining)}
-              />
-            </>
-          ) : (
-            <SummaryRow
-              label={
-                account
-                  ? `پرداخت‌شده از ${convertToPersianDigits(account.name)}`
-                  : 'پرداخت‌شده'
-              }
-              value={rials(paid)}
-            />
-          )}
-        </div>
-      </FormCard>
+            )}
+          </div>
+        </FormCard>
+      )}
       {moneyDialog.dialog}
     </div>
   );

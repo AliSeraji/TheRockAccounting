@@ -17,7 +17,8 @@ const measure = (values: string[], unit: string): string => {
 
 // A document's totals, for the dark bar on desktop and the totals box on
 // phones: what its rows measure, then items, freight and VAT, and its total
-// last. An expense counts its rows and categories instead.
+// last. An expense counts its rows and categories instead, and a حواله
+// مصرف its rows.
 export function purchaseTotalStats(doc: PurchaseDraft): TotalStat[] {
   const { items, freight, vat, total } = purchaseTotals(doc);
   const kept = withoutBlankLines(doc);
@@ -70,6 +71,10 @@ export function purchaseTotalStats(doc: PurchaseDraft): TotalStat[] {
       const categories = new Set(kept.lines.map((line) => line.categoryId));
       categories.delete('');
       const count = `${kept.lines.length} ردیف · ${categories.size} دسته`;
+      return [{ label: 'اقلام', value: convertToPersianDigits(count) }, sum];
+    }
+    case 'consumption': {
+      const count = `${kept.lines.length} ردیف`;
       return [{ label: 'اقلام', value: convertToPersianDigits(count) }, sum];
     }
   }

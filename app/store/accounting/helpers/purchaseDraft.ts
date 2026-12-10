@@ -11,6 +11,7 @@ import type {
   SavedPurchase,
   StonePurchaseLine,
 } from '../types';
+import { SUPPLIES_CATEGORY_ID } from '../sections/categories';
 import { deriveLines, lineSummaries, purchaseTotals } from './purchaseLines';
 import { DEFAULT_CASH_ID } from './treasury';
 
@@ -77,12 +78,14 @@ const baseOf = (draft: PurchaseDraft): DraftBase => ({
   notes: draft.notes,
   paid: draft.paid,
   paidFrom: draft.paidFrom,
-  freight: draft.kind === 'expense' ? '' : draft.freight,
-  vatRate: draft.kind === 'expense' ? '' : draft.vatRate,
+  freight: 'freight' in draft ? draft.freight : '',
+  vatRate: 'vatRate' in draft ? draft.vatRate : '',
 });
 
 // A document of `kind` with one blank line. Stone starts in the main
-// warehouse and goods in misc; an expense has no freight or VAT.
+// warehouse and goods in misc; an expense has no freight or VAT. A حواله
+// مصرف starts in misc, booked to «ملزومات مصرفی», with no party, bill or
+// payment.
 function draftOfKind(kind: PurchaseKind, base: DraftBase): PurchaseDraft {
   switch (kind) {
     case 'stone':
@@ -94,6 +97,20 @@ function draftOfKind(kind: PurchaseKind, base: DraftBase): PurchaseDraft {
     case 'expense': {
       const { freight: _freight, vatRate: _vatRate, ...common } = base;
       return { ...common, kind, lines: [blankExpense(1)] };
+    }
+    case 'consumption': {
+      const { freight: _freight, vatRate: _vatRate, ...common } = base;
+      return {
+        ...common,
+        personId: '',
+        personName: '',
+        billNumber: '',
+        paid: '',
+        kind,
+        warehouse: 'misc',
+        categoryId: SUPPLIES_CATEGORY_ID,
+        lines: [blankGoods(1)],
+      };
     }
   }
 }
@@ -128,8 +145,9 @@ export const withKind = (
 ): PurchaseDraft =>
   kind === draft.kind ? draft : draftOfKind(kind, baseOf(draft));
 
-// A stone purchase goes to main or secondary, goods to misc or raw. The
-// lines start over, since they name items of the old warehouse.
+// A stone purchase goes to main or secondary, goods (and a حواله مصرف) to
+// misc or raw. The lines start over, since they name items of the old
+// warehouse.
 export function withWarehouse(
   draft: PurchaseDraft,
   warehouse: PurchaseWarehouseId
@@ -139,7 +157,10 @@ export function withWarehouse(
       return { ...draft, warehouse, lines: [blankStone(1)] };
     }
   }
-  if (draft.kind === 'goods' && draft.warehouse !== warehouse) {
+  if (
+    (draft.kind === 'goods' || draft.kind === 'consumption') &&
+    draft.warehouse !== warehouse
+  ) {
     if (warehouse === 'misc' || warehouse === 'raw') {
       return { ...draft, warehouse, lines: [blankGoods(1)] };
     }
@@ -147,14 +168,30 @@ export function withWarehouse(
   return draft;
 }
 
-// Freight and VAT don't apply to an expense.
+// Freight and VAT only apply to goods bought for stock, the category only
+// to a حواله مصرف.
 export function withFields(
   draft: PurchaseDraft,
   fields: PurchaseFields
 ): PurchaseDraft {
-  if (draft.kind !== 'expense') return { ...draft, ...fields };
-  const { freight: _freight, vatRate: _vatRate, ...common } = fields;
-  return { ...draft, ...common };
+  const { freight, vatRate, categoryId, ...common } = fields;
+  switch (draft.kind) {
+    case 'expense':
+      return { ...draft, ...common };
+    case 'consumption':
+      return {
+        ...draft,
+        ...common,
+        categoryId: categoryId ?? draft.categoryId,
+      };
+    default:
+      return {
+        ...draft,
+        ...common,
+        freight: freight ?? draft.freight,
+        vatRate: vatRate ?? draft.vatRate,
+      };
+  }
 }
 
 export function withNewLine(draft: PurchaseDraft): PurchaseDraft {
@@ -169,6 +206,8 @@ export function withNewLine(draft: PurchaseDraft): PurchaseDraft {
       return { ...draft, lines: [...draft.lines, blankGoods(id)] };
     case 'expense':
       return { ...draft, lines: [...draft.lines, blankExpense(id)] };
+    case 'consumption':
+      return { ...draft, lines: [...draft.lines, blankGoods(id)] };
   }
 }
 
@@ -185,6 +224,8 @@ function mapLines(
     case 'goods':
       return { ...draft, lines: edit(draft.lines) };
     case 'expense':
+      return { ...draft, lines: edit(draft.lines) };
+    case 'consumption':
       return { ...draft, lines: edit(draft.lines) };
   }
 }

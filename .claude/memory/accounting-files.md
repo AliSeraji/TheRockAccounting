@@ -132,9 +132,29 @@ The files created for the accounting page, by the step that added them. The user
 - Changed, not new: `acc/overview/OverviewSection.tsx` (was the placeholder); `acc/shared/StatTile.tsx` (`glyph`), `FormCard.tsx` (`bodyClassName`); `acc/money/common.tsx` (`MoneyDirectionBadge` `label`); `acc/cheques/common.tsx` (`DueBadge` `long`); `acc/treasury/AccountStatement.tsx`; `store-acc/helpers/balances.ts` (`personTotals` counts), `helpers/cheques.ts` (`MOVE_STATUS` exported), `types/purchases.ts` and `sections/purchaseDraft.ts` (`startDraft(kind?)`); `app/app.css` (`--color-chart-in/out`); `vite.config.ts` (`optimizeDeps`); `package.json`, `yarn.lock` (`recharts`, `react-is`); `.design-sync/default-exports.ts`.
 - **Name clash:** on Windows `RecentDocs.tsx` and a `recentDocs.ts` are the same file to TypeScript, hence `recentRows.ts`.
 
+**9a (the opening store, 2026-12-10):**
+- `store-acc/types/opening.ts`: `OpeningDraft`, `OpeningBalances`, `OpeningSlice`.
+- `store-acc/helpers/opening.ts` (cleaning, checks, ledger lines, stock changes, `openingAmount`, `openingNames`, `openingUnitCost`) and `helpers/openingCheques.ts` (its cheque lines: prepare, check, write).
+- `store-acc/sections/opening.ts`: `saveOpening`.
+- Changed, not new: `store-acc/useAccounting.ts`, `types/index.ts`, `types/money.ts` (`SourceRef`, `SettledDocRef` with `opening`), `types/cheques.ts` (`origin` may be the opening); `helpers/allocations.ts` (the opening in `settleableDocs`), `helpers/ledger.ts` (`cleanAmount`, `digitsOnly`, moved from `helpers/money.ts`), `helpers/money.ts`; `sections/money.ts`, `sections/cheques.ts` (opening cheques move); `app/store/warehouse/helpers.ts` (`itemNameOf`); `acc/money/SettlementList.tsx`, `useMoneyRows.ts`, `dialog/useMoneyForm.ts`; `acc/shared/useOpenDocument.ts`; `acc/cheques/timeline.ts`, `ChequeTimeline.tsx`; `app/components/customers/CustomerForm.tsx`.
+
+**9b (the opening form, 2026-12-10):**
+- `app/components/settings/sections/opening/`:
+  - `OpeningSection.tsx` (the section, its save bar), `useOpeningForm.ts` (the working copy and its actions), `useOpeningSaver.tsx` (confirm, refusal, toast);
+  - `OpeningHeader.tsx`, `OpeningMoneyCard.tsx`, `OpeningPeopleCard.tsx` with `PersonLine.tsx`, `OpeningStockCard.tsx` with `StockLine.tsx` and `itemOptions.ts`, `OpeningChequesCard.tsx` with `ChequeLine.tsx`, `OpeningSummary.tsx`.
+- Changed, not new: `store-acc/types/opening.ts` (line `id`s, `openingDraft`), `sections/opening.ts`, `helpers/opening.ts` (`emptyOpening`, `draftOf`, `openingTotals`); `app/components/settings/types.ts`, `common.tsx`; `app/routes/settings/index.tsx`; `acc/shared/FormCard.tsx` (`icon`), `useOpenRef.ts` (opening); `.design-sync/default-exports.ts`.
+
+**9c (the consumption store, 2026-12-10):**
+- `store-acc/helpers/consumption.ts`: `lastPurchasePrice`, `withPickedPrice`, `cleanConsumption`, `consumptionProblems`.
+- Changed, not new: `store-acc/types/purchases.ts` (the `consumption` kind); `helpers/purchaseLines.ts`, `purchases.ts` (`numberSeries`, `purchaseRef`, `available` in the context), `purchasePosting.ts`, `purchaseDraft.ts`; `sections/purchases.ts` (`payNow`), `purchaseDraft.ts`, `categories.ts` (`SUPPLIES_CATEGORY_ID`); `app/store/warehouse/helpers.ts` (`heldByDocument`); `app/components/warehouse/StockCard.tsx`; `acc/shared/documents.ts`; `acc/purchases/common.tsx`, `totals.ts`, `editor/CostsCard.tsx`, `view/PurchaseView.tsx`.
+
+**9d (the consumption screens, 2026-12-10):**
+- `acc/purchases/editor/CategorySelect.tsx` (also used by `ExpenseRow`), `editor/ConsumptionFields.tsx`; `acc/purchases/view/ConsumptionDetails.tsx`, `view/ConsumptionSummary.tsx`.
+- Changed, not new: `acc/purchases/common.tsx` (`PURCHASE_KIND_OPTIONS`, `KIND_CHIP`), `columns.tsx`, `cards/GoodsCards.tsx`, `cards/summary.ts`; `editor/PurchaseHeaderCard.tsx`, `WarehouseField.tsx`, `PurchaseEditor.tsx`, `PurchaseLinesCard.tsx`, `PurchaseKindSwitch.tsx`, `saveNote.ts`, `usePurchaseSaver.tsx`, `lines/ExpenseRow.tsx`, `lines/GoodsLines.tsx`, `lines/GoodsRow.tsx`, `lines/StockPicker.tsx`, `lines/columns.ts` (`CONSUMPTION_TABLE`); `view/PurchaseView.tsx`, `view/ViewLines.tsx`, `view/columns.tsx`; `acc/overview/recentRows.ts`; `acc/shared/useOpenRef.ts`; `store-acc/helpers/allocations.ts` (`purchaseSettlement`); `.design-sync/default-exports.ts`.
+
 **Memory notes:** `accountant-questions.md` is new in 6b. `accounting-design.md` existed before; `accounting-review-later.md` and this file are new.
 
-**Not in the repo:** the verification scripts (`verify-phase2.ts` … `verify-phase7a.ts`) and the browser tests (`browser/`, with its own playwright-core install; 7b's is `money-7b.mjs`, 7c's `cheques-7c.mjs`, 7d's `cheques-7d.mjs`, Phase 8's `overview-8.mjs`) live in a session scratchpad. Up to Phase 6 that is `C:\Users\Ali\AppData\Local\Temp\claude\7513e6b283e0c72d\1ff5a47a-c46d-452e-af58-709e85aa3903\scratchpad` on the desktop PC. It is a temp folder and may be cleared; a new session can still read or copy from it while it exists.
+**Not in the repo:** the verification scripts (`verify-phase2.ts` … `verify-phase7a.ts`, `verify-phase9a.ts`, `verify-phase9c.ts`) and the browser tests (`browser/`, with its own playwright-core install; 7b's is `money-7b.mjs`, 7c's `cheques-7c.mjs`, 7d's `cheques-7d.mjs`, Phase 8's `overview-8.mjs`, 9b's `opening-9b.mjs` with `shots-9b.mjs` for screenshots, 9d's `consumption-9d.mjs`) live in a session scratchpad. Up to Phase 6 that is `C:\Users\Ali\AppData\Local\Temp\claude\7513e6b283e0c72d\1ff5a47a-c46d-452e-af58-709e85aa3903\scratchpad` on the desktop PC. It is a temp folder and may be cleared; a new session can still read or copy from it while it exists.
 
 **Why:** the user wants to see the whole footprint of the accounting work at a glance.
 **How to apply:** when a step adds or moves a file, add it here under that step. `git diff --name-status --diff-filter=AR d4b8d73..HEAD` plus `git status` rebuilds the list. Related: [[accounting-design]], [[accounting-review-later]].

@@ -7,18 +7,20 @@ import { settledDraft } from '~/store/accounting/helpers/purchaseDraft';
 import { purchaseWarehouse } from '~/store/accounting/helpers/purchases';
 import type { PurchaseSaveResult } from '~/store/accounting/types';
 import { useAccountingStore } from '~/store/accounting/useAccounting';
+import { documentName } from '../common';
 
 type Saved = Extract<PurchaseSaveResult, { ok: true }>;
 
 // Saves the editor's draft, over the document `id` when editing. A document
-// that brings goods in changes the warehouse stock, so it asks first, as
-// sales invoices do. A supplier added on the way gets their own toast.
-// Render the returned `dialogs` once.
+// that brings goods in, or takes them out, changes the warehouse stock, so
+// it asks first, as sales invoices do. A supplier added on the way gets
+// their own toast. Render the returned `dialogs` once.
 export function usePurchaseSaver(
   id: string | undefined,
   onSaved: (saved: Saved) => void
 ): { save: () => void; dialogs: ReactNode } {
   const savePurchase = useAccountingStore((state) => state.savePurchase);
+  const kind = useAccountingStore((state) => state.draft.kind);
   const warehouse = useAccountingStore((state) =>
     purchaseWarehouse(state.draft)
   );
@@ -58,7 +60,7 @@ export function usePurchaseSaver(
       <Alert
         open={confirmStock}
         set={setConfirmStock}
-        title="ثبت سند خرید"
+        title={`ثبت ${documentName(kind)}`}
         description={`موجودی «${warehouse ? warehouseTitle(warehouse) : ''}» بر اساس ردیف‌های این سند به‌روز می‌شود. ثبت شود؟`}
         variant="warning"
         cancelText="انصراف"

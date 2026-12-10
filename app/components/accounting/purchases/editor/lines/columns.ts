@@ -40,6 +40,15 @@ export const GOODS_COLUMNS = {
 
 export const GOODS_TABLE = tableOf(GOODS_COLUMNS);
 
+// A حواله مصرف's rows are goods rows priced at each item's last purchase
+// price, which isn't typed.
+export const CONSUMPTION_COLUMNS = {
+  ...GOODS_COLUMNS,
+  price: { ...GOODS_COLUMNS.price, label: 'بهای آخرین خرید' },
+} satisfies Record<string, FloatingColumn>;
+
+export const CONSUMPTION_TABLE = tableOf(CONSUMPTION_COLUMNS);
+
 export const EXPENSE_COLUMNS = {
   category: { label: 'دسته هزینه', width: 'w-[26%]', align: 'start' },
   description: { label: 'شرح', width: 'w-[42%]', align: 'start' },

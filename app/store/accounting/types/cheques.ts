@@ -70,9 +70,10 @@ export type Cheque = ChequeDetails & {
   // receipt or payment was saved.
   personId: string;
   personName: string;
-  // The receipt (received) or payment (issued) the cheque came with. Its
-  // line in that document changes only while the cheque hasn't moved.
-  origin: { type: MoneyDirection; id: string };
+  // The receipt (received) or payment (issued) the cheque came with, or the
+  // opening balances for one held on the opening day. Its line there changes
+  // only while the cheque hasn't moved.
+  origin: { type: MoneyDirection | 'opening'; id: string };
   // The payment that gave a received cheque to a supplier («خرج چک»); ''
   // while it hasn't been spent.
   spentBy: string;

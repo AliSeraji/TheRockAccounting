@@ -10,6 +10,7 @@ import type {
 } from '~/store/accounting/types';
 import {
   BLOCK_LINE_COLUMNS as BLOCK,
+  CONSUMPTION_COLUMNS as CONSUMPTION,
   EXPENSE_COLUMNS as EXPENSE,
   GOODS_COLUMNS as GOODS,
   STONE_LINE_COLUMNS as STONE,
@@ -56,19 +57,25 @@ export const blockViewColumns: DetailColumn<BlockPurchaseLine>[] = [
   },
 ];
 
-export const goodsViewColumns: DetailColumn<GoodsPurchaseLine>[] = [
-  { ...GOODS.code, render: (line) => code(line.code) },
-  { ...GOODS.name, render: (line) => text(line.name) },
-  { ...GOODS.unit, render: (line) => text(line.unit) },
-  { ...GOODS.quantity, render: (line) => text(line.quantity) },
-  { ...GOODS.price, render: (line) => amount(line.price) },
+// Goods rows, and a حواله مصرف's, whose price is named as its own.
+const goodsColumns = (
+  columns: typeof GOODS | typeof CONSUMPTION
+): DetailColumn<GoodsPurchaseLine>[] => [
+  { ...columns.code, render: (line) => code(line.code) },
+  { ...columns.name, render: (line) => text(line.name) },
+  { ...columns.unit, render: (line) => text(line.unit) },
+  { ...columns.quantity, render: (line) => text(line.quantity) },
+  { ...columns.price, render: (line) => amount(line.price) },
   {
-    ...GOODS.total,
+    ...columns.total,
     width: 'w-[21%]',
     strong: true,
     render: (line) => amount(line.total),
   },
 ];
+
+export const goodsViewColumns = goodsColumns(GOODS);
+export const consumptionViewColumns = goodsColumns(CONSUMPTION);
 
 export const expenseViewColumns = (
   categories: ExpenseCategory[]

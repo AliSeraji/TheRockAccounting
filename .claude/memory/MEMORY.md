@@ -3,7 +3,7 @@
 - [Invoice tablist Option C trial](invoice-tablist-option-c-trial.md) — restyle on trial; git blob hash to revert
 - [Block invoice + invoice list](block-invoice-tab.md) — 2026-10-08 block invoice, submit/list/detail/edit flow, user's choices vs my defaults
 - [Backend readiness + stock plan](backend-readiness.md) — 5-point plan for stock changes before backend (ledger, sales-only, ids done, event actions, NUMERIC)
-- [Accounting page design](accounting-design.md) — plan in .claude/plans/accounting-page.md; branch `accounting`; Phases 0–6 committed (6 is 46c03f2); Phases 7 (cheques) and 8 (overview) done, uncommitted; Phase 9 next; answers inside
+- [Accounting page design](accounting-design.md) — plan in .claude/plans/accounting-page.md; branch `accounting`; Phases 0–8 committed (7+8 are 0da2347); Phase 9 (9a–9d: opening balances, حواله مصرف) done, uncommitted; next the review-later list; answers inside
 - [Accounting files](accounting-files.md) — every file created for the accounting page, by step; add new ones as steps land
 - [Questions for the accountants](accountant-questions.md) — user will ask them: on-account tile counts all time; invoice list «قابل پرداخت» vs «مانده». Don't change until they answer (VAT answered and done 2026-12-10: discount before VAT, `invoiceTax`)
 - [Accounting: review later](accounting-review-later.md) — defaults I chose (VAT 0%, rows cleared on kind change, …); revisit with the user after the page is done and tested

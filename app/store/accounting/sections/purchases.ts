@@ -2,11 +2,16 @@ import type { StateCreator } from 'zustand';
 import { newId } from '~/lib/id';
 import { can } from '~/lib/permissions';
 import { useCustomersStore } from '~/store/customers/useCustomers';
-import { stockOf } from '~/store/warehouse/helpers';
+import {
+  heldByDocument,
+  parseQuantity,
+  stockOf,
+} from '~/store/warehouse/helpers';
 import { useWarehouseStore } from '~/store/warehouse/useWarehouse';
 import type {
   AccountingStore,
   BlockPurchaseLine,
+  LedgerEntry,
   PurchaseDraft,
   PurchaseSaveResult,
   PurchasesSlice,
@@ -18,6 +23,7 @@ import {
   purchaseTitle,
   settledDocProblems,
 } from '../helpers/allocations';
+import { cleanConsumption } from '../helpers/consumption';
 import { entriesToPost } from '../helpers/ledger';
 import { writeLinkedDoc } from '../helpers/money';
 import {
@@ -31,7 +37,11 @@ import {
   purchaseLedgerLines,
   purchaseStock,
 } from '../helpers/purchasePosting';
-import { purchaseProblems } from '../helpers/purchases';
+import {
+  numberSeries,
+  purchaseProblems,
+  purchaseRef,
+} from '../helpers/purchases';
 import { resolveSupplier } from '../helpers/suppliers';
 import { takeNumber } from './numbering';
 
@@ -83,6 +93,45 @@ const finalize = (draft: PurchaseDraft, date: string): PurchaseDraft => {
     : kept;
 };
 
+type LinkedState = Pick<
+  AccountingStore,
+  'moneyDocs' | 'counters' | 'entries' | 'moneyAccounts'
+>;
+
+// What was paid now becomes the document's linked payment, settling it as
+// far as other payments left it open. Without a party there is no one to
+// pay: the document pays itself, and any earlier linked payment is emptied.
+function payNow(
+  saved: SavedPurchase,
+  state: LinkedState,
+  now: string
+): Pick<LinkedState, 'moneyDocs' | 'counters'> & { added: LedgerEntry[] } {
+  const ref = { type: 'purchase', id: saved.id } as const;
+  const { total, paid } = purchaseTotals(saved);
+  const open = Math.max(
+    0,
+    total -
+      allocatedTo(
+        state.moneyDocs.filter((doc) => !isLinkedTo(doc, ref)),
+        ref
+      )
+  );
+  return writeLinkedDoc(
+    state,
+    {
+      direction: 'payment',
+      source: ref,
+      personId: saved.personId,
+      personName: saved.personName,
+      date: saved.date,
+      amount: saved.personId ? paid : 0,
+      accountId: saved.paidFrom,
+      settle: Math.min(paid, open),
+    },
+    now
+  );
+}
+
 export const createPurchasesSlice: StateCreator<
   AccountingStore,
   [],
@@ -109,14 +158,21 @@ export const createPurchasesSlice: StateCreator<
       return refused('نوع سند ثبت‌شده را نمی‌توان تغییر داد');
     }
 
-    const draft = deriveLines(input);
+    const draft = deriveLines(cleanConsumption(input, get()));
     const warehouse = useWarehouseStore.getState();
+    const before = existing && purchaseRef(existing.kind, existing.id);
     const problems = purchaseProblems(draft, {
       moneyAccounts,
       expenseCategories,
       enabled: warehouse.enabled,
       hasItem: (where, itemId) =>
         stockOf(warehouse, where, itemId) !== undefined,
+      // An edit first returns what the document took.
+      available: (where, itemId) =>
+        parseQuantity(stockOf(warehouse, where, itemId) ?? '') -
+        (before
+          ? heldByDocument(warehouse.movements, before, where, itemId)
+          : 0),
     });
     if (problems.length > 0) return { ok: false, problems };
     const customers = useCustomersStore.getState();
@@ -144,7 +200,7 @@ export const createPurchasesSlice: StateCreator<
     const now = new Date().toISOString();
     const numbered = existing
       ? { number: existing.number, counters }
-      : takeNumber(counters, draft.kind === 'expense' ? 'expense' : 'purchase');
+      : takeNumber(counters, numberSeries(draft.kind));
     const saved: SavedPurchase = {
       ...finalize(draft, now),
       personId: supplier.personId,
@@ -154,7 +210,7 @@ export const createPurchasesSlice: StateCreator<
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
     };
-    const ref = { type: 'purchase', id: saved.id } as const;
+    const ref = purchaseRef(saved.kind, saved.id);
     // Balanced by construction, so never null.
     const added =
       entriesToPost(
@@ -164,38 +220,20 @@ export const createPurchasesSlice: StateCreator<
         purchaseLedgerLines(saved),
         now
       ) ?? [];
-    // What was paid now becomes the document's linked payment, settling it
-    // as far as other payments left it open. Without a party there is no
-    // one to pay: the document pays itself, and any earlier linked payment
-    // is emptied.
-    const { total, paid } = purchaseTotals(saved);
-    const open = Math.max(
-      0,
-      total -
-        allocatedTo(
-          moneyDocs.filter((doc) => !isLinkedTo(doc, ref)),
-          ref
-        )
-    );
-    const linked = writeLinkedDoc(
-      {
-        moneyDocs,
-        counters: numbered.counters,
-        entries: [...entries, ...added],
-        moneyAccounts,
-      },
-      {
-        direction: 'payment',
-        source: ref,
-        personId: saved.personId,
-        personName: saved.personName,
-        date: saved.date,
-        amount: saved.personId ? paid : 0,
-        accountId: saved.paidFrom,
-        settle: Math.min(paid, open),
-      },
-      now
-    );
+    // A حواله مصرف pays no one.
+    const linked =
+      saved.kind === 'consumption'
+        ? { moneyDocs, counters: numbered.counters, added: [] }
+        : payNow(
+            saved,
+            {
+              moneyDocs,
+              counters: numbered.counters,
+              entries: [...entries, ...added],
+              moneyAccounts,
+            },
+            now
+          );
 
     set({
       purchases: existing
@@ -206,7 +244,7 @@ export const createPurchasesSlice: StateCreator<
       moneyDocs: linked.moneyDocs,
     });
     // The warehouse follows the saved document: an edit returns what it
-    // brought in and brings its lines in again.
+    // brought in (or took out) and moves its lines again.
     useWarehouseStore.getState().setDocumentStock(ref, purchaseStock(saved));
 
     return {

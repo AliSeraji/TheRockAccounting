@@ -6,11 +6,13 @@ import type {
   MoneyAllocation,
   MoneyDirection,
   MoneyDoc,
+  OpeningBalances,
   PurchaseKind,
   SavedPurchase,
   SettledDocRef,
 } from '../types';
 import { formatAmount, parseAmount, roundAmount } from './ledger';
+import { OPENING_TITLE, openingAmount } from './opening';
 import { purchaseTotals } from './purchaseLines';
 import { purchaseSeries } from './purchases';
 
@@ -54,11 +56,13 @@ export function settlingDocs(
 }
 
 // What a purchase or expense has been paid and still owes. Payments settle
-// a document with a party; an expense without one pays itself in full.
+// a document with a party; an expense without one pays itself in full. A
+// حواله مصرف pays and owes no one.
 export function purchaseSettlement(
   purchase: SavedPurchase,
   moneyDocs: MoneyDoc[]
 ): { paid: number; remaining: number } {
+  if (purchase.kind === 'consumption') return { paid: 0, remaining: 0 };
   const { total, paid } = purchaseTotals(purchase);
   const settled = purchase.personId
     ? allocatedTo(moneyDocs, { type: 'purchase', id: purchase.id })
@@ -99,20 +103,38 @@ export interface SettleSources {
   invoices: SavedInvoice[];
   purchases: SavedPurchase[];
   moneyDocs: MoneyDoc[];
+  opening: OpeningBalances | null;
 }
 
-// What `personId` can settle: their sales invoices by a receipt, or their
+type Candidate = Omit<SettleableDoc, 'remaining'> & { createdAt: string };
+
+// What `personId` can settle: what they owed in the opening balances and
+// their sales invoices by a receipt, or what they were owed and their
 // purchases and expenses by a payment. Oldest first, by date and then by
 // when each was saved, as allocation fills them. `exceptId` is the receipt
 // or payment being edited: its own allocations don't count as settled.
 export function settleableDocs(
   direction: MoneyDirection,
   personId: string,
-  { invoices, purchases, moneyDocs }: SettleSources,
+  { invoices, purchases, moneyDocs, opening }: SettleSources,
   exceptId?: string
 ): SettleableDoc[] {
   const others = moneyDocs.filter((doc) => doc.id !== exceptId);
-  const docs =
+  const owed =
+    (direction === 'receipt' ? 1 : -1) * openingAmount(opening, personId);
+  const fromOpening: Candidate[] =
+    opening && owed > 0
+      ? [
+          {
+            ref: { type: 'opening', id: personId },
+            title: OPENING_TITLE,
+            date: opening.date,
+            total: roundAmount(owed),
+            createdAt: opening.createdAt,
+          },
+        ]
+      : [];
+  const fromDocs: Candidate[] =
     direction === 'receipt'
       ? invoices
           .filter(
@@ -135,7 +157,7 @@ export function settleableDocs(
             total: roundAmount(purchaseTotals(purchase).total),
             createdAt: purchase.createdAt,
           }));
-  return docs
+  return [...fromOpening, ...fromDocs]
     .sort(
       (a, b) =>
         dayOf(a.date) - dayOf(b.date) || a.createdAt.localeCompare(b.createdAt)

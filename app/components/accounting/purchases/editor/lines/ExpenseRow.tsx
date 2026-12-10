@@ -4,17 +4,11 @@ import FloatingRow from '~/components/floating-table/FloatingRow';
 import NumberCell from '~/components/floating-table/NumberCell';
 import { CELL, TEXT_INPUT } from '~/components/floating-table/styles';
 import { Input } from '~/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '~/components/ui/select';
 import { TableCell } from '~/components/ui/table';
 import { cn, convertToPersianDigits } from '~/lib/utils';
 import type { ExpenseLine } from '~/store/accounting/types';
 import { useAccountingStore } from '~/store/accounting/useAccounting';
+import CategorySelect from '../CategorySelect';
 import { EXPENSE_COLUMNS } from './columns';
 
 // One row of an expense: its category, what it was for, and the amount.
@@ -28,39 +22,19 @@ export default function ExpenseRow({
   number: number;
   blank: boolean;
 }): ReactNode {
-  const categories = useAccountingStore((state) => state.expenseCategories);
   const update = useAccountingStore((state) => state.updateDraftLine);
   const remove = useAccountingStore((state) => state.removeDraftLine);
   const add = useAccountingStore((state) => state.addDraftLine);
-
-  // Inactive categories are hidden, except the one a saved row already has.
-  const shown = categories.filter(
-    (category) => category.isActive || category.id === line.categoryId
-  );
   const removeRow = () => remove(line.id);
 
   return (
     <FloatingRow number={number} blank={blank} className="min-h-13.5">
       <TableCell className={cn(CELL, EXPENSE_COLUMNS.category.width)}>
-        <Select
+        <CategorySelect
           value={line.categoryId}
-          onValueChange={(categoryId) => update(line.id, { categoryId })}
-        >
-          <SelectTrigger
-            dir="rtl"
-            aria-label="دسته هزینه"
-            className="h-8.5 rounded-lg border-slate-300 px-2.5 text-sm"
-          >
-            <SelectValue placeholder="انتخاب دسته" />
-          </SelectTrigger>
-          <SelectContent dir="rtl">
-            {shown.map((category) => (
-              <SelectItem key={category.id} value={category.id}>
-                {convertToPersianDigits(category.name)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          onChange={(categoryId) => update(line.id, { categoryId })}
+          className="h-8.5 rounded-lg border-slate-300 px-2.5 text-sm"
+        />
       </TableCell>
       <TableCell className={cn(CELL, EXPENSE_COLUMNS.description.width)}>
         <Input

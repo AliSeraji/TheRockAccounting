@@ -75,9 +75,9 @@ export function sourceTitle(
 }
 
 // A document's kind and number as the accounting pages show it, e.g.
-// «خرید #۱۲», «هزینه #۳» or «انتقال #۴», and a cheque's move with its
-// serial, e.g. «وصول چک ۸۸۲۱۰۴». A document without a number, or one not
-// found, is named by its kind.
+// «خرید #۱۲», «هزینه #۳», «حواله مصرف #۲» or «انتقال #۴», and a cheque's
+// move with its serial, e.g. «وصول چک ۸۸۲۱۰۴». A document without a
+// number, or one not found, is named by its kind.
 export function documentTitle(ref: DocRef, lookup: DocumentLookup): string {
   if (ref.type === 'chequeStep') {
     const found = findChequeStep(lookup.cheques, ref.id);
@@ -91,7 +91,8 @@ export function documentTitle(ref: DocRef, lookup: DocumentLookup): string {
   if (ref.type === 'invoice') {
     number = lookup.invoices.find((saved) => saved.id === ref.id)?.data
       .invoiceNumber;
-  } else if (ref.type === 'purchase') {
+  } else if (ref.type === 'purchase' || ref.type === 'consumption') {
+    // A حواله مصرف is kept with the purchases.
     const purchase = lookup.purchases.find((saved) => saved.id === ref.id);
     if (purchase) {
       series = purchaseSeries(purchase.kind);

@@ -91,13 +91,13 @@ export default function StockCard({
   const invoices = useInvoicesStore((state) => state.invoices);
   const purchases = useAccountingStore((state) => state.purchases);
   const isMobile = useIsMobile();
-  // حواله مصرف adds its number when its document is built.
+  // A حواله مصرف is kept with the purchases.
   const documentNumber = ({ ref }: StockMovement) => {
     if (ref?.type === 'invoice') {
       return invoices.find((invoice) => invoice.id === ref.id)?.data
         .invoiceNumber;
     }
-    if (ref?.type === 'purchase') {
+    if (ref?.type === 'purchase' || ref?.type === 'consumption') {
       return purchases.find((purchase) => purchase.id === ref.id)?.number;
     }
     return undefined;

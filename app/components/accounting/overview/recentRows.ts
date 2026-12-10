@@ -1,10 +1,14 @@
+import { warehouseTitle } from '~/components/warehouse/common';
 import { jalaliKey } from '~/lib/jalali';
 import { convertToPersianDigits } from '~/lib/utils';
 import { liveSteps, MOVE_STATUS } from '~/store/accounting/helpers/cheques';
 import { parseAmount } from '~/store/accounting/helpers/ledger';
 import { instrumentsTotal } from '~/store/accounting/helpers/money';
 import { purchaseTotals } from '~/store/accounting/helpers/purchaseLines';
-import { purchaseSeries } from '~/store/accounting/helpers/purchases';
+import {
+  purchaseRef,
+  purchaseSeries,
+} from '~/store/accounting/helpers/purchases';
 import type {
   Cheque,
   DocRef,
@@ -81,8 +85,10 @@ const moneyRows = ({ moneyDocs, accounts }: RecentSources): RecentDoc[] =>
     ];
   });
 
-// Purchases and expenses at their total. Money paid now shows as its own
-// payment; only an expense without a party pays itself, from its account.
+// Purchases, expenses and حواله‌های مصرف at their total. Money paid now
+// shows as its own payment; only an expense without a party pays itself,
+// from its account. A حواله moves no money and names the warehouse its
+// goods left.
 const purchaseRows = ({
   purchases,
   accounts,
@@ -91,15 +97,21 @@ const purchaseRows = ({
   purchases.map((purchase): RecentDoc => {
     const paysItself = purchase.kind === 'expense' && !purchase.personName;
     const total = purchaseTotals(purchase).total;
+    const ref = purchaseRef(purchase.kind, purchase.id);
     return {
-      id: `purchase:${purchase.id}`,
-      ref: { type: 'purchase', id: purchase.id },
+      id: `${ref.type}:${purchase.id}`,
+      ref,
       kind: 'purchase',
       label: purchaseSeries(purchase.kind),
       number: purchase.number,
       date: purchase.date,
       party: partyOf(purchase, categories),
-      account: paysItself ? nameOf(accounts, purchase.paidFrom) : '',
+      account:
+        purchase.kind === 'consumption'
+          ? warehouseTitle(purchase.warehouse)
+          : paysItself
+            ? nameOf(accounts, purchase.paidFrom)
+            : '',
       amount: paysItself ? -total : total,
       signed: paysItself,
       createdAt: purchase.createdAt,

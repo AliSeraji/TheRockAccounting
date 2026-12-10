@@ -7,28 +7,35 @@ import { lineSummaries } from '~/store/accounting/helpers/purchaseLines';
 import type { PurchaseDraft } from '~/store/accounting/types';
 import { useWarehouseStore } from '~/store/warehouse/useWarehouse';
 import GoodsCards from '../../cards/GoodsCards';
-import { GOODS_TABLE } from './columns';
+import { CONSUMPTION_TABLE, GOODS_TABLE } from './columns';
 import GoodsRow from './GoodsRow';
 import { goodsOptions } from './stockLink';
 import { useNewStockItem } from './useNewStockItem';
 
 // A goods purchase's rows, picked from the items of its warehouse (misc or
-// raw). Phones get one card per row instead of the table.
+// raw), or a حواله مصرف's, whose prices come with the items and which
+// offers no new item (it would hold nothing to take). Phones get one card
+// per row instead of the table.
 export default function GoodsLines({
   draft,
 }: {
-  draft: Extract<PurchaseDraft, { kind: 'goods' }>;
+  draft: Extract<PurchaseDraft, { kind: 'goods' | 'consumption' }>;
 }): ReactNode {
   const items = useWarehouseStore((state) => state[draft.warehouse]);
   const { open, dialog } = useNewStockItem(draft.warehouse);
   const isMobile = useIsMobile();
   const options = goodsOptions(items);
   const summaries = lineSummaries(draft);
+  const buying = draft.kind === 'goods';
 
   if (isMobile) {
     return (
       <>
-        <GoodsCards lines={draft.lines} edit={{ options, onNewItem: open }} />
+        <GoodsCards
+          lines={draft.lines}
+          kind={draft.kind}
+          edit={{ options, onNewItem: buying ? open : undefined }}
+        />
         {dialog}
       </>
     );
@@ -37,7 +44,7 @@ export default function GoodsLines({
   return (
     <>
       <FloatingTable
-        columns={GOODS_TABLE}
+        columns={buying ? GOODS_TABLE : CONSUMPTION_TABLE}
         track
         className={MIN_TABLE_WIDTH}
         onKeyDown={handleArrowNavigation}
@@ -49,7 +56,8 @@ export default function GoodsLines({
             number={index + 1}
             blank={!summaries[index].filled}
             options={options}
-            onNewItem={() => open(line)}
+            onNewItem={buying ? () => open(line) : undefined}
+            fixedPrice={!buying}
           />
         ))}
       </FloatingTable>

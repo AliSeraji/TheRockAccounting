@@ -19,7 +19,8 @@ import { usePurchaseSaver } from './usePurchaseSaver';
 // Writes a new purchase or expense from the store's draft, or edits the
 // saved `purchase` (loaded into the draft first). Every kind shares one
 // layout: the header, the rows, freight and VAT beside the payment, the
-// totals bar and the save bar. A saved document keeps its kind.
+// totals bar and the save bar. A حواله مصرف pays no one, so it has no
+// payment card. A saved document keeps its kind.
 export default function PurchaseEditor({
   purchase,
 }: {
@@ -79,10 +80,12 @@ export default function PurchaseEditor({
 
       <PurchaseHeaderCard purchase={purchase} />
       <PurchaseLinesCard />
-      <div className="flex flex-col gap-4 lg:flex-row">
-        <CostsCard />
-        <SettlementCard />
-      </div>
+      {draft.kind !== 'consumption' && (
+        <div className="flex flex-col gap-4 lg:flex-row">
+          <CostsCard />
+          <SettlementCard />
+        </div>
+      )}
       <PurchaseTotalBar />
 
       <div className="flex flex-wrap items-center justify-between gap-3">

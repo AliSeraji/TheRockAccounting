@@ -48,7 +48,7 @@ function FixedWarehouse({
 
 // Where the document's goods go: main or secondary for stone, misc or raw
 // for goods. A block purchase always goes to the block warehouse, and an
-// expense to none.
+// expense to none. A حواله مصرف takes its goods out of misc or raw.
 export default function WarehouseField(): ReactNode {
   const kind = useAccountingStore((state) => state.draft.kind);
   const warehouse = useAccountingStore((state) =>
@@ -62,9 +62,15 @@ export default function WarehouseField(): ReactNode {
 
   const change = (next: string) =>
     confirm(() => setDraftWarehouse(next as PurchaseWarehouseId));
+  const label =
+    kind === 'expense'
+      ? 'انبار'
+      : kind === 'consumption'
+        ? 'انبار مبدأ'
+        : 'انبار مقصد';
 
   return (
-    <FormField label={kind === 'expense' ? 'انبار' : 'انبار مقصد'}>
+    <FormField label={label}>
       {kind === 'stone' && (
         <Select value={warehouse ?? ''} onValueChange={change}>
           <SelectTrigger dir="rtl">
@@ -79,12 +85,12 @@ export default function WarehouseField(): ReactNode {
           </SelectContent>
         </Select>
       )}
-      {kind === 'goods' && (
+      {(kind === 'goods' || kind === 'consumption') && (
         <SegmentedControl
           value={warehouse ?? ''}
           onChange={change}
           options={GOODS_OPTIONS}
-          label="انبار مقصد"
+          label={label}
           fullWidth
         />
       )}

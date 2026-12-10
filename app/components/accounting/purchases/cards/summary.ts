@@ -56,16 +56,20 @@ export const blockLineSummary = (
   measure: formatMeasure(line.volume, BLOCK_MEASURE_UNIT),
 });
 
-export const goodsLineSummary = (line: GoodsPurchaseLine): RowSummary => ({
-  title: digits(line.name),
-  code: digits(line.code),
-  meta:
-    formatValue(line.quantity) && formatAmount(line.price)
-      ? `${formatValue(line.quantity)} ${line.unit} × ${formatAmount(line.price)}`
-      : '',
-  amount: formatAmount(line.total),
-  measure: '',
-});
+// A row without a price (a حواله مصرف's item never bought) shows its amount
+// alone.
+export const goodsLineSummary = (line: GoodsPurchaseLine): RowSummary => {
+  const quantity = formatValue(line.quantity);
+  const price = formatAmount(line.price);
+  const amount = quantity && `${quantity} ${line.unit}`.trim();
+  return {
+    title: digits(line.name),
+    code: digits(line.code),
+    meta: amount && price ? `${amount} × ${price}` : amount,
+    amount: formatAmount(line.total),
+    measure: '',
+  };
+};
 
 export const expenseLineSummary = (
   line: ExpenseLine,

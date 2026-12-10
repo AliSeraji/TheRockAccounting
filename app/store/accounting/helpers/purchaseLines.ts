@@ -60,6 +60,8 @@ export function deriveLines(draft: PurchaseDraft): PurchaseDraft {
       return { ...draft, lines: draft.lines.map(deriveBlockLine) };
     case 'goods':
       return { ...draft, lines: draft.lines.map(deriveGoodsLine) };
+    case 'consumption':
+      return { ...draft, lines: draft.lines.map(deriveGoodsLine) };
     case 'expense':
       return draft;
   }
@@ -95,6 +97,12 @@ const EXPENSE_INPUTS = [
   'description',
   'amount',
 ] as const satisfies readonly (keyof ExpenseLine)[];
+// A حواله مصرف's price comes with its item, so it isn't typed.
+const CONSUMPTION_INPUTS = [
+  'code',
+  'name',
+  'quantity',
+] as const satisfies readonly (keyof GoodsPurchaseLine)[];
 
 const isFilled = <L>(line: L, inputs: readonly (keyof L)[]): boolean =>
   inputs.some((field) => String(line[field]).trim() !== '');
@@ -109,6 +117,7 @@ export const isFilledLine = (
     block: BLOCK_INPUTS,
     goods: GOODS_INPUTS,
     expense: EXPENSE_INPUTS,
+    consumption: CONSUMPTION_INPUTS,
   };
   const fields = line as unknown as Record<string, unknown>;
   return inputs[kind].some(
@@ -142,6 +151,11 @@ export function lineSummaries(
         filled: isFilled(line, EXPENSE_INPUTS),
         amount: toNumber(line.amount),
       }));
+    case 'consumption':
+      return draft.lines.map((line) => ({
+        filled: isFilled(line, CONSUMPTION_INPUTS),
+        amount: toNumber(line.total),
+      }));
   }
 }
 
@@ -158,6 +172,8 @@ export function withoutBlankLines(draft: PurchaseDraft): PurchaseDraft {
       return { ...draft, lines: keep(draft.lines, GOODS_INPUTS) };
     case 'expense':
       return { ...draft, lines: keep(draft.lines, EXPENSE_INPUTS) };
+    case 'consumption':
+      return { ...draft, lines: keep(draft.lines, CONSUMPTION_INPUTS) };
   }
 }
 
@@ -172,13 +188,15 @@ export type PurchaseTotals = {
   remaining: number;
 };
 
-// VAT is a percentage of the items only, rounded to whole rials.
+// VAT is a percentage of the items only, rounded to whole rials. Only goods
+// bought for stock carry freight and VAT; a حواله مصرف costs what its goods
+// cost.
 export function purchaseTotals(draft: PurchaseDraft): PurchaseTotals {
   const items = lineSummaries(draft).reduce(
     (sum, line) => sum + (line.filled ? line.amount : 0),
     0
   );
-  const isStock = draft.kind !== 'expense';
+  const isStock = 'freight' in draft;
   const freight = isStock ? toNumber(draft.freight) : 0;
   const vat = isStock ? Math.round((items * toNumber(draft.vatRate)) / 100) : 0;
   const total = items + freight + vat;

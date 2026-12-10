@@ -14,7 +14,7 @@ import type {
   LedgerLine,
   MoneyDoc,
   MoneySlice,
-  SettledDocRef,
+  SourceRef,
 } from '../types';
 import {
   allocatedTo,
@@ -45,7 +45,7 @@ const refused = (problem: string): DocSaveResult => ({
   problems: [problem],
 });
 
-const SOURCE_NAMES: Record<SettledDocRef['type'], string> = {
+const SOURCE_NAMES: Record<SourceRef['type'], string> = {
   invoice: 'فاکتور',
   purchase: 'سند خرید',
 };
@@ -59,8 +59,15 @@ export const createMoneySlice: StateCreator<
   moneyDocs: [],
 
   saveMoneyDoc: (input, id) => {
-    const { moneyDocs, moneyAccounts, purchases, entries, counters, cheques } =
-      get();
+    const {
+      moneyDocs,
+      moneyAccounts,
+      purchases,
+      entries,
+      counters,
+      cheques,
+      opening,
+    } = get();
     const existing = moneyDocs.find((doc) => doc.id === id);
     if (id && !existing) return refused('سند پیدا نشد');
     if (existing?.source) {
@@ -84,7 +91,12 @@ export const createMoneySlice: StateCreator<
     const settleable = settleableDocs(
       draft.direction,
       draft.personId,
-      { invoices: useInvoicesStore.getState().invoices, purchases, moneyDocs },
+      {
+        invoices: useInvoicesStore.getState().invoices,
+        purchases,
+        moneyDocs,
+        opening,
+      },
       existing?.id
     );
     const problems = [

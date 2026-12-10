@@ -23,16 +23,19 @@ export interface PurchaseColumnContext {
 }
 
 // Who the document is with. An expense without a party names its
-// categories instead.
+// categories instead, and a حواله مصرف the category it was booked to.
 export const partyOf = (
   purchase: SavedPurchase,
   categories: ExpenseCategory[]
 ): string => {
   if (purchase.personName) return purchase.personName;
-  if (purchase.kind !== 'expense') return EMPTY;
-  const names = purchase.lines.map(
-    (line) => categories.find((c) => c.id === line.categoryId)?.name ?? ''
-  );
+  const ids =
+    purchase.kind === 'expense'
+      ? purchase.lines.map((line) => line.categoryId)
+      : purchase.kind === 'consumption'
+        ? [purchase.categoryId]
+        : [];
+  const names = ids.map((id) => categories.find((c) => c.id === id)?.name);
   return [...new Set(names.filter(Boolean))].join('، ') || EMPTY;
 };
 
@@ -103,18 +106,22 @@ export const purchaseColumns = ({
     mobile: 'highlight',
     render: (purchase) => formatRials(purchaseTotals(purchase).total),
   },
+  // A حواله مصرف pays no one.
   {
     key: 'paid',
     label: 'پرداخت‌شده',
     width: 'w-[10%]',
     render: (purchase) =>
-      formatRials(purchaseSettlement(purchase, moneyDocs).paid),
+      purchase.kind === 'consumption'
+        ? EMPTY
+        : formatRials(purchaseSettlement(purchase, moneyDocs).paid),
   },
   {
     key: 'remaining',
     label: 'مانده بدهی',
     width: 'w-[11%]',
     render: (purchase) => {
+      if (purchase.kind === 'consumption') return EMPTY;
       const { remaining } = purchaseSettlement(purchase, moneyDocs);
       return (
         <span className={remaining > 0 ? 'font-semibold' : 'text-slate-500'}>

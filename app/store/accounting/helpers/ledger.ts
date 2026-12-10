@@ -1,5 +1,6 @@
 import { newId } from '~/lib/id';
 import { restate } from '~/lib/ledger';
+import { convertToEnDigits } from '~/lib/utils';
 import type { DocRef, LedgerAccount, LedgerEntry, LedgerLine } from '../types';
 
 // Rials are stored, compared and balanced to two decimals.
@@ -14,6 +15,14 @@ export const formatAmount = (amount: number): string =>
 // An amount rounded the way it will be stored.
 export const roundAmount = (amount: number): number =>
   parseAmount(formatAmount(amount));
+
+// A typed amount as it is stored: Latin digits, no separators, rounded.
+export const cleanAmount = (amount: string): string =>
+  formatAmount(parseAmount(convertToEnDigits(amount).replace(/[,٬]/g, '')));
+
+// A typed Sayad ID or serial as it is stored: its digits, in Latin.
+export const digitsOnly = (text: string): string =>
+  convertToEnDigits(text).replace(/\D/g, '');
 
 // One string per account, e.g. 'money:1' or 'sales'.
 export const accountKey = (account: LedgerAccount): string =>

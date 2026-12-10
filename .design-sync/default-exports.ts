@@ -132,6 +132,16 @@ export { default as LogoHandler } from '../app/components/settings/sections/comp
 export { default as SettingsInvoiceSection } from '../app/components/settings/sections/invoice/InvoiceSection';
 export { default as StampUploader } from '../app/components/settings/sections/invoice/StampUploader';
 export { default as NumberingSection } from '../app/components/settings/sections/numbering-section/NumberingSection';
+export { default as OpeningSection } from '../app/components/settings/sections/opening/OpeningSection';
+export { default as OpeningHeader } from '../app/components/settings/sections/opening/OpeningHeader';
+export { default as OpeningMoneyCard } from '../app/components/settings/sections/opening/OpeningMoneyCard';
+export { default as OpeningPeopleCard } from '../app/components/settings/sections/opening/OpeningPeopleCard';
+export { default as OpeningPersonLine } from '../app/components/settings/sections/opening/PersonLine';
+export { default as OpeningStockCard } from '../app/components/settings/sections/opening/OpeningStockCard';
+export { default as OpeningStockLine } from '../app/components/settings/sections/opening/StockLine';
+export { default as OpeningChequesCard } from '../app/components/settings/sections/opening/OpeningChequesCard';
+export { default as OpeningChequeLine } from '../app/components/settings/sections/opening/ChequeLine';
+export { default as OpeningSummary } from '../app/components/settings/sections/opening/OpeningSummary';
 
 // Warehouse
 export { default as BlockWarehouseSection } from '../app/components/warehouse/BlockWarehouseSection';
@@ -168,6 +178,8 @@ export { default as PurchaseKindSwitch } from '../app/components/accounting/purc
 export { default as PurchaseHeaderCard } from '../app/components/accounting/purchases/editor/PurchaseHeaderCard';
 export { default as PurchaseWarehouseField } from '../app/components/accounting/purchases/editor/WarehouseField';
 export { default as PurchaseLinesCard } from '../app/components/accounting/purchases/editor/PurchaseLinesCard';
+export { default as PurchaseCategorySelect } from '../app/components/accounting/purchases/editor/CategorySelect';
+export { default as PurchaseConsumptionFields } from '../app/components/accounting/purchases/editor/ConsumptionFields';
 export { default as PurchaseExpenseRow } from '../app/components/accounting/purchases/editor/lines/ExpenseRow';
 export { default as PurchaseExpenseLines } from '../app/components/accounting/purchases/editor/lines/ExpenseLines';
 export { default as PurchaseStockPicker } from '../app/components/accounting/purchases/editor/lines/StockPicker';
@@ -186,6 +198,8 @@ export { default as PurchaseGoodsCards } from '../app/components/accounting/purc
 export { default as PurchaseExpenseCards } from '../app/components/accounting/purchases/cards/ExpenseCards';
 export { default as PurchaseView } from '../app/components/accounting/purchases/view/PurchaseView';
 export { default as PurchaseViewLines } from '../app/components/accounting/purchases/view/ViewLines';
+export { default as PurchaseConsumptionDetails } from '../app/components/accounting/purchases/view/ConsumptionDetails';
+export { default as PurchaseConsumptionSummary } from '../app/components/accounting/purchases/view/ConsumptionSummary';
 
 // Record view (the top bar and fields of a record opened from a list)
 export { default as ViewHeader } from '../app/components/record-view/ViewHeader';

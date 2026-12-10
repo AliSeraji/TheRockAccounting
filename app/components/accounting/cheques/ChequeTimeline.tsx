@@ -27,7 +27,12 @@ export default function ChequeTimeline({
 }): ReactNode {
   const moneyDocs = useAccountingStore((state) => state.moneyDocs);
   const accounts = useAccountingStore((state) => state.moneyAccounts);
-  const { events, waiting } = chequeTimeline(cheque, { moneyDocs, accounts });
+  const opening = useAccountingStore((state) => state.opening);
+  const { events, waiting } = chequeTimeline(cheque, {
+    moneyDocs,
+    accounts,
+    opening,
+  });
 
   const items: { key: string; content: ReactNode }[] = events.map((event) => ({
     key: event.key,

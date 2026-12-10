@@ -3,17 +3,20 @@ import DateInput from '~/components/invoice/DateInput';
 import { Badge } from '~/components/ui/badge';
 import { Input } from '~/components/ui/input';
 import { convertToEnDigits, convertToPersianDigits } from '~/lib/utils';
+import { numberSeries } from '~/store/accounting/helpers/purchases';
 import type { SavedPurchase } from '~/store/accounting/types';
 import { useAccountingStore } from '~/store/accounting/useAccounting';
 import FormCard from '../../shared/FormCard';
 import FormField from '../../shared/FormField';
 import PersonPicker from '../../shared/PersonPicker';
 import { purchaseSeries } from '../common';
+import ConsumptionFields from './ConsumptionFields';
 import WarehouseField from './WarehouseField';
 
 // مشخصات سند: who the document is with, their own bill number, its date and
 // where the goods go. Numbers are automatic: a new document shows the one it
-// will take. An expense's party and bill number are optional.
+// will take. An expense's party and bill number are optional; a حواله مصرف
+// has neither, but its expense category and what it was for.
 export default function PurchaseHeaderCard({
   purchase,
 }: {
@@ -28,7 +31,7 @@ export default function PurchaseHeaderCard({
   const setDraftFields = useAccountingStore((state) => state.setDraftFields);
   const isExpense = kind === 'expense';
   const nextNumber = useAccountingStore(
-    (state) => state.counters[isExpense ? 'expense' : 'purchase']
+    (state) => state.counters[numberSeries(kind)]
   );
 
   const series = purchaseSeries(kind);
@@ -49,30 +52,38 @@ export default function PurchaseHeaderCard({
       }
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <FormField
-          label={isExpense ? 'طرف حساب' : 'تامین‌کننده'}
-          optional={isExpense}
-        >
-          <PersonPicker
-            name={personName}
-            personId={personId}
-            onChange={setDraftPerson}
-            placeholder={
-              isExpense ? 'هزینه نقدی — بدون طرف حساب' : 'نام یا کد شخص'
-            }
-          />
-        </FormField>
-        <FormField
-          label={isExpense ? 'شماره قبض / فاکتور' : 'شماره فاکتور فروشنده'}
-          optional={isExpense}
-        >
-          <Input
-            value={convertToPersianDigits(billNumber)}
-            onChange={(e) =>
-              setDraftFields({ billNumber: convertToEnDigits(e.target.value) })
-            }
-          />
-        </FormField>
+        {kind === 'consumption' ? (
+          <ConsumptionFields />
+        ) : (
+          <>
+            <FormField
+              label={isExpense ? 'طرف حساب' : 'تامین‌کننده'}
+              optional={isExpense}
+            >
+              <PersonPicker
+                name={personName}
+                personId={personId}
+                onChange={setDraftPerson}
+                placeholder={
+                  isExpense ? 'هزینه نقدی — بدون طرف حساب' : 'نام یا کد شخص'
+                }
+              />
+            </FormField>
+            <FormField
+              label={isExpense ? 'شماره قبض / فاکتور' : 'شماره فاکتور فروشنده'}
+              optional={isExpense}
+            >
+              <Input
+                value={convertToPersianDigits(billNumber)}
+                onChange={(e) =>
+                  setDraftFields({
+                    billNumber: convertToEnDigits(e.target.value),
+                  })
+                }
+              />
+            </FormField>
+          </>
+        )}
         <FormField label="تاریخ">
           <DateInput
             value={date}

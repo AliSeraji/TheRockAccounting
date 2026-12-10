@@ -1,6 +1,7 @@
 export type SectionId =
   | 'company'
   | 'invoice'
+  | 'opening'
   | 'backup'
   | 'appearance'
   | 'danger';

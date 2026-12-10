@@ -14,12 +14,20 @@ import { purchaseWarehouse } from './purchases';
 // an expense goes to each line's category. The party is owed the total:
 // what was paid now is the linked payment's to post (`savePurchase`). An
 // expense without a party has no one to owe, so it is paid in full here,
-// straight from the money account.
+// straight from the money account. A حواله مصرف moves its goods' cost from
+// the warehouse's inventory to its expense category; no one is owed.
 export function purchaseLedgerLines(doc: PurchaseDraft): LedgerLine[] {
   const { total, paid } = purchaseTotals(doc);
   const lines: LedgerLine[] = [];
   const warehouse = purchaseWarehouse(doc);
 
+  if (doc.kind === 'consumption') {
+    if (total === 0) return [];
+    return [
+      { account: { kind: 'expense', id: doc.categoryId }, amount: total },
+      { account: { kind: 'inventory', id: doc.warehouse }, amount: -total },
+    ];
+  }
   if (doc.kind === 'expense') {
     for (const line of doc.lines) {
       lines.push({
@@ -47,7 +55,8 @@ export function purchaseLedgerLines(doc: PurchaseDraft): LedgerLine[] {
 }
 
 // The stock a saved purchase brings in, one change per line: pieces for
-// stones and goods, cubic metres for blocks. An expense brings none.
+// stones and goods, cubic metres for blocks. An expense brings none, and a
+// حواله مصرف takes its goods out.
 export function purchaseStock(doc: PurchaseDraft): StockChange[] {
   const into = (warehouse: WarehouseId, itemId: string, amount: string) =>
     itemId ? [{ warehouse, itemId, delta: toNumber(amount) }] : [];
@@ -63,6 +72,10 @@ export function purchaseStock(doc: PurchaseDraft): StockChange[] {
       );
     case 'expense':
       return [];
+    case 'consumption':
+      return doc.lines
+        .flatMap((line) => into(doc.warehouse, line.stockId, line.quantity))
+        .map((change) => ({ ...change, delta: -change.delta }));
   }
 }
 

@@ -1,6 +1,6 @@
 ---
 name: accounting-design
-description: "Accounting page: plan in .claude/plans/accounting-page.md; branch accounting; Phases 0–6 committed (5 is df051ca, 6 is 46c03f2); Phases 7 (cheques) and 8 (overview) done, uncommitted; Phase 9 next"
+description: "Accounting page: plan in .claude/plans/accounting-page.md; branch accounting; Phases 0–8 committed (6 is 46c03f2, 7+8 are 0da2347); Phase 9 (9a–9d) done, uncommitted; next is the review-later list with the user"
 metadata:
   type: project
 ---
@@ -55,7 +55,18 @@ metadata:
   - **VAT fixed 2026-12-10** (before Phase 8, the user's choice): discount before VAT, `invoiceTax` in `app/store/helper.ts`.
   - **Phase 8 (the overview) done 2026-12-10, uncommitted.** The user asked: "implement the summary page as it is in the design". It has tiles, quick actions, due cheques, the six-month chart (shadcn `chart`, recharts plus `react-is`) and the latest documents. A 47-check headless Chrome run (`browser/overview-8.mjs`) passed. Details are in the plan's "Phase 8 notes".
     - **The user decided on 2026-12-10:** the overview gets no date filter or period choice, as in the artboard. See [[lists-need-date-filter]].
-  - **Next: Phase 9** (opening balances and حواله مصرف), after the user reviews Phase 8.
+    - **Phases 7, 8 and the VAT fix were committed by the user as `0da2347`** ("phase 8 done").
+  - **Phase 9 started 2026-12-10.** The user's answers that day:
+    - the opening balances are a «افتتاحیه» section on `/settings`;
+    - حواله مصرف is a fifth kind («مصرف») on «خرید و هزینه»;
+    - it books goods at their **last purchase price**, worked out automatically;
+    - **no mockups**: build in the existing style, and the user reviews the result.
+
+    The steps are 9a opening store, 9b opening form, 9c consumption store and 9d consumption screens. They and my defaults (old debts settleable, one editable opening document) are in the plan under "Phase 9 decisions".
+    - **9a (the opening store) done 2026-12-10, uncommitted:** `saveOpening`, opening cheques, old debts settleable as «مانده افتتاحیه». The store script `verify-phase9a.ts` passed, and every earlier one still passes. Details are in the plan's "9a notes".
+    - **9b (the opening form) done 2026-12-10, uncommitted:** the «افتتاحیه» section in `/settings` (date, cash and banks, people, stock per warehouse, cheques, totals, a confirmation before saving), its working copy kept in the store (`openingDraft`), and statement rows opening it. A 37-check headless Chrome run (`browser/opening-9b.mjs`) passed. Details are in the plan's "9b notes".
+    - **9c (the consumption store) done 2026-12-10, uncommitted:** the `consumption` kind of `PurchaseDraft`, the last purchase price picked onto each line, its checks (no item below zero), its ledger lines and stock under `{ type: 'consumption', id }`, and its own number series. A 67-check store script (`verify-phase9c.ts`) passed. Details are in the plan's "9c notes".
+    - **9d (the consumption screens) done 2026-12-10, uncommitted:** «مصرف» in the kind switch and list filter (teal chip), the header's category and «شرح» fields, the read-only last-purchase-price rows (desktop and phone), its own view cards, and the overview row opening it. A 44-check headless Chrome run (`browser/consumption-9d.mjs`) passed. Details are in the plan's "9d notes". **That completes the plan's phases.** Next: go through [[accounting-review-later]] with the user, then commit 9a–9d when they ask.
 - Defaults I chose without asking are listed in [[accounting-review-later]]; add new ones there.
 
 **Build quirk:** in this environment, `yarn build` run from a lowercase `d:\…` working directory fails with "Rollup failed to resolve import ~/components/ui/PageHeader". It's Windows drive-letter case. Run it from `D:\…` (PowerShell `Set-Location 'D:\…'`) and it passes. The code is fine.

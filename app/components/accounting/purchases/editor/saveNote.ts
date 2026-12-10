@@ -12,7 +12,8 @@ import { formatRials } from '../../shared/format';
 const ASKS = 'پیش از ثبت تأیید گرفته می‌شود.';
 
 // The line above the save buttons: what saving the draft changes. Saving
-// goods asks first, since it changes stock; an expense only moves money.
+// goods asks first, since it changes stock (a حواله مصرف takes it out); an
+// expense only moves money.
 export function saveNote(
   draft: PurchaseDraft,
   accounts: MoneyAccount[],
@@ -39,6 +40,9 @@ export function saveNote(
   );
   if (draft.kind === 'block') {
     return `ثبت این سند ${count} کوپ تازه به «${title}» اضافه می‌کند؛ ${ASKS}`;
+  }
+  if (draft.kind === 'consumption') {
+    return `ثبت این حواله موجودی ${count} قلم را در «${title}» کم می‌کند؛ ${ASKS}`;
   }
   return `ثبت این سند موجودی ${count} قلم را در «${title}» افزایش می‌دهد؛ ${ASKS}`;
 }

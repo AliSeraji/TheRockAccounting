@@ -3,15 +3,31 @@ import type { WarehouseId } from '~/store/warehouse/types';
 import type {
   ExpenseCategory,
   MoneyAccount,
+  NumberSeries,
   PurchaseDraft,
   PurchaseKind,
 } from '../types';
+import { consumptionProblems } from './consumption';
 import { lineSummaries, purchaseTotals, toNumber } from './purchaseLines';
 
 // The series a document's number comes from, as its number reads:
-// «خرید #۱۲», «هزینه #۳».
+// «خرید #۱۲», «هزینه #۳», «حواله مصرف #۲».
 export const purchaseSeries = (kind: PurchaseKind): string =>
-  kind === 'expense' ? 'هزینه' : 'خرید';
+  kind === 'expense' ? 'هزینه' : kind === 'consumption' ? 'حواله مصرف' : 'خرید';
+
+// The counter a new document of `kind` takes its number from.
+export const numberSeries = (kind: PurchaseKind): NumberSeries =>
+  kind === 'expense' || kind === 'consumption' ? kind : 'purchase';
+
+// What a saved document's ledger entries and stock movements are filed
+// under: a حواله مصرف is its own kind of document.
+export const purchaseRef = (
+  kind: PurchaseKind,
+  id: string
+): { type: 'purchase' | 'consumption'; id: string } => ({
+  type: kind === 'consumption' ? 'consumption' : 'purchase',
+  id,
+});
 
 // What a purchase needs to know about the rest of the app.
 export interface PurchaseContext {
@@ -20,13 +36,18 @@ export interface PurchaseContext {
   // Which warehouses are switched on.
   enabled: Record<WarehouseId, boolean>;
   hasItem: (warehouse: WarehouseId, id: string) => boolean;
+  // How much of an item a حواله مصرف may take: its stock, plus what the
+  // document being edited already took.
+  available: (warehouse: WarehouseId, id: string) => number;
 }
 
-// The warehouse a document brings its stock into; none for an expense.
+// The warehouse a document brings its stock into, or a حواله مصرف takes it
+// out of; none for an expense.
 export const purchaseWarehouse = (draft: PurchaseDraft): WarehouseId | null => {
   switch (draft.kind) {
     case 'stone':
     case 'goods':
+    case 'consumption':
       return draft.warehouse;
     case 'block':
       return 'block';
@@ -58,6 +79,17 @@ function lineProblems(
         }
         if (toNumber(quantity) <= 0 || amount <= 0) {
           problems.push(`مقدار یا بهای ${row(index)} کامل نیست`);
+        }
+        break;
+      }
+      // Its price comes with the item and may be zero.
+      case 'consumption': {
+        const { stockId, quantity } = draft.lines[index];
+        if (!isLinked(stockId)) {
+          problems.push(`${row(index)} به کالایی از انبار وصل نیست`);
+        }
+        if (toNumber(quantity) <= 0) {
+          problems.push(`مقدار ${row(index)} وارد نشده است`);
         }
         break;
       }
@@ -95,18 +127,26 @@ export function purchaseProblems(
   const hasParty = draft.personName.trim() !== '';
 
   if (!draft.date) problems.push('تاریخ سند انتخاب نشده است');
-  if (draft.kind !== 'expense' && !hasParty) {
+  const needsParty = draft.kind !== 'expense' && draft.kind !== 'consumption';
+  if (needsParty && !hasParty) {
     problems.push('تامین‌کننده وارد نشده است');
   }
   const warehouse = purchaseWarehouse(draft);
   if (warehouse && !context.enabled[warehouse]) {
-    problems.push('انبار مقصد غیرفعال است');
+    problems.push(
+      draft.kind === 'consumption'
+        ? 'انبار حواله غیرفعال است'
+        : 'انبار مقصد غیرفعال است'
+    );
   }
 
   if (!lineSummaries(draft).some((line) => line.filled)) {
     problems.push('هیچ ردیفی در سند وارد نشده است');
   }
   problems.push(...lineProblems(draft, context));
+  if (draft.kind === 'consumption') {
+    problems.push(...consumptionProblems(draft, context));
+  }
 
   const { total, paid } = purchaseTotals(draft);
   if (paid > total) problems.push('مبلغ پرداخت بیشتر از جمع سند است');

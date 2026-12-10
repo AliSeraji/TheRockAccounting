@@ -4,6 +4,7 @@ import type {
   PurchaseDraft,
   PurchaseDraftSlice,
 } from '../types';
+import { withPickedPrice } from '../helpers/consumption';
 import {
   draftFromSaved,
   newDraft,
@@ -42,8 +43,16 @@ export const createPurchaseDraftSlice: StateCreator<
     setDraftPerson: (personName, personId = '') =>
       edit((draft) => ({ ...draft, personName, personId })),
     addDraftLine: () => edit(withNewLine),
+    // The store looks up a حواله مصرف's prices among its purchases.
     updateDraftLine: (id, change) =>
-      edit((draft) => withLineChange(draft, id, change)),
+      set((state) => ({
+        draft: withLineChange(
+          state.draft,
+          id,
+          withPickedPrice(state.draft, id, change, state)
+        ),
+        draftTouched: true,
+      })),
     removeDraftLine: (id) => edit((draft) => withoutLine(draft, id)),
   };
 };

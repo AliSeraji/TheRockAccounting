@@ -23,6 +23,7 @@ import {
 } from '../helpers/cheques';
 import { entriesToPost, parseAmount } from '../helpers/ledger';
 import { unallocated } from '../helpers/money';
+import { isOpeningCheque } from '../helpers/openingCheques';
 
 const refused = (problem: string): ChequeMoveResult => ({
   ok: false,
@@ -33,12 +34,13 @@ const refused = (problem: string): ChequeMoveResult => ({
 // first, with what each still owes.
 const settleableFor = (
   origin: MoneyDoc,
-  state: Pick<AccountingStore, 'purchases' | 'moneyDocs'>
+  state: Pick<AccountingStore, 'purchases' | 'moneyDocs' | 'opening'>
 ) =>
   settleableDocs(origin.direction, origin.personId, {
     invoices: useInvoicesStore.getState().invoices,
     purchases: state.purchases,
     moneyDocs: state.moneyDocs,
+    opening: state.opening,
   });
 
 const withAllocations = (
@@ -61,11 +63,17 @@ export const createChequesSlice: StateCreator<
     const { cheques, moneyDocs, moneyAccounts, entries } = state;
     const cheque = cheques.find((candidate) => candidate.id === id);
     if (!cheque) return refused('چک پیدا نشد');
+    // A cheque from the opening balances came with no receipt or payment:
+    // it settled nothing, so a bounce only puts its amount back on the
+    // person's account.
     const origin = moneyDocs.find((doc) => doc.id === cheque.origin.id);
-    if (!origin) return refused('سند ثبت چک پیدا نشد');
+    const originDate = isOpeningCheque(cheque)
+      ? state.opening?.date
+      : origin?.date;
+    if (!originDate) return refused('سند ثبت چک پیدا نشد');
     const problems = chequeMoveProblems(cheque, draft, {
       accounts: moneyAccounts,
-      originDate: origin.date,
+      originDate,
     });
     if (problems.length > 0) return { ok: false, problems };
 
@@ -82,7 +90,7 @@ export const createChequesSlice: StateCreator<
       createdAt: now,
     };
     let docs = moneyDocs;
-    if (reopens(cheque, draft.move)) {
+    if (origin && reopens(cheque, draft.move)) {
       // What the document holds on account absorbs the cheque first; the
       // rest comes off what it settled, the newest document first.
       const room = unallocated(origin, lostChequesTotal(cheques, origin.id));

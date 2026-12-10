@@ -6,6 +6,7 @@ import {
   instrumentsTotal,
   unallocated,
 } from '~/store/accounting/helpers/money';
+import { OPENING_TITLE } from '~/store/accounting/helpers/opening';
 import { purchaseSeries } from '~/store/accounting/helpers/purchases';
 import type {
   ListFilters,
@@ -59,7 +60,8 @@ export function methodText(doc: MoneyDoc, accounts: MoneyAccount[]): string {
 }
 
 // The settled documents, those of one series sharing its name, then
-// «علی‌الحساب» for whatever is left on the person's account.
+// «علی‌الحساب» for whatever is left on the person's account. An old debt
+// from the opening balances is «مانده افتتاحیه».
 function purposeText(
   doc: MoneyDoc,
   invoices: SavedInvoice[],
@@ -71,7 +73,9 @@ function purposeText(
   for (const allocation of doc.allocations) {
     let name = 'فاکتور';
     let number: string | undefined;
-    if (allocation.type === 'invoice') {
+    if (allocation.type === 'opening') {
+      name = OPENING_TITLE;
+    } else if (allocation.type === 'invoice') {
       number = invoices.find((saved) => saved.id === allocation.id)?.data
         .invoiceNumber;
     } else {

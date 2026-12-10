@@ -1,14 +1,17 @@
+import { useNavigate } from 'react-router';
+import { SETTINGS } from '~/routes/constants';
 import { findChequeStep } from '~/store/accounting/helpers/cheques';
 import type { DocRef, MoneyDoc } from '~/store/accounting/types';
 import { useAccountingStore } from '~/store/accounting/useAccounting';
+import { useSettingsStore } from '~/store/settings/useSettingStore';
 import { useOpenDocument } from './useOpenDocument';
 
 // Opens the document a ledger line or list row names: an invoice or
-// purchase where it lives, a linked receipt or payment the invoice or
-// purchase it came from, another receipt or payment through `openMoneyDoc`
-// (its form), a transfer through `openTransfer`, and a cheque's move the
-// cheque on the cheques tab. Opening balances and consumption have no page
-// yet.
+// purchase where it lives (a حواله مصرف is kept with the purchases), a
+// linked receipt or payment the invoice or purchase it came from, another
+// receipt or payment through `openMoneyDoc` (its form), a transfer through
+// `openTransfer`, a cheque's move the cheque on the cheques tab, and the
+// opening balances their settings tab.
 export function useOpenRef({
   openMoneyDoc,
   openTransfer,
@@ -21,12 +24,16 @@ export function useOpenRef({
   const setView = useAccountingStore((state) => state.setView);
   const setActiveTab = useAccountingStore((state) => state.setActiveTab);
   const openDocument = useOpenDocument();
+  const navigate = useNavigate();
 
   return (ref) => {
     switch (ref.type) {
       case 'invoice':
       case 'purchase':
         openDocument({ type: ref.type, id: ref.id });
+        return;
+      case 'consumption':
+        openDocument({ type: 'purchase', id: ref.id });
         return;
       case 'receipt':
       case 'payment': {
@@ -45,6 +52,10 @@ export function useOpenRef({
         setActiveTab('cheques');
         return;
       }
+      case 'opening':
+        useSettingsStore.getState().setActiveSection('opening');
+        navigate(SETTINGS);
+        return;
     }
   };
 }

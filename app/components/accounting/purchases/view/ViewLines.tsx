@@ -11,6 +11,7 @@ import StoneCards from '../cards/StoneCards';
 import { purchaseTotalStats } from '../totals';
 import {
   blockViewColumns,
+  consumptionViewColumns,
   expenseViewColumns,
   goodsViewColumns,
   stoneViewColumns,
@@ -81,6 +82,21 @@ export default function ViewLines({
       ) : (
         <DetailsTable
           columns={expenseViewColumns(categories)}
+          rows={purchase.lines}
+          {...table}
+        />
+      );
+    case 'consumption':
+      return isMobile ? (
+        <GoodsCards
+          key={purchase.id}
+          lines={purchase.lines}
+          kind="consumption"
+          totals={totals}
+        />
+      ) : (
+        <DetailsTable
+          columns={consumptionViewColumns}
           rows={purchase.lines}
           {...table}
         />

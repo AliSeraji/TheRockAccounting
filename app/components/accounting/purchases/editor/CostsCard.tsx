@@ -11,11 +11,11 @@ import FormField from '../../shared/FormField';
 import { formatRials } from '../../shared/format';
 
 // هزینه‌های جانبی و مالیات: freight, and VAT as a percentage of the items.
-// Both are part of the goods' cost. An expense has neither.
+// Both are part of the goods' cost. An expense or a حواله مصرف has neither.
 export default function CostsCard(): ReactNode {
   const draft = useAccountingStore((state) => state.draft);
   const setDraftFields = useAccountingStore((state) => state.setDraftFields);
-  if (draft.kind === 'expense') return null;
+  if (!('freight' in draft)) return null;
 
   const { vat } = purchaseTotals(draft);
 
