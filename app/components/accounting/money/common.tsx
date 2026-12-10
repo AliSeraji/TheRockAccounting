@@ -8,6 +8,9 @@ import type { MoneyDirection, MoneyMethod } from '~/store/accounting/types';
 export const METHOD_LABELS: Record<MoneyMethod, string> = {
   cash: 'نقد',
   transfer: 'واریز',
+  cheque: 'چک',
+  issuedCheque: 'چک صادره',
+  endorsedCheque: 'خرج چک',
 };
 
 // The list's direction filter. The first option shows both.
@@ -18,11 +21,16 @@ export const DIRECTION_OPTIONS: { value: string; label: string }[] = [
 ];
 
 // A document's direction as a chip, in the colour of its amount: gold for
-// money in, blue for money out.
+// money in, blue for money out. `label` names it otherwise, e.g. a cheque's
+// «دریافتی».
 export function MoneyDirectionBadge({
   direction,
+  label,
+  className,
 }: {
   direction: MoneyDirection;
+  label?: string;
+  className?: string;
 }): ReactNode {
   return (
     <Badge
@@ -30,10 +38,11 @@ export function MoneyDirectionBadge({
         'rounded-full border-0 font-bold whitespace-nowrap',
         direction === 'receipt'
           ? 'bg-money-in/10 text-money-in'
-          : 'bg-money-out/10 text-money-out'
+          : 'bg-money-out/10 text-money-out',
+        className
       )}
     >
-      {MONEY_LABELS[direction]}
+      {label ?? MONEY_LABELS[direction]}
     </Badge>
   );
 }

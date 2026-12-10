@@ -20,15 +20,25 @@
 > - **4c (editor shell) is done.** See "4c notes" under "Phase 4 steps". A 58-check script passed.
 > - **4d (line tables) is done.** See "4d notes". A 39-check script passed. Phase 2 through 4d are pushed as `4d4c4b5` on `origin/accounting`.
 > - **4e (phones and the read-only view) is done.** See "4e notes". A 29-check script passed, and `yarn build` passes. **Phase 4 is complete** (committed by the user as `04f57a5`).
-> - **Phase 5 (صندوق و بانک) is done**, uncommitted: account cards, the statement, the new-account and transfer dialogs. See "Phase 5 notes". A 51-check script passed, the Phase 2–4 scripts still pass, and `yarn build` passes. Not clicked through in a browser yet.
+> - **Phase 5 (صندوق و بانک) is done**, committed as `df051ca`: account cards, the statement, the new-account and transfer dialogs. See "Phase 5 notes". A 51-check script passed, the Phase 2–4 scripts still pass, and `yarn build` passes. Not clicked through in a browser yet.
 >
 > - Phase 5 was committed and pushed by the user as `df051ca`.
-> - **Phase 6 (receipts and payments) in progress.** **6a (store) is done**, uncommitted: see "Phase 6 steps" and "6a notes". A 67-check script passed; the Phase 2–5 scripts still pass (Phase 5's now expect the linked payment's line in the cash statement); `yarn build` passes.
-> - **6b (the tab's list) is done**, uncommitted: see "6b notes". A 41-check script passed, every earlier script still passes, and a headless Chrome check at desktop and phone width passed.
-> - **6c (the receipt and payment dialogs) is done**, uncommitted: see "6c notes". A 26-check headless Chrome run (receipt and payment, desktop and phone) passed, every earlier script still passes, and `yarn build` passes.
-> - **6d (the other tabs) is done**, uncommitted: see "6d notes". A 44-check script and a 25-check headless Chrome run passed, every earlier script still passes (4b and 4e updated), and `yarn build` passes. **Phase 6 is complete.**
+> - **Phase 6 (receipts and payments) is done.** **6a (store) is done**: see "Phase 6 steps" and "6a notes". A 67-check script passed; the Phase 2–5 scripts still pass (Phase 5's now expect the linked payment's line in the cash statement); `yarn build` passes.
+> - **6b (the tab's list) is done**: see "6b notes". A 41-check script passed, every earlier script still passes, and a headless Chrome check at desktop and phone width passed.
+> - **6c (the receipt and payment dialogs) is done**: see "6c notes". A 26-check headless Chrome run (receipt and payment, desktop and phone) passed, every earlier script still passes, and `yarn build` passes.
+> - **6d (the other tabs) is done**: see "6d notes". A 44-check script and a 25-check headless Chrome run passed, every earlier script still passes (4b and 4e updated), and `yarn build` passes. **Phase 6 is complete**, committed as `46c03f2`.
 >
-> **Next step:** Phase 7, cheques.
+> - **Phase 7 (cheques) started 2026-12-04:** see "Phase 7 steps" and "Phase 7 decisions".
+> - **7a (the cheque store) is done:** see "7a notes". An 80-check script passed, every earlier script still passes (6b's updated for the new `onAccountTotal` argument), and typecheck passes.
+> - **7b (cheques in the receipt and payment forms) is done:** see "7b notes". A 27-check headless Chrome run (receipt, payment, a locked line, a refused cheque, phone) passed, the 7a and 6b scripts still pass, and typecheck passes.
+> - **7c (the چک‌ها tab, list and details) is done:** see "7c notes". A 33-check headless Chrome run (desktop and phone) passed, the 7a script still passes, and typecheck passes.
+> - **7d (the moves, undo, statement links and the due-date filter) is done (2026-12-10):** see "7d notes". A 39-check headless Chrome run (desktop and phone) passed, the 7a, 7b and 7c runs still pass, and typecheck passes. **Phase 7 is complete**, not committed yet.
+>
+> - **The VAT rule is fixed (2026-12-10):** the discount comes before VAT (see item 13 of "What the brief was missing").
+>
+> - **Phase 8 (the overview) is done (2026-12-10):** see "Phase 8 notes". A 47-check headless Chrome run (desktop and phone) passed; the 6d, 7b, 7c and 7d runs and every store script still pass (7c now waits for the cheques list, and phase 2 expects the new counts); typecheck and `yarn build` pass. Not committed yet.
+>
+> **Next step:** Phase 9 (opening balances and حواله مصرف), once the user has reviewed Phase 8. The overview stays without a date filter (the user, 2026-12-10).
 > Each phase is a separate step the user reviews and approves; the user approves every code diff ([review-diffs-before-writing](../memory/review-diffs-before-writing.md)).
 > Update this status line as phases land.
 
@@ -68,7 +78,7 @@ These are now part of the plan:
 10. **Numbering per document type.**
 11. **Wages and owner withdrawals.** Wages are an expense paid to a `کارمند`. Owner withdrawals are later work: they are equity, not an expense.
 12. **Attachments** (a photo of the paper bill): later, once the backend has file storage.
-13. **Check with the accountant:** `computePaymentTotals` (`app/store/helper.ts`) applies VAT *before* the discount.
+13. **Check with the accountant:** `computePaymentTotals` (`app/store/helper.ts`) applies VAT *before* the discount. **Answered and fixed 2026-12-10:** the discount comes first, and VAT is on what is left (`invoiceTax` in `app/store/helper.ts`, used by the totals, the saved invoice's summary, which now lists «مبلغ مشمول مالیات», and the printed receipt).
 14. **Duplicated code:** the tab shell is copied in three routes. Extract it before adding a fourth copy.
 
 ## Decisions (the user's answers, 2026-11-13)
@@ -271,6 +281,182 @@ type LedgerEntry = { id; account: LedgerAccount; delta: string /* + debit, − c
 - **Invoices:** `InvoiceSummary` has «به صندوق یا حساب» beside «دریافتی» (disabled at ۰, the main cash box by default). `InvoiceDetails` names the account in «دریافتی (…)», adds «تسویه فاکتور» under «خلاصه مالی» for a sales invoice, and «ثبت دریافت» in the header while it owes. The printed figures («مبلغ قابل پرداخت») stay as they were when the invoice was saved.
 - **Purchases:** `PurchaseView` lists the payments, «پرداخت‌شده» and «مانده بدهی» come from them, and «ثبت پرداخت» shows while a party is owed. The list's columns read `purchaseSettlement`. The editor's settlement box subtracts what other payments settled of the document being edited («پس از … ریال پرداخت‌های دیگر»).
 - `methodText` is exported from `useMoneyRows` for the settlement lines.
+
+**Phase 7 steps** (started 2026-12-04; each reviewed on its own):
+- **7a. Store, no UI:**
+  - a `cheques` slice: each cheque, received or issued, with its Sayad ID, serial, bank, drawer, amount, due date, person, the receipt or payment it came with, and its steps (append-only);
+  - cheque lines in receipts and payments:
+    - «چک», a received cheque: chequesReceived +, person −;
+    - «چک صادره», issued from a bank account: person +, chequesIssued −;
+    - «خرج چک», a cheque «نزد ما» given to a supplier: person +, chequesReceived −. Its amount is the cheque's;
+  - `moveCheque(id, step)`, allowing only the moves valid for the cheque's status. Each move posts under its own `chequeStep` ref. `undoChequeStep(id)` needs `can('editAccountingDoc')`;
+  - a bounce or return reopens what the cheque paid, and undoing it settles that again as far as there is room;
+  - checks:
+    - the Sayad ID has 16 digits and is unique;
+    - the due date and bank are filled in;
+    - once a cheque has moved, its line in the receipt or payment is locked: amount, details, removal and the person;
+  - `documentTitle` names the moves («وصول چک ۸۸۲۱۰۴»), so the bank statement shows them;
+  - a vite-node script.
+- **7b. The receipt and payment forms:**
+  - the cheque methods in the instrument card, with the fields from the Receipt and Payment artboards;
+  - «خرج چک» picks from the cheques «نزد ما», with the amount fixed;
+  - a cheque that has moved keeps its line locked and shows its status;
+  - the list's method text.
+- **7c. The چک‌ها tab, list and details:**
+  - a received/issued switch, a status filter, search (person, Sayad ID, serial) and the «تا سررسید» chip;
+  - the details, with the timeline, open in a dialog on desktop and a bottom sheet on phones.
+- **7d. The moves:**
+  - only the valid actions are offered. Each has a small form (the date, and the bank or cash box where needed) and asks for confirmation;
+  - «لغو آخرین مرحله»;
+  - the cash and bank statement's cheque lines open the cheque;
+  - a headless Chrome run.
+
+**Phase 7 decisions:**
+- **User, 2026-12-04, bounces:** a bounced received cheque reopens what its receipt paid. The amount is taken first from the receipt's on-account part, then from its newest invoice. An issued cheque does the same to its payment's purchases. A cheque returned to its drawer from our hands counts the same as a bounce.
+- **User, 2026-12-04, undo:** the last move can be undone (`can('editAccountingDoc')`). Undoing reverses its ledger lines, and the timeline keeps it, crossed out.
+- **Moves (my defaults):**
+  - **received, «نزد ما»:**
+    - «واگذاری به بانک» to a bank account;
+    - «وصول» cashed at the counter, into a cash box or bank;
+    - «عودت» to the drawer, which restores the debt;
+  - **received, «نزد بانک»:** «وصول شد» or «برگشت خورد»;
+  - **received, «برگشتی»:** «عودت», the cheque handed back, which changes no balance;
+  - **«خرج شد»:** only through a payment's «خرج چک». Removing it from that payment puts it back «نزد ما»;
+  - **issued, «صادر شده»:** «پاس شد» (the bank goes down) or «برگشت خورد» (we owe again);
+  - **issued, «برگشتی»:** «عودت».
+- **Not in Phase 7:**
+  - an endorsed cheque bouncing at the supplier;
+  - re-depositing a bounced cheque;
+  - a cheque in the purchase's settlement card;
+  - cheques in the opening balances (Phase 9).
+
+**7a notes** (the cheque store; the code is the reference):
+- **New files:**
+  - `types/cheques.ts`;
+  - `helpers/cheques.ts`: status, allowed moves, what a move posts, its account and checks, the amount a document's cheques no longer pay, and releasing or restoring allocations;
+  - `helpers/chequeDocs.ts`: preparing, checking and writing a receipt's or payment's cheque lines;
+  - `sections/cheques.ts`: `moveCheque` and `undoChequeStep`.
+- **A cheque** is its own record (`cheques`, newest first): the details, the person, the `origin` receipt or payment, `spentBy` (the payment that passed it on), and `steps`. Its status is worked out from the last step that still counts, then `spentBy`. A receipt or payment line holds the cheque's id (`chequeId`) and what is written on it (`cheque`).
+- **Saving a receipt or payment** (`saveMoneyDoc`):
+  - `prepareChequeLines` gives a passed-on cheque its own amount and an issued one its account's bank;
+  - `chequeLineProblems` checks the lines;
+  - `writeCheques` creates or updates the cheques in the same `set()`, and marks passed-on ones spent or frees them.
+  - A cheque with any history can't leave its document. Once it has moved, its amount, details and person are locked.
+- **Ledger:**
+  - each line posts to its account: money for cash and transfers, `chequesReceived` for a received or passed-on cheque, `chequesIssued` for an issued one;
+  - each move posts under `{ type: 'chequeStep', id: step.id }` on its own date;
+  - undoing a move reposts it with no lines (a reversal), and the step keeps `undoneAt`.
+- **Reopening:** a bounce, or a received cheque returned from our hands, keeps the cheque's amount out of its document's total (`lostChequesTotal`). Then `releaseAllocations` takes it off the document: first what was on account, then the newest settled document. The step keeps `released`, and undo puts it back as far as each document still owes. `unallocated(doc, lost)` and `onAccountTotal(docs, direction, cheques)` take the lost cheques into account.
+- **Small UI changes** to keep the build working:
+  - the method labels for the three cheque methods;
+  - `texts.account` is partial, with «از دسته‌چک» for issued cheques;
+  - the instrument switch still offered only نقد / واریز until 7b;
+  - the list's «علی‌الحساب» and the tile leave out lost cheques;
+  - `DocumentLookup` takes `cheques`, and `documentTitle` names moves («وصول چک ۸۸۲۱۰۴», «پاس شدن چک ۳۳۰۴۱۹»).
+- **My defaults** (also in the `accounting-review-later` memory):
+  - **Required on a cheque:** a 16-digit Sayad ID, unique across all cheques; the serial; the bank (received cheques); the due date. The drawer is optional.
+  - **Move dates:** no move may be dated before the cheque's document or the previous move.
+  - **Permissions:** moves need none; undo needs `can('editAccountingDoc')`.
+  - **Removing a cheque:** one that never moved can be taken off its receipt; it is dropped like any other line.
+  - **The month tiles** count a cheque when it is received, not when it clears.
+
+**7b notes** (the receipt and payment forms; the code is the reference):
+- **New files:**
+  - `shared/BankInput.tsx`: the bank name with suggestions from `IRAN_BANKS`. The account form uses it too;
+  - `cheques/common.tsx`: `chequeStatusLabel` and `ChequeStatusBadge`, which 7c's list will reuse;
+  - `money/dialog/ChequeSummary.tsx`: one cheque in a box («چک {drawer} · amount», then bank, due date, the end of the Sayad ID and its status), built of spans so it can sit in a button;
+  - `money/dialog/ChequeFields.tsx`: a received cheque's amount, due date, Sayad ID, bank, serial and drawer; an issued one's amount, «از دسته‌چک», due date, serial and Sayad ID;
+  - `money/dialog/ChequePicker.tsx`: «خرج چک», a Select over the cheques «نزد ما». Once picked, the trigger is the cheque's box with «تغییر چک».
+- **The instrument card** offers the direction's methods (`DIRECTION_METHODS`). A receipt has نقد / واریز / چک, a payment نقد / واریز / چک صادره / خرج چک. Switching the method starts a blank cheque and picks the method's default account.
+- **Locking:**
+  - a line whose cheque has moved shows its box with the status and a note, and has no switch;
+  - a line whose cheque has any history (`hasHistory`, an undone move included) has no delete button;
+  - the person becomes read-only with a note.
+- **The form** leaves the lost cheques (bounced or returned) out of what the allocations can use. The summary then shows «چک برگشتی».
+- **The list** shows a single cheque as «چک ۸۸۲۱۰۴», and its search finds a serial or Sayad ID.
+- **Fixed during the browser run:** the Select trigger clamps its span child to one line, which broke the picked box's layout. The picker's trigger now keeps it a flex row (`[&>span]:flex!`).
+- **My defaults** (also in the `accounting-review-later` memory):
+  - the drawer field's placeholder is the person's name, and a blank drawer means the person;
+  - the picker lists the cheques by due date, soonest first;
+  - the cheque cards are tinted: cream for a received or passed-on cheque, pale blue for an issued one;
+  - «از دسته‌چک» starts at the first active bank account.
+
+**7c notes** (the چک‌ها tab; the code is the reference):
+- **New files** in `components/accounting/cheques/`:
+  - `ChequesSection.tsx`: the list and the open cheque's dialog. The open cheque is the tab's view in the store (`views.cheques`, `{ mode: 'view', id }`), so 7d's statement links only need to set it. The dialog keeps the last cheque while it fades out;
+  - `ChequesList.tsx`, `columns.tsx`, `useChequeRows.ts`: the list;
+  - `ChequeDialog.tsx`: a dialog from md up, a bottom `Sheet` on phones, holding `ChequeFacts.tsx` (what is written on the cheque) and `ChequeTimeline.tsx` (its steps, drawn from `timeline.ts`'s `chequeTimeline`).
+- **Changed:**
+  - `cheques/common.tsx` gained the direction and status options, `isAwaiting` and `DueBadge`;
+  - `lib/jalali.ts` gained `daysUntil`;
+  - `ListFilters` gained `status` ('all' on the other tabs). The cheques tab starts with `type: 'received'`.
+- **The list:**
+  - The «دریافتی / پرداختی» switch is ListHeader's `titleAction`, so it stays on screen on phones, as the phone artboard shows. The status filter is a dropdown on desktop and in the filter sheet on phones.
+  - Columns as the artboard: who (with «صیادی …۳۴۵۶» under the name), bank, due date, amount, status, «تا سررسید». The name column reads «صادرکننده» for received cheques and «در وجه» for issued ones.
+- **The details:** the amount and status in the title; then who, the due date with the days left, the full Sayad ID, bank and serial, and for an issued cheque «از دسته‌چک»; then «مراحل».
+  - Each line of «مراحل» is the receipt or payment (with its number and what it did to the balance), each move, and the payment that passed the cheque on. A dashed line at the end says what the cheque waits on.
+  - A dot takes the colour of the status its step led to. An undone move stays, crossed out, with «لغو شد · date».
+  - There are no actions yet: they come in 7d.
+- **My defaults** (also in the `accounting-review-later` memory):
+  - **No «همه» on the switch** (the artboard has none). The artboard had no date filter either; 7d added one on the due date, at the user's rule that every list gets one.
+  - **Order:** the cheques still waiting (in our hands, at the bank, issued) come first, soonest due first, so the overdue lead. The rest follow, latest due first.
+  - **The due chip:** «امروز», «فردا», «۶ روز», «۲ روز گذشته». It turns red from 3 days before the due date, and shows only on waiting cheques.
+  - **On phones** the due chip sits with the card's figures, not in its corner as on the artboard (the shared card has no slot for a coloured chip there).
+  - **Switching direction** keeps a status the other direction also has (برگشتی، عودت شد، …); otherwise the filter goes back to all.
+  - **Search** covers the drawer, the person, the Sayad ID, the serial and the bank.
+  - **A passed-on cheque** reads «drawer ← supplier», as the artboard's «مهندس کریمی ← معدن چهل‌ستون».
+
+**7d notes** (the moves; the code is the reference):
+- **New files** in `components/accounting/cheques/`:
+  - `moves.ts`: what each move's button says where the cheque stands (`moveLabel`), which account its form asks for (`movePicks`), and what it will do to the balances (`moveEffect`);
+  - `ChequeActions.tsx`: below the timeline, «کارهای مجاز در این وضعیت» with a button per move from `chequeMoves`, and «لغو آخرین مرحله»;
+  - `ChequeMoveForm.tsx`: the form a move opens in place of the buttons.
+- **Changed:**
+  - `ChequeDialog` renders `ChequeActions` (keyed by the cheque, so the form closes when another cheque opens);
+  - `shared/documents.ts` exports `STEP_TITLES` for the toasts and the form's title;
+  - `helpers/cheques.ts` gained `findChequeStep(cheques, stepId)`, which `documentTitle`, the statement rows and the statement's click use;
+  - the statement: a cheque move's line names the person, with the step's note, and clicking it opens the cheque on the cheques tab (`setView('cheques', { mode: 'view', id })` + `setActiveTab('cheques')`);
+  - **the date filter** (the user's rule, 2026-12-10: every list gets one): `useDateFilter` takes `{ label, wholePeriods }`, and `presetRange` takes `whole`. The cheques list filters on the due date, labelled «سررسید», and «این هفته» / «این ماه» run to the end of the week or month, since due dates lie ahead.
+- **The buttons:** the move the cheque waits on first, filled bronze; «برگشت خورد» outlined red; the rest outlined. Received in our hands: «واگذاری به بانک», «وصول», «عودت». At the bank: «وصول شد», «برگشت خورد». Bounced: «عودت». Issued: «پاس شد», «برگشت خورد», then «عودت».
+- **The form:** a heading (the move's title, «وصول چک»), the date (today), the account only where the move picks one, an optional «شرح», a sentence saying what will happen (red when the move reopens what the cheque paid), «انصراف» and «ثبت …». The form is the confirmation; there is no second dialog. A refusal shows the store's problems in an error Alert; success toasts «وصول چک ۸۸۲۱۰۴ ثبت شد.».
+- **Undo:** «لغو آخرین مرحله» shows while the cheque has a move that counts and `can('editAccountingDoc')`. It asks first (a warning Alert naming the step), then toasts «… لغو شد.».
+- **A spent cheque** has no moves; a note says which payment spent it and to take it off that payment.
+- **Fixed during the browser run:** `convertToPersianDigits` turned every «.» into «/», a sentence's full stop included. At the user's ask (keep Persian digits everywhere), it now does so only between two digits, and the two decimal inputs (`PersianNumericInput`, the invoice's tax field) use the new `toPersianNumberInput`, which converts every dot as before. This also stops a full stop typed into an address or description being saved as «/».
+- **My defaults** (also in the `accounting-review-later` memory):
+  - **The move's date** starts at today; the account at the first active bank for a deposit, and the main cash box for cashing a cheque from our hands.
+  - **Clearing after a deposit** and an issued cheque's «پاس شد» ask no account: they use the deposit's bank and the cheque's own account, and the sentence names it.
+  - **The submit button** reads «ثبت …» like the other forms, not «تأیید …».
+  - **No second confirmation** for a move (its form is one); undo asks.
+
+**Phase 8 notes** (the overview, built as the `Main` and `Phone` artboards show it; the code is the reference):
+- **New files** in `components/accounting/overview/`:
+  - `KpiTiles`: five `StatTile`s with their glyphs (ص، ب، چ، +، −): صندوق, بانک‌ها, چک‌های نزد ما, طلب از اشخاص, بدهی به اشخاص. On phones a dark «صندوق + بانک‌ها» tile leads, the four tiles that follow form a 2×2 grid, the two people tiles are coloured (owed to us in gold, owed by us in blue), and «بدهی به اشخاص» gets a row of its own.
+  - `QuickActions`: «خرید» (filled), «هزینه», «دریافت», «پرداخت». Purchase and expense start a draft (`startDraft(kind?)`) and open the purchases editor; receipt and payment open the money form. An editor left open with changes asks first. On phones: four square buttons in a row.
+  - `DueCheques` and `DueChequeRow`: «سررسید چک‌ها — ۱۴ روز آینده», the cheques still waiting that fall due within 14 days, overdue ones included, soonest first. Each row shows a direction chip, the person, the bank and due date, the amount, and «n روز مانده». Desktop shows six, with a count chip, and a link to the rest when there are more; phones show three cards under «همه». A row opens the cheque on its tab.
+  - `MoneyFlow`, `MonthChart.client`, `MonthBars`, `useMonthFlows`, `flowSeries`: «ورود و خروج پول — شش ماه اخیر», paired bars per Jalali month (`moneyInOut` per `monthOf(subMonths(now, i))`) on the shadcn chart (recharts), lazy and client-only.
+    - The oldest month is on the right; this month's name is bold.
+    - Gold sits to the right of blue in each pair, so in reads first.
+    - The legend is in the title bar. The tooltip lists money in first.
+    - A screen-reader table carries the figures, and an empty half-year says so instead of drawing flat bars.
+    - Phones show this month's two bars only («ورود و خروج — آذر»).
+  - `RecentDocs`, `recentRows`, `recentColumns`: «آخرین اسناد».
+    - Six rows on desktop, four on phones, newest first, with «همه اسناد» going to the money tab.
+    - The rows are receipts and payments (their method as the account), purchases and expenses, cheque moves («ساختمانی نوین — وصول شد», numbered by serial), and transfers («صندوق اصلی ← ملت»).
+    - Only documents that moved money carry a sign and colour: a receipt +, a payment −, an expense without a party − from its account, and a clearing + or −. A purchase's own payment shows as its linked payment.
+    - A row opens its document through `shared/useOpenRef`; a transfer opens the statement of the account it left.
+- **Changed:**
+  - `shared/useOpenRef.ts`, taken out of `AccountStatement`, opens whatever a ledger `DocRef` names;
+  - `StatTile` takes a `glyph`, `FormCard` a `bodyClassName`, `MoneyDirectionBadge` a `label` and `className`, and `DueBadge`/`dueText` a `long` form («n روز مانده»);
+  - `personTotals` also counts `debtors` and `creditors`, and `MOVE_STATUS` is exported;
+  - `startDraft(kind?)`;
+  - `app.css` has `--color-chart-in` and `--color-chart-out`;
+  - `package.json` has `recharts` and its peer `react-is`, and `vite.config.ts` pre-bundles recharts, which is only reached through the lazy chart.
+- **My defaults** (also in the `accounting-review-later` memory):
+  - **The tiles' second lines** count people, not customers and suppliers: «n شخص بدهکار», «n شخص طلبکار». A customer who paid on account is owed money, too. The cash tile names the box when there is one.
+  - **Overdue cheques** stay on the due list; they lead it.
+  - **Invoices** are not in «آخرین اسناد», as in the artboard; their receipts are.
+  - **A party-less expense's party** is its categories, as on the purchases list, without the artboard's line description.
+- **The user's decision (2026-12-10):** the overview gets no date filter or period choice, as in the artboard.
 
 ### What each document posts
 

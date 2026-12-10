@@ -1,5 +1,6 @@
 import { jalaliKey, type DayRangeKeys } from '~/lib/jalali';
 import { normalizeName } from '~/store/customers/helpers';
+import { findChequeStep } from '~/store/accounting/helpers/cheques';
 import { accountStatement } from '~/store/accounting/helpers/statement';
 import type { DocRef } from '~/store/accounting/types';
 import { useAccountingStore } from '~/store/accounting/useAccounting';
@@ -38,14 +39,15 @@ export function useStatementRows(
   const categories = useAccountingStore((state) => state.expenseCategories);
   const moneyDocs = useAccountingStore((state) => state.moneyDocs);
   const invoices = useInvoicesStore((state) => state.invoices);
-  const lookup = { invoices, purchases, transfers, moneyDocs };
+  const cheques = useAccountingStore((state) => state.cheques);
+  const lookup = { invoices, purchases, transfers, moneyDocs, cheques };
 
   const accountName = (id: string) =>
     accounts.find((account) => account.id === id)?.name ?? '';
 
-  // What the line was: who a purchase, receipt or payment was with, or the
-  // other account of a transfer. A linked receipt or payment notes the
-  // document it came from.
+  // What the line was: who a purchase, receipt, payment or cheque was with,
+  // or the other account of a transfer. A linked receipt or payment notes
+  // the document it came from.
   const describe = (ref: DocRef, amount: number) => {
     if (ref.type === 'receipt' || ref.type === 'payment') {
       const doc = moneyDocs.find((saved) => saved.id === ref.id);
@@ -75,6 +77,15 @@ export function useStatementRows(
               ? `از ${accountName(transfer.fromId)}`
               : `به ${accountName(transfer.toId)}`,
           note: transfer.note,
+        };
+      }
+    }
+    if (ref.type === 'chequeStep') {
+      const found = findChequeStep(cheques, ref.id);
+      if (found) {
+        return {
+          description: found.cheque.personName,
+          note: found.step.note,
         };
       }
     }

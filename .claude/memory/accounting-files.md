@@ -101,9 +101,40 @@ The files created for the accounting page, by the step that added them. The user
 - `acc/money/useMoneyDialog.tsx` (opens the form from any page), `acc/money/SettlementList.tsx` (the receipts or payments on one document).
 - Changed, not new: `store-acc/helpers/allocations.ts`; `acc/money/` `MoneyDialog`, `MoneySection`, `useMoneyRows`, `dialog/useMoneyForm`; `acc/shared/FormDialog.tsx`; `acc/treasury/AccountStatement.tsx`; `acc/purchases/` `columns.tsx`, `PurchasesList.tsx`, `view/PurchaseView.tsx`, `editor/SettlementCard.tsx`; outside accounting, `app/components/invoice/InvoiceSummary.tsx` and `app/components/invoices/InvoiceDetails.tsx`.
 
+**7a (cheque store):**
+- `store-acc/types/cheques.ts`: `Cheque`, `ChequeStep`, `ChequeStatus`, `ChequeMove`, `ChequesSlice`.
+- `store-acc/helpers/cheques.ts`: status, allowed moves, what a move posts, move checks, releasing and restoring allocations.
+- `store-acc/helpers/chequeDocs.ts`: a receipt's or payment's cheque lines (prepare, check, write).
+- `store-acc/sections/cheques.ts`: `moveCheque`, `undoChequeStep`.
+- Changed, not new:
+  - `store-acc/types/money.ts`, `types/index.ts`, `helpers/money.ts`, `sections/money.ts`, `useAccounting.ts`;
+  - `acc/money/common.tsx`, `dialog/texts.ts`, `dialog/InstrumentCard.tsx`, `useMoneyRows.ts`, `MoneyTiles.tsx`;
+  - `acc/shared/documents.ts`, `acc/treasury/AccountCard.tsx`, `useStatementRows.ts`.
+
+**7b (cheques in the receipt and payment forms):**
+- `acc/shared/BankInput.tsx` (the bank name with suggestions), `acc/cheques/common.tsx` (`chequeStatusLabel`, `ChequeStatusBadge`).
+- `acc/money/dialog/` `ChequeSummary.tsx`, `ChequeFields.tsx`, `ChequePicker.tsx`.
+- Changed, not new: `acc/money/` `MoneyDialog.tsx`, `useMoneyRows.ts`, `dialog/` `InstrumentCard.tsx`, `InstrumentList.tsx`, `MoneySummary.tsx`, `useMoneyForm.ts`; `acc/treasury/AccountFields.tsx`; `store-acc/helpers/cheques.ts` (`hasHistory`), `helpers/chequeDocs.ts`; `.design-sync/default-exports.ts`.
+
+**7c (the چک‌ها tab, list and details):**
+- `acc/cheques/` `ChequesList.tsx`, `columns.tsx`, `useChequeRows.ts`, `ChequeDialog.tsx`, `ChequeFacts.tsx`, `ChequeTimeline.tsx`, `timeline.ts`.
+- Changed, not new: `acc/cheques/ChequesSection.tsx` (was the placeholder) and `common.tsx`; `app/lib/jalali.ts` (`daysUntil`); `store-acc/types/navigation.ts` and `sections/navigation.ts` (`ListFilters.status`); `.design-sync/default-exports.ts`.
+
+**7d (the moves, undo, statement links, due-date filter):**
+- `acc/cheques/` `moves.ts`, `ChequeActions.tsx`, `ChequeMoveForm.tsx`.
+- Changed, not new: `acc/cheques/ChequeDialog.tsx`, `ChequesList.tsx`, `useChequeRows.ts` (due-date filter); `acc/shared/documents.ts` (`STEP_TITLES` exported, `findChequeStep`); `acc/treasury/AccountStatement.tsx`, `useStatementRows.ts`; `store-acc/helpers/cheques.ts` (`findChequeStep`); `app/components/data-table/useDateFilter.tsx`, `DateFilter.tsx` (`label`, `wholePeriods`); `app/lib/jalali.ts` (`presetRange` `whole`); `app/lib/utils.ts` (`convertToPersianDigits` keeps full stops, new `toPersianNumberInput`) with `invoice/PersianNumericInput.tsx` and `invoice/InvoiceSummary.tsx` using it; `.design-sync/default-exports.ts`.
+
+**The VAT fix (2026-12-10):** changed, not new: `app/store/helper.ts` (`invoiceTax`), `invoices/InvoiceDetails.tsx` («مبلغ مشمول مالیات»), `receipts/sales/Note.tsx`.
+
+**Phase 8 (the overview, 2026-12-10):**
+- `acc/overview/` `KpiTiles.tsx`, `QuickActions.tsx`, `DueCheques.tsx`, `DueChequeRow.tsx`, `MoneyFlow.tsx`, `MonthChart.client.tsx`, `MonthBars.tsx`, `useMonthFlows.ts`, `flowSeries.ts`, `RecentDocs.tsx`, `recentRows.ts`, `recentColumns.tsx`.
+- `acc/shared/useOpenRef.ts` (taken out of `AccountStatement`); `app/components/ui/chart.tsx` (shadcn CLI, `cn` from `~/lib/utils`).
+- Changed, not new: `acc/overview/OverviewSection.tsx` (was the placeholder); `acc/shared/StatTile.tsx` (`glyph`), `FormCard.tsx` (`bodyClassName`); `acc/money/common.tsx` (`MoneyDirectionBadge` `label`); `acc/cheques/common.tsx` (`DueBadge` `long`); `acc/treasury/AccountStatement.tsx`; `store-acc/helpers/balances.ts` (`personTotals` counts), `helpers/cheques.ts` (`MOVE_STATUS` exported), `types/purchases.ts` and `sections/purchaseDraft.ts` (`startDraft(kind?)`); `app/app.css` (`--color-chart-in/out`); `vite.config.ts` (`optimizeDeps`); `package.json`, `yarn.lock` (`recharts`, `react-is`); `.design-sync/default-exports.ts`.
+- **Name clash:** on Windows `RecentDocs.tsx` and a `recentDocs.ts` are the same file to TypeScript, hence `recentRows.ts`.
+
 **Memory notes:** `accountant-questions.md` is new in 6b. `accounting-design.md` existed before; `accounting-review-later.md` and this file are new.
 
-**Not in the repo:** the verification scripts (`verify-phase2.ts` … `verify-phase6d.tsx`) and the browser tests (`browser/`) live in the session scratchpad.
+**Not in the repo:** the verification scripts (`verify-phase2.ts` … `verify-phase7a.ts`) and the browser tests (`browser/`, with its own playwright-core install; 7b's is `money-7b.mjs`, 7c's `cheques-7c.mjs`, 7d's `cheques-7d.mjs`, Phase 8's `overview-8.mjs`) live in a session scratchpad. Up to Phase 6 that is `C:\Users\Ali\AppData\Local\Temp\claude\7513e6b283e0c72d\1ff5a47a-c46d-452e-af58-709e85aa3903\scratchpad` on the desktop PC. It is a temp folder and may be cleared; a new session can still read or copy from it while it exists.
 
 **Why:** the user wants to see the whole footprint of the accounting work at a glance.
 **How to apply:** when a step adds or moves a file, add it here under that step. `git diff --name-status --diff-filter=AR d4b8d73..HEAD` plus `git status` rebuilds the list. Related: [[accounting-design]], [[accounting-review-later]].

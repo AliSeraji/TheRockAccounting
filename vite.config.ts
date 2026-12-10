@@ -19,4 +19,10 @@ export default defineConfig({
     }),
     tsconfigPaths()
   ],
+  // recharts is only reached through a lazy `*.client` import (the
+  // overview's chart), so the dev server would find it late, re-bundle and
+  // break that first import. Bundle it up front.
+  optimizeDeps: {
+    include: ["recharts"],
+  },
 });

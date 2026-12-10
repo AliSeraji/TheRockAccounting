@@ -78,13 +78,22 @@ export default function MoneyDialog({
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <FormField label={text.person}>
-            <PersonPicker
-              name={form.personName}
-              personId={form.draft.personId}
-              onChange={form.setPerson}
-              placeholder={text.personPlaceholder}
-              allowNew={false}
-            />
+            {form.personLocked ? (
+              <>
+                <Input value={form.personName} readOnly />
+                <p className="pr-1 text-xs text-slate-600">
+                  چک این سند گردش داشته و شخص آن تغییر نمی‌کند.
+                </p>
+              </>
+            ) : (
+              <PersonPicker
+                name={form.personName}
+                personId={form.draft.personId}
+                onChange={form.setPerson}
+                placeholder={text.personPlaceholder}
+                allowNew={false}
+              />
+            )}
             {form.draft.personId && (
               <PersonBalance direction={direction} balance={form.balance} />
             )}

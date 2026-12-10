@@ -12,16 +12,17 @@ import { convertToPersianDigits } from '~/lib/utils';
 import type { ListFilters, MoneyAccount } from '~/store/accounting/types';
 import { useAccountingStore } from '~/store/accounting/useAccounting';
 import { useMoneyDialog } from '../money/useMoneyDialog';
-import { useOpenDocument } from '../shared/useOpenDocument';
+import { useOpenRef } from '../shared/useOpenRef';
 import { STATEMENT_CARD_COLUMNS, STATEMENT_COLUMNS } from './statementColumns';
-import { useStatementRows, type StatementRow } from './useStatementRows';
+import { useStatementRows } from './useStatementRows';
 
 const PAGE_SIZE = 20;
 
 // گردش حساب: one account's statement, newest first, with the balance after
 // each line. A purchase line opens the document in its tab, a linked
 // receipt or payment the invoice or purchase it came from, another receipt
-// or payment its form, and a transfer line the transfer dialog.
+// or payment its form, a transfer line the transfer dialog, and a cheque's
+// move the cheque on the cheques tab.
 export default function AccountStatement({
   account,
   onEdit,
@@ -35,9 +36,13 @@ export default function AccountStatement({
   const page = useAccountingStore((state) => state.pages.treasury);
   const setFilters = useAccountingStore((state) => state.setFilters);
   const setPage = useAccountingStore((state) => state.setPage);
-  const moneyDocs = useAccountingStore((state) => state.moneyDocs);
-  const openDocument = useOpenDocument();
   const moneyDialog = useMoneyDialog();
+  const openRef = useOpenRef({
+    openMoneyDoc: moneyDialog.openDoc,
+    openTransfer: (id) => {
+      if (can('editAccountingDoc')) onOpenTransfer(id);
+    },
+  });
   const isMobile = useIsMobile();
 
   const filter = (change: Partial<ListFilters>) =>
@@ -50,18 +55,6 @@ export default function AccountStatement({
   );
   const totalPages = Math.ceil(rows.length / PAGE_SIZE);
   const visible = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-
-  const open = ({ ref }: StatementRow) => {
-    if (ref?.type === 'purchase') {
-      openDocument({ type: 'purchase', id: ref.id });
-    } else if (ref?.type === 'receipt' || ref?.type === 'payment') {
-      const doc = moneyDocs.find((other) => other.id === ref.id);
-      if (doc?.source) openDocument(doc.source);
-      else if (doc) moneyDialog.openDoc(doc);
-    } else if (ref?.type === 'transfer' && can('editAccountingDoc')) {
-      onOpenTransfer(ref.id);
-    }
-  };
 
   return (
     <Card className="w-full border-slate-200 bg-white/90 backdrop-blur">
@@ -108,7 +101,7 @@ export default function AccountStatement({
             columns={isMobile ? STATEMENT_CARD_COLUMNS : STATEMENT_COLUMNS}
             items={visible}
             firstRowNumber={(page - 1) * PAGE_SIZE + 1}
-            onSelect={open}
+            onSelect={(row) => row.ref && openRef(row.ref)}
             currentPage={page}
             totalPages={totalPages}
             setCurrentPage={(next) => setPage('treasury', next)}

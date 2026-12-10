@@ -1,6 +1,7 @@
 import { jalaliKey, type DayRangeKeys } from '~/lib/jalali';
 import { convertToPersianDigits } from '~/lib/utils';
 import { normalizeName } from '~/store/customers/helpers';
+import { lostChequesTotal } from '~/store/accounting/helpers/cheques';
 import {
   instrumentsTotal,
   unallocated,
@@ -32,15 +33,19 @@ export type MoneyRow = {
   amount: number;
 };
 
-// How a document moved its money, for a list row or a settlement line.
+// How a document moved its money, for a list row or a settlement line: one
+// way with its account («نقد · صندوق اصلی»), a cheque with its serial
+// («چک ۸۸۲۱۰۴»), or several ways counted.
 export function methodText(doc: MoneyDoc, accounts: MoneyAccount[]): string {
   const { instruments } = doc;
   if (instruments.length === 1) {
     const [only] = instruments;
     const account = accounts.find((a) => a.id === only.accountId);
-    return [METHOD_LABELS[only.method], account?.name]
-      .filter(Boolean)
-      .join(' · ');
+    const serial = only.cheque?.serial;
+    const label = serial
+      ? `${METHOD_LABELS[only.method]} ${convertToPersianDigits(serial)}`
+      : METHOD_LABELS[only.method];
+    return [label, account?.name].filter(Boolean).join(' · ');
   }
   const counts = new Map<MoneyMethod, number>();
   for (const { method } of instruments) {
@@ -58,7 +63,8 @@ export function methodText(doc: MoneyDoc, accounts: MoneyAccount[]): string {
 function purposeText(
   doc: MoneyDoc,
   invoices: SavedInvoice[],
-  purchases: SavedPurchase[]
+  purchases: SavedPurchase[],
+  lost: number
 ): string {
   if (instrumentsTotal(doc) <= 0) return 'بدون مبلغ';
   const series = new Map<string, string[]>();
@@ -80,7 +86,7 @@ function purposeText(
   const parts = [...series].map(([name, numbers]) =>
     [name, numbers.join('، ')].filter(Boolean).join(' ')
   );
-  if (unallocated(doc) > 0) parts.push('علی‌الحساب');
+  if (unallocated(doc, lost) > 0) parts.push('علی‌الحساب');
   return convertToPersianDigits(parts.join(' + '));
 }
 
@@ -98,6 +104,7 @@ export function useMoneyRows(
   const moneyDocs = useAccountingStore((state) => state.moneyDocs);
   const accounts = useAccountingStore((state) => state.moneyAccounts);
   const purchases = useAccountingStore((state) => state.purchases);
+  const cheques = useAccountingStore((state) => state.cheques);
   const invoices = useInvoicesStore((state) => state.invoices);
 
   const query = normalizeName(filters.search);
@@ -112,7 +119,12 @@ export function useMoneyRows(
         id: doc.id,
         doc,
         method: methodText(doc, accounts),
-        purpose: purposeText(doc, invoices, purchases),
+        purpose: purposeText(
+          doc,
+          invoices,
+          purchases,
+          lostChequesTotal(cheques, doc.id)
+        ),
         amount: (doc.direction === 'receipt' ? 1 : -1) * instrumentsTotal(doc),
       })
     )
@@ -125,7 +137,11 @@ export function useMoneyRows(
           row.method,
           row.purpose,
           row.doc.notes,
-          ...row.doc.instruments.map((instrument) => instrument.reference),
+          ...row.doc.instruments.flatMap((instrument) => [
+            instrument.reference,
+            instrument.cheque?.serial ?? '',
+            instrument.cheque?.sayadId ?? '',
+          ]),
         ].some((text) => normalizeName(text).includes(query))
     )
     .sort(newestFirst);

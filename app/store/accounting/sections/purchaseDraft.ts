@@ -28,7 +28,11 @@ export const createPurchaseDraftSlice: StateCreator<
     // Undated until startDraft, so the server and the browser agree.
     draft: newDraft(''),
     draftTouched: false,
-    startDraft: () => set({ draft: newDraft(), draftTouched: false }),
+    startDraft: (kind) =>
+      set({
+        draft: kind ? withKind(newDraft(), kind) : newDraft(),
+        draftTouched: false,
+      }),
     loadDraft: (saved) =>
       set({ draft: draftFromSaved(saved), draftTouched: false }),
     setDraftKind: (kind) => edit((draft) => withKind(draft, kind)),

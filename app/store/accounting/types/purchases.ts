@@ -144,8 +144,9 @@ export interface PurchaseDraftSlice {
   // Whether anything was changed since the draft was started or loaded, so
   // leaving the editor can ask first.
   draftTouched: boolean;
-  // A new stone purchase dated today, paid from the default cash box.
-  startDraft: () => void;
+  // A new purchase dated today, paid from the default cash box: a stone
+  // purchase, or one of `kind` (the overview's «هزینه» starts an expense).
+  startDraft: (kind?: PurchaseKind) => void;
   // A copy of a saved document, to edit.
   loadDraft: (saved: SavedPurchase) => void;
   // Keeps the party, dates and payment; the lines start over.

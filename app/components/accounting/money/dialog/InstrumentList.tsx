@@ -6,7 +6,8 @@ import { FORM_TEXT } from './texts';
 import type { MoneyForm } from './useMoneyForm';
 
 // روش‌های دریافت / پرداخت: a card per way the money moved, and «افزودن
-// روش» for another, e.g. part cash and part transfer.
+// روش» for another, e.g. part cash and part a cheque. A cheque with any
+// history stays on the document, so its card can't be removed.
 export default function InstrumentList({
   form,
 }: {
@@ -26,9 +27,20 @@ export default function InstrumentList({
           instrument={instrument}
           index={index}
           direction={direction}
+          personName={form.personName}
+          cheque={form.chequeOf(instrument)}
+          locked={form.isLocked(instrument)}
+          passable={
+            instrument.method === 'endorsedCheque'
+              ? form.passable(instrument.id)
+              : []
+          }
           onChange={(change) => form.updateInstrument(instrument.id, change)}
+          onPick={(cheque) => form.pickCheque(instrument.id, cheque)}
           onRemove={
-            removable ? () => form.removeInstrument(instrument.id) : undefined
+            removable && !form.isKept(instrument)
+              ? () => form.removeInstrument(instrument.id)
+              : undefined
           }
         />
       ))}

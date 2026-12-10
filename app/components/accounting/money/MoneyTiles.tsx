@@ -14,6 +14,7 @@ export default function MoneyTiles({
   buttons: ReactNode;
 }): ReactNode {
   const moneyDocs = useAccountingStore((state) => state.moneyDocs);
+  const cheques = useAccountingStore((state) => state.cheques);
   const month = monthOf();
   const receipts = moneyDocsIn(moneyDocs, 'receipt', month.range);
   const payments = moneyDocsIn(moneyDocs, 'payment', month.range);
@@ -35,7 +36,7 @@ export default function MoneyTiles({
       />
       <StatTile
         label="علی‌الحساب مشتریان"
-        amount={onAccountTotal(moneyDocs, 'receipt')}
+        amount={onAccountTotal(moneyDocs, 'receipt', cheques)}
         hint="پولی که هنوز به فاکتوری تخصیص نیافته"
         className="hidden md:flex"
       />

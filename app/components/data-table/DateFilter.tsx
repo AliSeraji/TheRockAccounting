@@ -12,7 +12,7 @@ import { Popover } from '../ui/popover';
 import { menuItemClass, menuSurfaceClass } from '../ui/select';
 import { IconTitle } from '../ui/segmented-control';
 import { filterTriggerActiveClass, filterTriggerClass } from './ListHeader';
-import { dayLabel, presetRange } from '~/lib/jalali';
+import { dayLabel, presetRange, rangeLabel } from '~/lib/jalali';
 import { cn, convertToPersianDigits } from '~/lib/utils';
 import type { InvoiceDateFilter } from '~/store/invoices/types';
 
@@ -51,6 +51,10 @@ interface DateFilterPopoverProps {
   today: Date;
   onPick: (value: InvoiceDateFilter) => void;
   onApplyRange: (from: string, to: string) => void;
+  // The date it filters on, e.g. «سررسید»; «تاریخ» by default.
+  label?: string;
+  // «این هفته» and «این ماه» run to their end (`presetRange`'s `whole`).
+  wholePeriods?: boolean;
 }
 
 // The desktop date filter: a trigger like the other dropdown filters, opening
@@ -63,6 +67,8 @@ export function DateFilterPopover({
   today,
   onPick,
   onApplyRange,
+  label = 'تاریخ',
+  wholePeriods = false,
 }: DateFilterPopoverProps): ReactNode {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -81,10 +87,9 @@ export function DateFilterPopover({
 
   const presetDesc = (preset: InvoiceDateFilter): string => {
     if (preset === 'all' || preset === 'range') return '';
-    const range = presetRange(preset, today);
-    return range.from === range.to
-      ? dayLabel(range.to)
-      : `از ${dayLabel(range.from)}`;
+    const range = presetRange(preset, today, wholePeriods);
+    if (range.from === range.to) return dayLabel(range.to);
+    return wholePeriods ? rangeLabel(range) : `از ${dayLabel(range.from)}`;
   };
 
   const triggerText =
@@ -97,7 +102,7 @@ export function DateFilterPopover({
       <button
         ref={triggerRef}
         type="button"
-        aria-label="تاریخ"
+        aria-label={label}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => openWith(!open)}
@@ -105,7 +110,7 @@ export function DateFilterPopover({
       >
         <IconTitle
           icon={CalendarDays}
-          label="تاریخ"
+          label={label}
           className={active ? 'text-brand-600' : undefined}
         />
         <span>{triggerText}</span>
@@ -129,7 +134,7 @@ export function DateFilterPopover({
         )}
       >
         <Dialog
-          aria-label="تاریخ فاکتور"
+          aria-label={label}
           dir="rtl"
           className="flex items-start gap-1.5 p-1.5 outline-none"
         >

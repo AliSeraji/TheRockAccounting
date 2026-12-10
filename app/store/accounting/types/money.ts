@@ -1,26 +1,40 @@
 import type { SavedInvoice } from '../../invoices/types';
 import type { InvoiceSnapshot } from '../../types';
+import type { ChequeDetails } from './cheques';
 import type { DocSaveResult } from './index';
 
 // A receipt brings money in from a person; a payment pays a person.
 export type MoneyDirection = 'receipt' | 'payment';
 
-// How the money moved: cash into or out of a cash box, or a bank transfer.
-// Cheques join in Phase 7.
-export type MoneyMethod = 'cash' | 'transfer';
+// How the money moved: cash into or out of a cash box, or a bank transfer;
+// a receipt can also take a cheque («چک»), and a payment can write one of
+// the company's own («چک صادره») or pass on a customer's cheque it holds
+// («خرج چک»).
+export type MoneyMethod =
+  | 'cash'
+  | 'transfer'
+  | 'cheque'
+  | 'issuedCheque'
+  | 'endorsedCheque';
 
 // One way part of the money moved. A document can mix several, e.g. some
 // cash and a transfer.
 export type MoneyInstrument = {
   id: number;
   method: MoneyMethod;
-  // Rials, Latin digits.
+  // Rials, Latin digits. A passed-on cheque's is the cheque's own.
   amount: string;
   // The cash box (cash) or bank account (transfer) the money went into or
-  // came out of.
+  // came out of, or the bank account an issued cheque is drawn on; '' for a
+  // received or passed-on cheque.
   accountId: string;
-  // A transfer's tracking number (شماره پیگیری); '' for cash.
+  // A transfer's tracking number (شماره پیگیری); '' for the others.
   reference: string;
+  // What is written on a received or issued cheque.
+  cheque?: ChequeDetails;
+  // The cheque this line holds (`cheques`): a received or issued one once
+  // the document is saved, or the received cheque a payment passes on.
+  chequeId?: string;
 };
 
 // A document money can settle: a sales invoice (by a receipt), or a

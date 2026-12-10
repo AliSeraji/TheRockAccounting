@@ -14,6 +14,7 @@ import {
   persianNumberToText,
 } from '~/lib/utils';
 import { NoteList } from '~/components/receipts/NoteList';
+import { invoiceTax } from '~/store/helper';
 import { DEFAULT_INVOICE_NOTE } from '~/store/settings/sections/invoiceState';
 
 interface Props {
@@ -74,7 +75,7 @@ export default function SalesNote({
   const noteContent = note !== undefined ? note : DEFAULT_INVOICE_NOTE;
   const discountAmount = parseFloat(discount || '0') || 0;
   const taxAmount = Math.round(
-    ((parseFloat(tax || '0') || 0) * grossAmount) / 100
+    invoiceTax(grossAmount, discount, tax).taxAmount
   );
   const receivedAmount = parseFloat(received || '0') || 0;
 

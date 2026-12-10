@@ -27,6 +27,8 @@ export interface ListFilters {
   // The tab's own segmented filter: a purchase kind on the purchases tab, a
   // direction on the receipts and cheques tabs. 'all' lets everything in.
   type: string;
+  // A cheque status on the cheques tab; 'all' everywhere else.
+  status: string;
   // A preset counted back from today, or the range dateFrom..dateTo, as on
   // the invoice list.
   date: InvoiceDateFilter;

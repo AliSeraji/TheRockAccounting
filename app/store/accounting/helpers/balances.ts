@@ -52,19 +52,34 @@ export function moneyTotals(
   return { cash: total('cash'), bank: total('bank') };
 }
 
-// What people owe the company in total, and what it owes them.
+// What people owe the company in total, and what it owes them, with how
+// many people owe (`debtors`) and are owed (`creditors`).
 export function personTotals(entries: LedgerEntry[]): {
   receivable: number;
   payable: number;
+  debtors: number;
+  creditors: number;
 } {
   let receivable = 0;
   let payable = 0;
+  let debtors = 0;
+  let creditors = 0;
   for (const [key, balance] of balances(entries)) {
-    if (!key.startsWith('person:')) continue;
-    if (balance > 0) receivable += balance;
-    else payable -= balance;
+    if (!key.startsWith('person:') || balance === 0) continue;
+    if (balance > 0) {
+      receivable += balance;
+      debtors += 1;
+    } else {
+      payable -= balance;
+      creditors += 1;
+    }
   }
-  return { receivable: roundAmount(receivable), payable: roundAmount(payable) };
+  return {
+    receivable: roundAmount(receivable),
+    payable: roundAmount(payable),
+    debtors,
+    creditors,
+  };
 }
 
 // Customers' cheques the company holds, in hand or at the bank.

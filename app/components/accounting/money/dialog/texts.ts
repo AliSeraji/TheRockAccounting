@@ -7,8 +7,9 @@ export interface MoneyFormText {
   person: string;
   personPlaceholder: string;
   instruments: string;
-  // The account field of each method: where the money went, or came from.
-  account: Record<MoneyMethod, string>;
+  // The account field of each method that has one: where the money went,
+  // or came from.
+  account: Partial<Record<MoneyMethod, string>>;
   allocations: string;
   allocationHint: string;
   pickPersonFirst: string;
@@ -47,7 +48,11 @@ export const FORM_TEXT: Record<MoneyDirection, MoneyFormText> = {
     person: 'به شخص',
     personPlaceholder: 'نام تامین‌کننده را بنویسید و از فهرست انتخاب کنید',
     instruments: 'روش‌های پرداخت',
-    account: { cash: 'از صندوق', transfer: 'از حساب' },
+    account: {
+      cash: 'از صندوق',
+      transfer: 'از حساب',
+      issuedCheque: 'از دسته‌چک',
+    },
     allocations: 'تخصیص به خریدهای باز',
     allocationHint:
       'از قدیمی‌ترین خرید خودکار پر می‌شود؛ هر مبلغ را می‌توانید تغییر دهید.',

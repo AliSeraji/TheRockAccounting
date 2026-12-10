@@ -3,6 +3,7 @@ import {
   convertToPersianDigits,
   formatRialAmount,
   persianNumberToText,
+  toPersianNumberInput,
 } from '~/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Input } from '../ui/input';
@@ -106,7 +107,7 @@ const InvoiceSummary = memo(function InvoiceSummary(): React.ReactNode {
           <Label className="text-slate-700 pr-1">مالیات</Label>
           <div className="relative">
             <Input
-              value={convertToPersianDigits(tax)}
+              value={toPersianNumberInput(tax)}
               onChange={handleTaxChange}
               inputMode="decimal"
               className="pe-8"

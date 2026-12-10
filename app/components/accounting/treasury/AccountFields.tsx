@@ -1,13 +1,11 @@
 import type { ReactNode } from 'react';
 import { DigitsInput } from '~/components/customers/fields';
-import SuggestInput from '~/components/invoice/SuggestInput';
 import { FieldDescription } from '~/components/ui/field';
 import { Input } from '~/components/ui/input';
 import { convertToPersianDigits } from '~/lib/utils';
 import type { MoneyAccountDraft } from '~/store/accounting/types';
-import { normalizeName } from '~/store/customers/helpers';
+import BankInput from '../shared/BankInput';
 import FormField from '../shared/FormField';
-import { IRAN_BANKS } from './banks';
 
 // The account form's fields, laid out as in the design: a bank account's
 // bank and branch, its name, then its numbers; a cash box only its name.
@@ -24,25 +22,15 @@ export default function AccountFields({
   onNameChange: (name: string) => void;
 }): ReactNode {
   const isBank = draft.kind === 'bank';
-  const query = normalizeName(draft.bank);
-  const banks = IRAN_BANKS.filter((bank) =>
-    normalizeName(bank).includes(query)
-  );
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {isBank && (
         <>
           <FormField label="بانک">
-            <SuggestInput
+            <BankInput
               value={draft.bank}
               onChange={(bank) => onChange({ bank })}
-              options={banks}
-              getKey={(bank) => bank}
-              renderOption={(bank) => bank}
-              isSelected={(bank) => bank === draft.bank}
-              onSelect={(bank) => onChange({ bank })}
-              placeholder="نام بانک"
             />
           </FormField>
           <FormField label="شعبه" optional>

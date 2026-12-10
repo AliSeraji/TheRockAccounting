@@ -1,6 +1,6 @@
 ---
 name: accounting-design
-description: "Accounting page: plan in .claude/plans/accounting-page.md; branch accounting; Phases 0–5 committed (5 is df051ca); Phase 6 receipts & payments done (6a–6d, uncommitted); next Phase 7 cheques"
+description: "Accounting page: plan in .claude/plans/accounting-page.md; branch accounting; Phases 0–6 committed (5 is df051ca, 6 is 46c03f2); Phases 7 (cheques) and 8 (overview) done, uncommitted; Phase 9 next"
 metadata:
   type: project
 ---
@@ -43,8 +43,19 @@ metadata:
   - **6a (store) done 2026-12-04, uncommitted:** `MoneyDoc` and `saveMoneyDoc`, allocations, sales invoices posting to the ledger, linked receipts from «دریافتی» and linked payments from «پرداخت همین الان». A 67-check script (`verify-phase6a.ts`) passed, and every earlier script still passes (Phase 5's was updated for the linked payment). Details in the plan's "6a notes".
   - **6b (the tab's list) done 2026-12-04, uncommitted:** tiles, the list with its filters, phone cards, and linked documents opening their invoice or purchase (pulled forward from 6d). A 41-check script (`verify-phase6b.tsx`) and a headless Chrome check (`browser/money-list.mjs`, seeding through the page's own store modules with `import('/app/store/…')`) passed. Details in the plan's "6b notes".
   - **6c (the receipt and payment dialogs) done 2026-12-04, uncommitted:** `MoneyDialog` and `money/dialog/`, built to the Receipt, Payment, PhoneReceipt and PhonePayment artboards, full screen on phones. A 26-check headless Chrome run (`browser/money-dialog.mjs`: receipt and payment, desktop and phone, with screenshots) passed, the earlier scripts still pass, and `yarn build` passes. Details in the plan's "6c notes".
-  - **6d (the other tabs) done 2026-12-04, uncommitted:** the «دریافتی» account select, «تسویه فاکتور» and «ثبت دریافت» on the saved invoice, the purchase view's payments and «ثبت پرداخت», the purchases list and editor counting payments, and the statement opening tab-entered receipts and payments (`useMoneyDialog`). A 44-check script (`verify-phase6d.tsx`) and a 25-check Chrome run (`browser/money-6d.mjs`) passed. Details in the plan's "6d notes". **Phase 6 is complete.**
-  - **Next: Phase 7, cheques.** Received and issued cheques inside receipts and payments (the dialogs' «چک», «چک صادره», «خرج چک» methods), the cheque list, the step actions and the due list. Read the cheque artboards and the receipt and payment artboards' cheque rows first.
+  - **6d (the other tabs) done 2026-12-04:** the «دریافتی» account select, «تسویه فاکتور» and «ثبت دریافت» on the saved invoice, the purchase view's payments and «ثبت پرداخت», the purchases list and editor counting payments, and the statement opening tab-entered receipts and payments (`useMoneyDialog`). A 44-check script (`verify-phase6d.tsx`) and a 25-check Chrome run (`browser/money-6d.mjs`) passed. Details in the plan's "6d notes". **Phase 6 is complete**, committed by the user as `46c03f2` (6a–6d together).
+- **Phase 7 (cheques) started 2026-12-04.** The plan has four steps: 7a store, 7b forms, 7c list and details, 7d moves ("Phase 7 steps"). The user's answers that day:
+  - **A bounced cheque reopens the invoice it paid**, rather than becoming a separate debt. The amount comes first from the receipt's on-account part, then from its newest invoice. Payments and purchases work the same way.
+  - **The last move can be undone**, with `can('editAccountingDoc')`. The timeline keeps it, crossed out.
+  - The defaults I chose for the moves are in the plan's "Phase 7 decisions".
+  - **7a (cheque store) done 2026-12-04, uncommitted:** the `cheques` slice, cheque lines in receipts and payments, moves with undo, bounces reopening documents. An 80-check script (`verify-phase7a.ts`) passed, and every earlier script still passes. Details in the plan's "7a notes".
+  - **7b (the forms) done 2026-12-04, uncommitted:** cheque lines in the receipt and payment form (fields, «خرج چک» picker, locked lines). A 27-check headless Chrome run (`browser/money-7b.mjs`) passed. Details in the plan's "7b notes".
+  - **7c (the چک‌ها tab) done 2026-12-10, uncommitted:** the list (direction switch, status filter, search, due chips) and the details dialog / phone sheet with the timeline. A 33-check headless Chrome run (`browser/cheques-7c.mjs`) passed. Details in the plan's "7c notes".
+  - **7d (the moves) done 2026-12-10, uncommitted:** the action buttons and their inline form, «لغو آخرین مرحله» with a warning Alert, the statement's cheque lines opening the cheque, and the due-date filter on the cheques list (the user's rule, [[lists-need-date-filter]]). A 39-check headless Chrome run (`browser/cheques-7d.mjs`) passed. Details in the plan's "7d notes". **Phase 7 is complete.**
+  - **VAT fixed 2026-12-10** (before Phase 8, the user's choice): discount before VAT, `invoiceTax` in `app/store/helper.ts`.
+  - **Phase 8 (the overview) done 2026-12-10, uncommitted.** The user asked: "implement the summary page as it is in the design". It has tiles, quick actions, due cheques, the six-month chart (shadcn `chart`, recharts plus `react-is`) and the latest documents. A 47-check headless Chrome run (`browser/overview-8.mjs`) passed. Details are in the plan's "Phase 8 notes".
+    - **The user decided on 2026-12-10:** the overview gets no date filter or period choice, as in the artboard. See [[lists-need-date-filter]].
+  - **Next: Phase 9** (opening balances and حواله مصرف), after the user reviews Phase 8.
 - Defaults I chose without asking are listed in [[accounting-review-later]]; add new ones there.
 
 **Build quirk:** in this environment, `yarn build` run from a lowercase `d:\…` working directory fails with "Rollup failed to resolve import ~/components/ui/PageHeader". It's Windows drive-letter case. Run it from `D:\…` (PowerShell `Set-Location 'D:\…'`) and it passes. The code is fine.

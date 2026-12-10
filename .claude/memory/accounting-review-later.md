@@ -63,7 +63,7 @@ Defaults I picked for the accounting page without asking. The user asked on 2026
 - **An optional «شرح» field** was added; the mockup had none.
 - **The number in the title badge is the next free number**, shown before saving.
 - **The phone summary of a payment leaves out «پیش‌پرداخت»**, as the phone mockup does; desktop shows it.
-- **Only نقد and واریز** until Phase 7 adds cheques.
+- **Only نقد and واریز** until Phase 7 added cheques (7b).
 
 **Receipts and payments on the invoice and purchase pages (6d, 2026-12-04):**
 - **«ثبت پرداخت» on the purchase view** was added as the mirror of «ثبت دریافت»; the plan only named the invoice one.
@@ -74,6 +74,55 @@ Defaults I picked for the accounting page without asking. The user asked on 2026
 - **The invoice form's account field is labelled «به صندوق یا حساب»** and sits beside «دریافتی» (under it on wide screens, where the card is narrow).
 - **The purchase editor's «مانده بدهی» subtracts other payments** on the document being edited and says so («پس از … ریال پرداخت‌های دیگر»).
 - **A form that opens filled in doesn't put the cursor in the person field**, so the suggestion list doesn't cover it; the cursor goes nowhere in particular.
+
+**Cheques, store (7a, 2026-12-04):**
+- **What a cheque must have:** a 16-digit Sayad ID, unique across all cheques; the serial; the bank, on a received cheque; the due date. The drawer is optional.
+- **The moves allowed** (also in the plan's "Phase 7 decisions"):
+  - a received cheque «نزد ما» can be deposited, cashed at the counter into any account, or handed back, which restores the debt;
+  - one at the bank clears or bounces;
+  - a bounced one can be handed back;
+  - an issued cheque clears or bounces.
+- **No move may be dated** before the cheque's receipt or payment, or before the previous move.
+- **Moves need no permission**; only undoing one needs `can('editAccountingDoc')`.
+- **A cheque that never moved can be removed from its receipt**, and it is dropped like any other line. One with history, even undone moves, stays.
+- **The month tiles count a received cheque when it comes in**, not when it clears.
+- **Not done yet:** a passed-on cheque bouncing at the supplier, and re-depositing a bounced cheque.
+
+**Cheques in the receipt and payment forms (7b, 2026-12-04):**
+- **The drawer field shows the person's name as its placeholder**; left blank, the cheque is the person's own.
+- **«خرج چک» lists the cheques «نزد ما» by due date**, soonest first.
+- **Cheque cards are tinted** as in the artboards: cream for a received or passed-on cheque, pale blue for an issued one.
+- **«از دسته‌چک» starts at the first active bank account.**
+- **A locked line** (its cheque has moved) shows the cheque's box and a note instead of its fields. The person field turns read-only with a note.
+- **The form's summary adds «چک برگشتی»** when the document has a bounced or returned cheque.
+
+**The چک‌ها tab (7c, 2026-12-10):**
+- **One direction at a time:** the switch has no «همه» (the artboard has none).
+- **The date filter is on the due date** (added in 7d), with «این هفته» and «این ماه» running to the end of the period, since due dates lie ahead. The receipt date isn't filterable here.
+- **Order:** the cheques still waiting (in our hands, at the bank, issued) come first, soonest due first, so the overdue lead. The rest follow, latest due first.
+- **The due chip** reads «امروز», «فردا», «۶ روز» or «۲ روز گذشته». It turns red from 3 days before the due date, and shows only on cheques still waiting.
+- **On phones the due chip sits with the card's figures**, not in its corner as on the artboard.
+- **Switching direction keeps a status both have** (برگشتی، عودت شد، …); otherwise the filter goes back to all.
+- **Search** covers the drawer, the person, the Sayad ID, the serial and the bank.
+- **The details** add «از دسته‌چک» for an issued cheque. The timeline says what each step did to a balance («بدهی … کم شد», «… برگشت») and ends with what the cheque waits on.
+
+**The cheque moves (7d, 2026-12-10):**
+- **A move's form is its confirmation:** no second dialog. Undo asks with a warning Alert.
+- **The form starts at today's date**; a deposit at the first active bank, cashing from our hands at the main cash box.
+- **Clearing after a deposit, and an issued cheque's «پاس شد», ask no account:** they use the deposit's bank or the cheque's own account, and the form's sentence names it.
+- **The submit reads «ثبت …»** («ثبت وصول چک») like the other forms.
+- **Buttons:** the move the cheque waits on is filled bronze, «برگشت خورد» red outline, the rest outlined. Cashing from our hands is «وصول», after the bank «وصول شد».
+- **A spent cheque** shows only a note naming its payment, with no link to open it.
+
+**The overview (Phase 8, 2026-12-10):**
+- **The tiles' second lines count people** («n شخص بدهکار», «n شخص طلبکار»), not the artboard's «مشتری بدهکار» / «تامین‌کننده»: a customer who paid on account is owed money too. The cash tile names the box when there is one, else counts the boxes.
+- **Overdue cheques stay on «سررسید چک‌ها»** and lead it. Desktop shows six, then a link to the rest; phones three.
+- **«آخرین اسناد» leaves invoices out**, as the artboard does; their receipts are in. Only documents that moved money carry a sign. A party-less expense's party is its categories, without the line description the artboard shows.
+- **«همه اسناد» goes to the money tab**, though the rows also include purchases, cheque moves and transfers.
+- **A transfer row opens the statement of the account it left**, not the transfer dialog.
+- **Quick «خرید» / «هزینه» over an editor with unsaved changes asks first** (a warning Alert).
+- **The phone shows this month's two bars**, not the six-month chart.
+- **The printed sales receipt has no «مبلغ مشمول مالیات» row** (the VAT fix added it on screen only).
 
 **Why:** these were judgement calls, not the user's decisions. Users of the real business may want them otherwise.
 **How to apply:** when the accounting page is done (after Phase 9) and has been tested, bring this list to the user. Add any new default of this kind here as later phases make them. Related: [[accounting-design]].

@@ -5,6 +5,7 @@ import { DEFAULT_CASH_ID } from '../helpers/treasury';
 const NO_FILTERS: ListFilters = {
   search: '',
   type: 'all',
+  status: 'all',
   date: 'all',
   dateFrom: '',
   dateTo: '',
@@ -30,7 +31,8 @@ export const createNavigationSlice: StateCreator<
   filters: {
     purchases: NO_FILTERS,
     money: NO_FILTERS,
-    cheques: NO_FILTERS,
+    // The cheques tab shows one direction at a time, received first.
+    cheques: { ...NO_FILTERS, type: 'received' },
     treasury: NO_FILTERS,
   },
   setFilters: (tab, filters) =>

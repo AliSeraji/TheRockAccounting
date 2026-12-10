@@ -6,19 +6,21 @@ import { formatRials } from './format';
 const TONE_CLASS = { in: 'text-money-in', out: 'text-money-out' };
 
 // One figure on a tab's summary row: what it is, the amount in rials and,
-// from md up, a line under it. `tone` colours money in gold and money out
-// blue.
+// from md up, a line under it and the tile's `glyph` («ص» for the cash
+// box). `tone` colours money in gold and money out blue.
 export default function StatTile({
   label,
   amount,
   tone,
   hint,
+  glyph,
   className,
 }: {
   label: string;
   amount: number;
   tone?: 'in' | 'out';
   hint?: string;
+  glyph?: string;
   className?: string;
 }): ReactNode {
   return (
@@ -28,7 +30,17 @@ export default function StatTile({
         className
       )}
     >
-      <span className="text-xs text-slate-600 md:text-[13px]">{label}</span>
+      <span className="flex items-center justify-between gap-2">
+        <span className="text-xs text-slate-600 md:text-[13px]">{label}</span>
+        {glyph && (
+          <span
+            aria-hidden
+            className="hidden size-8 shrink-0 place-items-center rounded-lg bg-brand-100 text-[13px] font-extrabold text-brand-900 md:grid"
+          >
+            {glyph}
+          </span>
+        )}
+      </span>
       <span className="flex items-baseline gap-1">
         <span
           dir="ltr"

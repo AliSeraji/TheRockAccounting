@@ -21,10 +21,11 @@ export interface DateFilterValue {
 // through. A custom range counts once both ends are picked.
 const dateRange = (
   { date, dateFrom, dateTo }: DateFilterValue,
-  today: Date
+  today: Date,
+  wholePeriods: boolean
 ): DayRangeKeys | null => {
   if (date === 'all') return null;
-  if (date !== 'range') return presetRange(date, today);
+  if (date !== 'range') return presetRange(date, today, wholePeriods);
   const from = jalaliKey(dateFrom);
   const to = jalaliKey(dateTo);
   if (from === null || to === null) return null;
@@ -42,13 +43,19 @@ export const inDateRange = (
 };
 
 // The date filter the lists share. Returns today, the range the filter lets
-// through, and the filter to hand to `ListHeader`.
+// through, and the filter to hand to `ListHeader`. `label` names the date
+// it filters on; `wholePeriods` runs «این هفته» and «این ماه» to their end,
+// for dates that can lie ahead.
 export function useDateFilter(
   value: DateFilterValue,
-  onChange: (change: Partial<DateFilterValue>) => void
+  onChange: (change: Partial<DateFilterValue>) => void,
+  {
+    label = 'تاریخ',
+    wholePeriods = false,
+  }: { label?: string; wholePeriods?: boolean } = {}
 ): { today: Date; range: DayRangeKeys | null; filter: ListFilter } {
   const today = useToday();
-  const range = dateRange(value, today);
+  const range = dateRange(value, today, wholePeriods);
   const rangeText =
     value.date === 'range' && range ? rangeLabel(range) : undefined;
   const applyRange = (dateFrom: string, dateTo: string) =>
@@ -56,7 +63,7 @@ export function useDateFilter(
 
   const filter: ListFilter = {
     key: 'date',
-    label: 'تاریخ',
+    label,
     value: value.date,
     options: DATE_OPTIONS,
     onChange: (date) => onChange({ date: date as InvoiceDateFilter }),
@@ -68,6 +75,8 @@ export function useDateFilter(
         from={value.dateFrom}
         to={value.dateTo}
         today={today}
+        label={label}
+        wholePeriods={wholePeriods}
         onPick={(date) => onChange({ date })}
         onApplyRange={applyRange}
       />

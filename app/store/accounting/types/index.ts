@@ -1,12 +1,14 @@
 // The accounting page's store. Like the warehouse store, it is sliced: each
 // sections/*.ts file adds one slice, and AccountingStore is their
 // intersection. The design is in .claude/plans/accounting-page.md.
+import type { ChequesSlice } from './cheques';
 import type { LedgerSlice } from './ledger';
 import type { MoneySlice } from './money';
 import type { NavigationSlice } from './navigation';
 import type { PurchaseDraftSlice, PurchasesSlice } from './purchases';
 import type { CategoriesSlice, TreasurySlice } from './treasury';
 
+export type * from './cheques';
 export type * from './ledger';
 export type * from './money';
 export type * from './navigation';
@@ -40,4 +42,5 @@ export type AccountingStore = LedgerSlice &
   NavigationSlice &
   PurchasesSlice &
   PurchaseDraftSlice &
-  MoneySlice;
+  MoneySlice &
+  ChequesSlice;

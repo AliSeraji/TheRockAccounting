@@ -3,9 +3,9 @@
 - [Invoice tablist Option C trial](invoice-tablist-option-c-trial.md) — restyle on trial; git blob hash to revert
 - [Block invoice + invoice list](block-invoice-tab.md) — 2026-10-08 block invoice, submit/list/detail/edit flow, user's choices vs my defaults
 - [Backend readiness + stock plan](backend-readiness.md) — 5-point plan for stock changes before backend (ledger, sales-only, ids done, event actions, NUMERIC)
-- [Accounting page design](accounting-design.md) — plan in .claude/plans/accounting-page.md; branch `accounting`; Phases 0–5 committed; Phase 6 receipts & payments done (6a–6d, uncommitted); next Phase 7 cheques; answers inside
+- [Accounting page design](accounting-design.md) — plan in .claude/plans/accounting-page.md; branch `accounting`; Phases 0–6 committed (6 is 46c03f2); Phases 7 (cheques) and 8 (overview) done, uncommitted; Phase 9 next; answers inside
 - [Accounting files](accounting-files.md) — every file created for the accounting page, by step; add new ones as steps land
-- [Questions for the accountants](accountant-questions.md) — user will ask them: on-account tile counts all time; tax before discount. Don't change until they answer
+- [Questions for the accountants](accountant-questions.md) — user will ask them: on-account tile counts all time; invoice list «قابل پرداخت» vs «مانده». Don't change until they answer (VAT answered and done 2026-12-10: discount before VAT, `invoiceTax`)
 - [Accounting: review later](accounting-review-later.md) — defaults I chose (VAT 0%, rows cleared on kind change, …); revisit with the user after the page is done and tested
 - [Page header glass scroll](page-header-glass-scroll.md) — chosen 2026-10-29: tabs+content scroll under glass PageHeader, no sticky tabs; mobile header 25% shorter
 - [Invoices editable, never deleted](invoices-editable-never-deleted.md) — 2026-11-02: sales invoices editable (future: highest access level only via `can()`), edits return+resell stock, no delete ever
@@ -17,3 +17,4 @@
 - [Units written out](units-written-out.md) — full words everywhere, phone and mockups too: «مترمربع» not «م²», «سانتی‌متر» not «سانت»
 - [Browser testing](browser-testing.md) — headless clicks/taps via playwright-core in the scratchpad + installed Chrome; dev server on :5191 from PowerShell
 - [Scroll lag = GPU choice](scroll-lag-gpu.md) — 2026-11-26 Chrome lag was Windows using the Intel iGPU; set Chrome to the RTX. Not an app bug; check chrome://gpu first
+- [Lists need a date filter](lists-need-date-filter.md) — 2026-12-10: every table/list gets the shared date filter from the start, even if the mockup lacks it; due dates use wholePeriods

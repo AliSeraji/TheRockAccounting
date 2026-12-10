@@ -2,7 +2,7 @@ import type React from 'react';
 import { useRef, useState } from 'react';
 import { Input } from '../ui/input';
 import {
-  convertToPersianDigits,
+  toPersianNumberInput,
   convertToEnDigits,
   cleanTrailingZeros,
   formatRialAmount,
@@ -11,7 +11,7 @@ import {
 const normalize = (str: string): string =>
   convertToEnDigits(str).replace(/\//g, '.').replace(/[,٬]/g, '');
 
-const toPersianDisplay = (str: string): string => convertToPersianDigits(str);
+const toPersianDisplay = (str: string): string => toPersianNumberInput(str);
 
 interface PersianNumericInputProps {
   value: string;

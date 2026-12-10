@@ -105,12 +105,20 @@ export function formatNumber(num: number): string {
   return num.toLocaleString('fa-IR');
 }
 
+// Latin digits as Persian ones. A dot between two digits is a decimal
+// point and becomes «/», the Persian decimal separator («۲/۵»); any other
+// dot, such as a sentence's full stop, stays.
 export function convertToPersianDigits(num: string | number): string {
   const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
   return String(num)
     .replace(/\d/g, (digit) => persianDigits[Number(digit)])
-    .replace(/\./g, '/');
+    .replace(/(?<=[۰-۹])\.(?=[۰-۹])/g, '/');
 }
+
+// A number as a numeric field shows it while it is typed: every dot is a
+// decimal point, a trailing one included («۲/» before the next digit).
+export const toPersianNumberInput = (value: string): string =>
+  convertToPersianDigits(value).replace(/\./g, '/');
 
 export function convertToEnDigits(num: string | number): string {
   const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];

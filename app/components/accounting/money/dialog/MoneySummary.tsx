@@ -7,7 +7,8 @@ import type { MoneyForm } from './useMoneyForm';
 
 // The dark summary under the form: what is allocated, what stays on account
 // (or, for a payment, paid in advance) and, for a payment, what the company
-// still owes the person afterwards; then the total. The invoice tables'
+// still owes the person afterwards; its bounced or returned cheques, if
+// any; then the total. The invoice tables'
 // TotalBar on desktop, a compact box on phones, which leaves out the
 // advance on a payment as the phone mockup does.
 export default function MoneySummary({ form }: { form: MoneyForm }): ReactNode {
@@ -33,6 +34,10 @@ export default function MoneySummary({ form }: { form: MoneyForm }): ReactNode {
             phone: true,
           },
         ]
+      : []),
+    // Part of the total that bounced or went back no longer pays anything.
+    ...(form.lost > 0
+      ? [{ label: 'چک برگشتی', value: formatRials(form.lost), phone: true }]
       : []),
   ];
 

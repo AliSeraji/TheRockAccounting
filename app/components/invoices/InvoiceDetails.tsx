@@ -22,6 +22,7 @@ import {
 } from '~/store/invoices/helpers';
 import type { SavedInvoice } from '~/store/invoices/types';
 import { useInvoicesStore } from '~/store/invoices/useInvoicesStore';
+import { invoiceTax } from '~/store/helper';
 import type { InvoiceFormData } from '~/store/types';
 import { useCustomersStore } from '~/store/customers/useCustomers';
 import { useIsMobile } from '~/hooks/use-mobile';
@@ -78,7 +79,11 @@ function PaymentSummary({ data }: { data: InvoiceFormData }): ReactNode {
   const { totals } = data;
   const grossAmount = totals.totalAmount + totals.totalServicesAmount;
   const taxPercent = parseFloat(data.tax || '0') || 0;
-  const taxAmount = Math.round((taxPercent * grossAmount) / 100);
+  const { taxable, taxAmount } = invoiceTax(
+    grossAmount,
+    data.discount,
+    data.tax
+  );
   // The cash box or bank account «دریافتی» went into.
   const receivedInto =
     parseFloat(data.received || '0') > 0
@@ -93,9 +98,12 @@ function PaymentSummary({ data }: { data: InvoiceFormData }): ReactNode {
       <SummaryRow label="جمع اقلام" value={rial(totals.totalAmount)} />
       <SummaryRow label="جمع خدمات" value={rial(totals.totalServicesAmount)} />
       <SummaryRow label="تخفیف" value={rial(data.discount || '0')} />
+      {taxPercent > 0 && (
+        <SummaryRow label="مبلغ مشمول مالیات" value={rial(taxable)} />
+      )}
       <SummaryRow
         label={`مالیات (${convertToPersianDigits(taxPercent)}٪)`}
-        value={rial(taxAmount)}
+        value={rial(Math.round(taxAmount))}
       />
       <SummaryRow
         label={

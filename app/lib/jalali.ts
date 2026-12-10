@@ -1,7 +1,11 @@
 import {
+  differenceInCalendarDays,
+  endOfMonth,
+  endOfWeek,
   getDate,
   getMonth,
   getYear,
+  newDate,
   startOfMonth,
   startOfWeek,
   subDays,
@@ -61,10 +65,12 @@ export function monthOf(now: Date = new Date()): {
 }
 
 // The days a preset covers, counted back from `now`. A week starts on
-// Saturday, a month on its 1st.
+// Saturday, a month on its 1st. With `whole`, a week or month runs to its
+// end, for dates that can lie ahead, such as cheques' due dates.
 export function presetRange(
   preset: DatePreset,
-  now: Date = new Date()
+  now: Date = new Date(),
+  whole = false
 ): DayRangeKeys {
   const today = keyOf(now);
   switch (preset) {
@@ -75,9 +81,15 @@ export function presetRange(
       return { from: yesterday, to: yesterday };
     }
     case 'week':
-      return { from: keyOf(startOfWeek(now, { weekStartsOn: 6 })), to: today };
+      return {
+        from: keyOf(startOfWeek(now, { weekStartsOn: 6 })),
+        to: whole ? keyOf(endOfWeek(now, { weekStartsOn: 6 })) : today,
+      };
     case 'month':
-      return { from: keyOf(startOfMonth(now)), to: today };
+      return {
+        from: keyOf(startOfMonth(now)),
+        to: whole ? keyOf(endOfMonth(now)) : today,
+      };
   }
 }
 
@@ -93,6 +105,17 @@ export function jalaliDay(
 ): { year: number; month: number; day: number } | null {
   const key = jalaliKey(date);
   return key === null ? null : split(key);
+}
+
+// Calendar days from `now` to the stored Jalali `date`: 0 on the day, less
+// than 0 once it has passed; null when `date` isn't a y/m/d date.
+export function daysUntil(date: string, now: Date = new Date()): number | null {
+  const day = jalaliDay(date);
+  if (!day) return null;
+  return differenceInCalendarDays(
+    newDate(day.year, day.month - 1, day.day),
+    now
+  );
 }
 
 // with the year only when asked for.

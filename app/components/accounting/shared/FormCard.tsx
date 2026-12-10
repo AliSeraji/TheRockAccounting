@@ -2,17 +2,20 @@ import type { ReactNode } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
 import { cn } from '~/lib/utils';
 
-// A titled card of an accounting form, with the cream title bar of the
-// invoice cards. `aside` sits at the other end of the bar.
+// A titled card of an accounting form or the overview, with the cream title
+// bar of the invoice cards. `aside` sits at the other end of the bar;
+// `bodyClassName` restyles the body, e.g. the overview's cream lists.
 export default function FormCard({
   title,
   aside,
   className,
+  bodyClassName,
   children,
 }: {
   title: string;
   aside?: ReactNode;
   className?: string;
+  bodyClassName?: string;
   children: ReactNode;
 }): ReactNode {
   return (
@@ -25,7 +28,7 @@ export default function FormCard({
         </CardTitle>
         {aside}
       </CardHeader>
-      <CardContent className="p-5">{children}</CardContent>
+      <CardContent className={cn('p-5', bodyClassName)}>{children}</CardContent>
     </Card>
   );
 }

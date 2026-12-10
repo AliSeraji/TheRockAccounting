@@ -3,8 +3,12 @@ import {
   invoiceTitle,
   purchaseTitle,
 } from '~/store/accounting/helpers/allocations';
+import { findChequeStep } from '~/store/accounting/helpers/cheques';
 import type { SavedInvoice } from '~/store/invoices/types';
 import type {
+  Cheque,
+  ChequeDirection,
+  ChequeMove,
   DocRef,
   DocType,
   MoneyDoc,
@@ -25,12 +29,33 @@ export const DOC_TYPE_LABELS: Record<DocType, string> = {
   consumption: 'حواله مصرف',
 };
 
+// What a cheque's move is called before the cheque's serial, e.g. «وصول چک
+// ۸۸۲۱۰۴».
+export const STEP_TITLES: Record<
+  ChequeDirection,
+  Record<ChequeMove, string>
+> = {
+  received: {
+    deposit: 'واگذاری چک',
+    clear: 'وصول چک',
+    bounce: 'برگشت چک',
+    return: 'عودت چک',
+  },
+  issued: {
+    deposit: 'واگذاری چک',
+    clear: 'پاس شدن چک',
+    bounce: 'برگشت چک',
+    return: 'عودت چک',
+  },
+};
+
 // The saved documents a title is looked up in. Later phases add theirs.
 export interface DocumentLookup {
   invoices: SavedInvoice[];
   purchases: SavedPurchase[];
   transfers: MoneyTransfer[];
   moneyDocs: MoneyDoc[];
+  cheques: Cheque[];
 }
 
 // The document a linked receipt or payment came from, e.g. «فاکتور #۱۱۷۰»
@@ -50,9 +75,17 @@ export function sourceTitle(
 }
 
 // A document's kind and number as the accounting pages show it, e.g.
-// «خرید #۱۲», «هزینه #۳» or «انتقال #۴». A document without a number, or one
-// not found, is named by its kind.
+// «خرید #۱۲», «هزینه #۳» or «انتقال #۴», and a cheque's move with its
+// serial, e.g. «وصول چک ۸۸۲۱۰۴». A document without a number, or one not
+// found, is named by its kind.
 export function documentTitle(ref: DocRef, lookup: DocumentLookup): string {
+  if (ref.type === 'chequeStep') {
+    const found = findChequeStep(lookup.cheques, ref.id);
+    if (found) {
+      const { cheque, step } = found;
+      return `${STEP_TITLES[cheque.direction][step.move]} ${convertToPersianDigits(cheque.serial)}`;
+    }
+  }
   let series = DOC_TYPE_LABELS[ref.type];
   let number: string | undefined;
   if (ref.type === 'invoice') {

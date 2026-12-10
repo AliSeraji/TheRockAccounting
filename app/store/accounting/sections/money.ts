@@ -23,6 +23,12 @@ import {
   settleableDocs,
   settledDocProblems,
 } from '../helpers/allocations';
+import {
+  chequeLineProblems,
+  prepareChequeLines,
+  writeCheques,
+} from '../helpers/chequeDocs';
+import { lostChequesTotal } from '../helpers/cheques';
 import { entriesToPost } from '../helpers/ledger';
 import {
   MONEY_LABELS,
@@ -53,7 +59,8 @@ export const createMoneySlice: StateCreator<
   moneyDocs: [],
 
   saveMoneyDoc: (input, id) => {
-    const { moneyDocs, moneyAccounts, purchases, entries, counters } = get();
+    const { moneyDocs, moneyAccounts, purchases, entries, counters, cheques } =
+      get();
     const existing = moneyDocs.find((doc) => doc.id === id);
     if (id && !existing) return refused('سند پیدا نشد');
     if (existing?.source) {
@@ -68,7 +75,11 @@ export const createMoneySlice: StateCreator<
       return refused('نوع سند ثبت‌شده را نمی‌توان تغییر داد');
     }
 
-    const draft = cleanMoneyDraft(input);
+    const draft = prepareChequeLines(cleanMoneyDraft(input), {
+      cheques,
+      accounts: moneyAccounts,
+      docId: existing?.id,
+    });
     const people = useCustomersStore.getState().customers;
     const settleable = settleableDocs(
       draft.direction,
@@ -76,29 +87,40 @@ export const createMoneySlice: StateCreator<
       { invoices: useInvoicesStore.getState().invoices, purchases, moneyDocs },
       existing?.id
     );
-    const problems = moneyDocProblems(draft, {
-      accounts: moneyAccounts,
-      people,
-      settleable,
-      saved: existing,
-    });
+    const problems = [
+      ...moneyDocProblems(draft, {
+        accounts: moneyAccounts,
+        people,
+        settleable,
+        saved: existing,
+        lost: existing ? lostChequesTotal(cheques, existing.id) : 0,
+      }),
+      ...chequeLineProblems(draft, { cheques, saved: existing }),
+    ];
     if (problems.length > 0) return { ok: false, problems };
 
     const now = new Date().toISOString();
     const numbered = existing
       ? { number: existing.number, counters }
       : takeNumber(counters, draft.direction);
-    const doc: MoneyDoc = {
-      ...draft,
-      id: existing?.id ?? newId(),
-      number: numbered.number,
-      personName:
-        people.find((person) => person.id === draft.personId)?.businessName ??
-        '',
-      source: null,
-      createdAt: existing?.createdAt ?? now,
-      updatedAt: now,
-    };
+    // Its cheque lines become its cheques, and each line takes its cheque's
+    // id.
+    const written = writeCheques(
+      cheques,
+      {
+        ...draft,
+        id: existing?.id ?? newId(),
+        number: numbered.number,
+        personName:
+          people.find((person) => person.id === draft.personId)?.businessName ??
+          '',
+        source: null,
+        createdAt: existing?.createdAt ?? now,
+        updatedAt: now,
+      },
+      now
+    );
+    const doc: MoneyDoc = written.doc;
     // Balanced by construction, so never null.
     const added =
       entriesToPost(
@@ -115,6 +137,7 @@ export const createMoneySlice: StateCreator<
         : [doc, ...moneyDocs],
       entries: [...entries, ...added],
       counters: numbered.counters,
+      cheques: written.cheques,
     });
     return { ok: true, id: doc.id, number: doc.number };
   },

@@ -28,7 +28,9 @@ export default function AccountCard({
   const purchases = useAccountingStore((state) => state.purchases);
   const transfers = useAccountingStore((state) => state.transfers);
   const moneyDocs = useAccountingStore((state) => state.moneyDocs);
+  const cheques = useAccountingStore((state) => state.cheques);
   const invoices = useInvoicesStore((state) => state.invoices);
+  const lookup = { invoices, purchases, transfers, moneyDocs, cheques };
   const last = accountStatement(entries, account.id).at(-1);
   const balance = last?.balance ?? 0;
   const kind = KIND[account.kind];
@@ -75,7 +77,7 @@ export default function AccountCard({
       </span>
       <span className="hidden text-xs text-slate-600 md:block">
         {last
-          ? `آخرین گردش: ${documentTitle(last.ref, { invoices, purchases, transfers, moneyDocs })} · ${convertToPersianDigits(last.date)}`
+          ? `آخرین گردش: ${documentTitle(last.ref, lookup)} · ${convertToPersianDigits(last.date)}`
           : 'هنوز گردشی ندارد'}
       </span>
     </button>
