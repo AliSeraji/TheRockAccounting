@@ -2,6 +2,7 @@ import type {
   BlockItem,
   MiscItem,
   RawItem,
+  StockDocumentType,
   StockMovementReason,
   StoneStockItem,
 } from '~/store/warehouse/types';
@@ -20,8 +21,9 @@ export type FormFieldConfig<T> = {
   placeholder?: string;
   required?: boolean;
   allowNegative?: boolean;
-  // Marks the item's stock. It is typed in when the item is created and then
-  // only changes through a stock correction (its «اصلاح» button in the form).
+  // Marks the item's stock. Every item starts at zero, so the field is hidden
+  // when creating one. After that only documents change it, plus a stock
+  // correction (its «اصلاح» button, for those who may `adjustStock`).
   stock?: boolean;
 };
 
@@ -51,7 +53,7 @@ export const stoneFormFields: FormFieldConfig<StoneStockItem>[] = [
     label: 'قطر',
     key: 'thickness',
     type: FieldTypes.NUMBER,
-    placeholder: 'به سانتی متر',
+    placeholder: 'به سانتی‌متر',
   },
   {
     label: 'طول',
@@ -149,7 +151,8 @@ export const blockFormFields: FormFieldConfig<BlockItem>[] = [
   {
     label: 'متراژ (مترمکعب)',
     key: 'volume',
-    // Filled in from the dimensions, but editable so it can go below zero.
+    // The block's stock, not its size: it drops to zero once the block is
+    // sold, and a correction can take it below zero.
     type: FieldTypes.NUMBER,
     placeholder: 'به مترمکعب',
     allowNegative: true,
@@ -169,7 +172,25 @@ export const blockFormFields: FormFieldConfig<BlockItem>[] = [
   },
 ];
 
+// Goods are picked on purchase rows by their code, and counted in their unit.
+const goodsCodeField = {
+  label: 'کد',
+  key: 'code',
+  type: FieldTypes.TEXT,
+  placeholder: 'کد کالا',
+  required: true,
+} as const;
+
+const goodsUnitField = {
+  label: 'واحد',
+  key: 'unit',
+  type: FieldTypes.TEXT,
+  placeholder: 'مثلاً عدد، کیلوگرم یا لیتر',
+  required: true,
+} as const;
+
 export const miscFormFields: FormFieldConfig<MiscItem>[] = [
+  goodsCodeField,
   {
     label: 'شرح',
     key: 'description',
@@ -177,11 +198,12 @@ export const miscFormFields: FormFieldConfig<MiscItem>[] = [
     placeholder: 'شرح کالا',
     required: true,
   },
+  goodsUnitField,
   {
-    label: 'تعداد',
+    label: 'مقدار',
     key: 'quantity',
     type: FieldTypes.NUMBER,
-    placeholder: 'تعداد موجود',
+    placeholder: 'مقدار موجود',
     required: true,
     allowNegative: true,
     stock: true,
@@ -201,6 +223,7 @@ export const miscFormFields: FormFieldConfig<MiscItem>[] = [
 ];
 
 export const rawFormFields: FormFieldConfig<RawItem>[] = [
+  goodsCodeField,
   {
     label: 'شرح',
     key: 'description',
@@ -208,11 +231,12 @@ export const rawFormFields: FormFieldConfig<RawItem>[] = [
     placeholder: 'شرح ماده اولیه',
     required: true,
   },
+  goodsUnitField,
   {
-    label: 'تعداد',
+    label: 'مقدار',
     key: 'quantity',
     type: FieldTypes.NUMBER,
-    placeholder: 'تعداد موجود',
+    placeholder: 'مقدار موجود',
     required: true,
     allowNegative: true,
     stock: true,
@@ -243,7 +267,16 @@ export const MOVEMENT_REASONS: Record<StockMovementReason, string> = {
   opening: 'موجودی اول دوره',
   purchase: 'خرید',
   sale: 'فروش',
+  consumption: 'مصرف',
   transfer: 'انتقال',
   adjustment: 'اصلاح موجودی',
   reversal: 'برگشت',
+};
+
+// How the stock card names the document a movement belongs to.
+export const STOCK_DOCUMENTS: Record<StockDocumentType, string> = {
+  invoice: 'فاکتور',
+  purchase: 'سند خرید',
+  opening: 'افتتاحیه',
+  consumption: 'حواله مصرف',
 };

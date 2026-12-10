@@ -13,6 +13,7 @@ import { Button } from '../ui/button';
 import { Label } from '../ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { Textarea } from '../ui/textarea';
+import { can } from '~/lib/permissions';
 import { convertToPersianDigits } from '~/lib/utils';
 import { useWarehouseStore } from '~/store/warehouse/useWarehouse';
 import {
@@ -56,7 +57,19 @@ interface ItemDialogProps<T extends DialogItem> {
   onRemove: (id: string) => void;
   // Extra buttons shown next to "Edit" while viewing an item.
   viewActions?: (item: T) => ReactNode;
+  // Set when another page opens the form to create an item for its own use
+  // (a purchase row): the new item's id goes back to it and the dialog
+  // closes, instead of opening the item.
+  onCreated?: (id: string) => void;
 }
+
+// What a page outside the warehouse passes to a warehouse's item dialog to
+// create an item from it: the form's starting values, and where the new
+// item's id goes.
+export type NewItemProps<T> = {
+  prefill?: Partial<T>;
+  onCreated?: (id: string) => void;
+};
 
 export default function ItemDialog<T extends DialogItem>({
   warehouse,
@@ -70,6 +83,7 @@ export default function ItemDialog<T extends DialogItem>({
   onUpdate,
   onRemove,
   viewActions,
+  onCreated,
 }: ItemDialogProps<T>): ReactNode {
   const editor = useWarehouseStore((state) => state.editor);
   const startEditing = useWarehouseStore((state) => state.startEditing);
@@ -142,6 +156,7 @@ export default function ItemDialog<T extends DialogItem>({
             derive={derive}
             onAdd={onAdd}
             onUpdate={onUpdate}
+            onCreated={onCreated}
             deleteButton={editor.mode === 'edit' ? deleteButton : null}
           />
         ) : (
@@ -207,6 +222,7 @@ interface ItemFormProps<T extends DialogItem> {
   derive?: (item: T, field: keyof T) => T;
   onAdd: (item: T) => string;
   onUpdate: (id: string, item: T) => void;
+  onCreated?: (id: string) => void;
   deleteButton: ReactNode;
 }
 
@@ -221,6 +237,7 @@ function ItemForm<T extends DialogItem>({
   derive,
   onAdd,
   onUpdate,
+  onCreated,
   deleteButton,
 }: ItemFormProps<T>): ReactNode {
   const openItem = useWarehouseStore((state) => state.openItem);
@@ -233,6 +250,9 @@ function ItemForm<T extends DialogItem>({
   const [error, setError] = useState<string | null>(null);
 
   const stockKey = fields.find((f) => f.stock)?.key;
+  // Every item starts at zero, so creating one asks for no stock.
+  const shownFields = isNew ? fields.filter(({ stock }) => !stock) : fields;
+  const canCorrect = can('adjustStock');
   // How much a correction changes the saved stock.
   const stockDelta =
     !isNew && stockKey
@@ -264,8 +284,9 @@ function ItemForm<T extends DialogItem>({
 
   const validate = (): string | null => {
     const missing = fields
-      // A saved item's stock is only checked below, when it is corrected.
-      .filter(({ stock }) => isNew || !stock)
+      // A new item has no stock to type, and a saved item's is only checked
+      // below, when it is corrected.
+      .filter(({ stock }) => !stock)
       .filter(({ key, required }) => required && !String(draft[key]).trim())
       .map(({ label }) => label);
     if (missing.length > 0) {
@@ -292,7 +313,13 @@ function ItemForm<T extends DialogItem>({
     }
     const item = { ...draft, date: new Date().toISOString() };
     if (isNew) {
-      openItem(onAdd(item));
+      const id = onAdd(item);
+      if (onCreated) {
+        closeEditor();
+        onCreated(id);
+      } else {
+        openItem(id);
+      }
       toast.success(`${noun} «${nameOf(draft)}» با موفقیت اضافه شد.`);
     } else {
       onUpdate(draft.id, item);
@@ -319,7 +346,7 @@ function ItemForm<T extends DialogItem>({
     <>
       <div className="flex-1 overflow-y-auto px-6 py-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {fields.map(
+          {shownFields.map(
             ({
               label,
               key,
@@ -339,11 +366,11 @@ function ItemForm<T extends DialogItem>({
                   placeholder={placeholder}
                   required={required}
                   allowNegative={allowNegative}
-                  readOnly={stock && !isNew && !correcting}
+                  readOnly={stock && !correcting}
                   onChange={handleChange}
                 />
               );
-              if (!stock || isNew) return field;
+              if (!stock || !canCorrect) return field;
               return (
                 <div key={key} className="flex flex-col gap-1">
                   <div className="flex items-end gap-2">

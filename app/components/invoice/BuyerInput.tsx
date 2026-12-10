@@ -4,22 +4,12 @@ import SuggestInput from './SuggestInput';
 import {
   buyerInputClass,
   CustomerOption,
+  matchesCustomer,
   useActiveCustomers,
 } from './customerPicker';
 import { convertToPersianDigits } from '~/lib/utils';
 import { findCustomerByName, normalizeName } from '~/store/customers/helpers';
-import type { Customer } from '~/store/customers/types';
 import { useInvoiceForm } from '~/store/useInvoiceForm';
-
-const matches = (customer: Customer, query: string): boolean =>
-  !query ||
-  [
-    customer.businessName,
-    `${customer.firstName} ${customer.lastName}`,
-    customer.code,
-    customer.mobile,
-    customer.phone,
-  ].some((text) => normalizeName(text).includes(query));
 
 // The invoice buyer. Picking a customer from the dropdown, or typing the exact
 // name of one active customer, links that customer.
@@ -31,7 +21,9 @@ export default function BuyerInput(): ReactNode {
   const customers = useActiveCustomers();
 
   const query = normalizeName(buyer);
-  const options = customers.filter((customer) => matches(customer, query));
+  const options = customers.filter((customer) =>
+    matchesCustomer(customer, query)
+  );
 
   // Checked on leaving the field rather than per keystroke, so a name typed
   // on the way to a longer one doesn't link and unlink.

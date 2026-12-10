@@ -165,25 +165,46 @@ export const blockColumns: DataTableColumn<BlockItem>[] = [
   },
 ];
 
+// The code and unit columns misc and raw items share.
+const goodsCodeColumn = {
+  key: 'code',
+  label: 'کد',
+  width: 'w-[10%]',
+  className: 'text-slate-700 font-vazirmatn text-xs whitespace-nowrap',
+  mobile: 'code',
+  render: (item: MiscItem | RawItem) =>
+    item.code ? convertToPersianDigits(item.code) : EMPTY,
+} satisfies DataTableColumn<MiscItem | RawItem>;
+
+const goodsUnitColumn = {
+  key: 'unit',
+  label: 'واحد',
+  width: 'w-[9%]',
+  mobile: 'meta',
+  render: (item: MiscItem | RawItem) => item.unit || EMPTY,
+} satisfies DataTableColumn<MiscItem | RawItem>;
+
 export const miscColumns: DataTableColumn<MiscItem>[] = [
+  goodsCodeColumn,
   {
     key: 'description',
     label: 'شرح',
-    width: 'w-[48%]',
+    width: 'w-[31%]',
     className: 'font-medium text-slate-800',
     mobile: 'title',
     render: (item) => item.description || EMPTY,
   },
+  goodsUnitColumn,
   {
     key: 'quantity',
-    label: 'تعداد',
-    width: 'w-[12%]',
+    label: 'مقدار',
+    width: 'w-[11%]',
     render: (item) => renderStock(item.quantity),
   },
   {
     key: 'price',
     label: 'قیمت',
-    width: 'w-[17%]',
+    width: 'w-[16%]',
     className: 'whitespace-nowrap',
     mobile: 'highlight',
     render: (item) => formatPrice(item.price),
@@ -198,18 +219,20 @@ export const miscColumns: DataTableColumn<MiscItem>[] = [
 ];
 
 export const rawColumns: DataTableColumn<RawItem>[] = [
+  goodsCodeColumn,
   {
     key: 'description',
     label: 'شرح',
-    width: 'w-[60%]',
+    width: 'w-[43%]',
     className: 'font-medium text-slate-800',
     mobile: 'title',
     render: (item) => item.description || EMPTY,
   },
+  goodsUnitColumn,
   {
     key: 'quantity',
-    label: 'تعداد',
-    width: 'w-[15%]',
+    label: 'مقدار',
+    width: 'w-[13%]',
     render: (item) => renderStock(item.quantity),
   },
   {

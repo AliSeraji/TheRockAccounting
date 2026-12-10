@@ -4,6 +4,7 @@ import { UsersRound } from 'lucide-react';
 import { convertToEnDigits } from '~/lib/utils';
 import { useCustomersStore } from '~/store/customers/useCustomers';
 import DataTable from '../data-table/DataTable';
+import ListEmpty from '../data-table/ListEmpty';
 import ListHeader from '../data-table/ListHeader';
 import { customerColumns } from './columns';
 import { ACCOUNT_ROLE_OPTIONS } from './constants';
@@ -82,10 +83,7 @@ export default function CustomersList(): ReactNode {
 
       <CardContent className="p-0">
         {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-slate-400 gap-3">
-            <UsersRound className="w-12 h-12 opacity-30" />
-            <p className="text-sm">هیچ شخصی یافت نشد</p>
-          </div>
+          <ListEmpty icon={UsersRound} title="هیچ شخصی یافت نشد" />
         ) : (
           <DataTable
             columns={customerColumns}

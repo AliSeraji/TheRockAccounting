@@ -4,7 +4,7 @@ import { INVOICE_ROW_FIELDS } from '../types';
 // Each kind's four size fields, in the order of the table's columns. The edit
 // form and the read-only view of a saved invoice both lay them out.
 export const STONE_SIZE_FIELDS = [
-  { label: 'قطر (سانت)', field: INVOICE_ROW_FIELDS.THICKNESS },
+  { label: 'قطر (سانتی‌متر)', field: INVOICE_ROW_FIELDS.THICKNESS },
   { label: 'تعداد', field: INVOICE_ROW_FIELDS.QUANTITY },
   { label: 'عرض (متر)', field: INVOICE_ROW_FIELDS.WIDTH },
   { label: 'طول (متر)', field: INVOICE_ROW_FIELDS.LENGTH },
@@ -22,5 +22,5 @@ export const STONE_PRICE_LABEL = 'بهاء (ریال)';
 export const BLOCK_PRICE_LABEL = 'بهاء هر مترمکعب (ریال)';
 export const SERVICE_PRICE_LABEL = 'بهاء واحد (ریال)';
 
-export const STONE_MEASURE_UNIT = 'م²';
-export const BLOCK_MEASURE_UNIT = 'م³';
+export const STONE_MEASURE_UNIT = 'مترمربع';
+export const BLOCK_MEASURE_UNIT = 'مترمکعب';

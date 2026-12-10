@@ -24,6 +24,8 @@ import {
   useCustomersStore,
 } from '~/store/customers/useCustomers';
 import { formatErrors, requiredErrors } from '~/store/customers/validate';
+import { openingNames } from '~/store/accounting/helpers/opening';
+import { useAccountingStore } from '~/store/accounting/useAccounting';
 import { useInvoicesStore } from '~/store/invoices/useInvoicesStore';
 import IdentitySection from './form/IdentitySection';
 import ContactSection from './form/ContactSection';
@@ -46,8 +48,8 @@ export default function CustomerForm(): ReactNode {
   const [openAlert, setAlert] = useState(false);
   const [alertMessage, setAlertMessage] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
-  // Invoices that name the customer being deleted; > 0 blocks the delete.
-  const [invoiceCount, setInvoiceCount] = useState(0);
+  // Documents that name the customer being deleted; > 0 blocks the delete.
+  const [documentCount, setDocumentCount] = useState(0);
 
   const isEditing = selectedCustomer.id !== '';
 
@@ -107,14 +109,20 @@ export default function CustomerForm(): ReactNode {
     handleClose();
   };
 
-  // A customer on a saved invoice stays, so the invoice keeps its link.
+  // A customer on a saved invoice, purchase, receipt or payment, or in the
+  // opening balances, stays, so the document keeps its link.
   const requestDelete = () => {
-    const count = useInvoicesStore
-      .getState()
-      .invoices.filter(
-        (invoice) => invoice.data.customerId === selectedCustomer.id
-      ).length;
-    if (count > 0) setInvoiceCount(count);
+    const { id } = selectedCustomer;
+    const accounting = useAccountingStore.getState();
+    const count =
+      useInvoicesStore
+        .getState()
+        .invoices.filter((invoice) => invoice.data.customerId === id).length +
+      accounting.purchases.filter((purchase) => purchase.personId === id)
+        .length +
+      accounting.moneyDocs.filter((doc) => doc.personId === id).length +
+      (openingNames(accounting.opening, id) ? 1 : 0);
+    if (count > 0) setDocumentCount(count);
     else setConfirmDelete(true);
   };
 
@@ -277,10 +285,10 @@ export default function CustomerForm(): ReactNode {
           onConfirm={handleDelete}
         />
         <Alert
-          open={invoiceCount > 0}
-          set={() => setInvoiceCount(0)}
+          open={documentCount > 0}
+          set={() => setDocumentCount(0)}
           title="حذف ممکن نیست"
-          description={`«${selectedCustomer.businessName}» در ${convertToPersianDigits(invoiceCount)} فاکتور ثبت شده است و حذف نمی‌شود. برای کنار گذاشتن این شخص، «حساب فعال» را خاموش کنید.`}
+          description={`«${selectedCustomer.businessName}» در ${convertToPersianDigits(documentCount)} سند (فاکتور، خرید، دریافت، پرداخت یا افتتاحیه) ثبت شده است و حذف نمی‌شود. برای کنار گذاشتن این شخص، «حساب فعال» را خاموش کنید.`}
           variant="error"
         />
       </DialogContent>

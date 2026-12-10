@@ -31,6 +31,14 @@
   --color-brand-900: #8c6239; /* gold shadow */
   --color-brand-950: #5e4126;
 
+  /* Money in and out on the accounting page: amounts only, never buttons
+     or boxes. These are the text shades of the chart's gold and blue. */
+  --color-money-in: #7a531a;
+  --color-money-out: #2e5a88;
+  /* The chart's own marks: the overview's bars and their legend swatches. */
+  --color-chart-in: #b7832a;
+  --color-chart-out: #3a6ea5;
+
   /* Neutrals — slate & gray are remapped to warm tones so every existing
      slate-* / gray-* class matches the brand instead of reading blue. */
   --color-slate-50: #f9f6f1;

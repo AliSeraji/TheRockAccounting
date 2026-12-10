@@ -6,6 +6,7 @@ import {
   useWarehouseStore,
 } from '~/store/warehouse/useWarehouse';
 import DataTable from '../data-table/DataTable';
+import ListEmpty from '../data-table/ListEmpty';
 import ListHeader from '../data-table/ListHeader';
 import type { DataTableColumn, ListFilter } from '../data-table/types';
 
@@ -112,10 +113,7 @@ export default function ItemsCard<T extends ListItem>({
 
       <CardContent className="p-0">
         {filteredItems.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-slate-400 gap-3">
-            <Package className="w-12 h-12 opacity-30" />
-            <p className="text-sm">هیچ موردی یافت نشد</p>
-          </div>
+          <ListEmpty icon={Package} title="هیچ موردی یافت نشد" />
         ) : (
           <DataTable
             columns={columns}

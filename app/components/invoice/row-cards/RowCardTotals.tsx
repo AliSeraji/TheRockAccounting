@@ -29,17 +29,26 @@ export default function RowCardTotals({
         </span>
       </div>
       {/* With three stats the amount column is wider: it holds the longest
-          number. A lone stat (services) takes the whole row. */}
+          number. A lone stat (services) takes the whole row. More than three
+          (a purchase document) go two to a row, the amount across both. */}
       <dl
         className={cn(
           'm-0 grid gap-2',
-          stats.length > 1
-            ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)]'
-            : 'grid-cols-1'
+          stats.length > 3
+            ? 'grid-cols-2'
+            : stats.length > 1
+              ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)]'
+              : 'grid-cols-1'
         )}
       >
         {stats.map((stat) => (
-          <div key={stat.label} className="flex min-w-0 flex-col gap-0.5">
+          <div
+            key={stat.label}
+            className={cn(
+              'flex min-w-0 flex-col gap-0.5',
+              stats.length > 3 && stat.highlight && 'col-span-2'
+            )}
+          >
             <dt className="text-[11.5px] text-slate-600">{stat.label}</dt>
             <dd
               className={cn(

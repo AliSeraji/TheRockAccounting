@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { newId } from '~/lib/id';
+import { useAccountingStore } from '../accounting/useAccounting';
 import { useCustomersStore } from '../customers/useCustomers';
 import { useSettingsStore } from '../settings/useSettingStore';
 import { loadInvoice } from '../useInvoiceForm';
@@ -35,7 +36,14 @@ export const useInvoicesStore = create<InvoicesStore>((set, get) => ({
       return { ok: false, problems: ['اجازه ویرایش این فاکتور را ندارید'] };
     }
 
-    const problems = invoiceProblems(invoice, invoices, id);
+    // The accounting store checks the account «دریافتی» goes to, and the
+    // receipts that already settle the invoice.
+    const problems = [
+      ...invoiceProblems(invoice, invoices, id),
+      ...useAccountingStore
+        .getState()
+        .invoiceMoneyProblems(invoice, existing?.id),
+    ];
     if (problems.length > 0) return { ok: false, problems };
 
     // Checked before anything below is written, so a refused save leaves no
@@ -74,7 +82,12 @@ export const useInvoicesStore = create<InvoicesStore>((set, get) => ({
     // rows' stock, a pre-invoice none. An edit returns what the invoice held
     // and takes its rows again.
     const sales = isSalesInvoice(saved) ? stockSales(saved) : [];
-    useWarehouseStore.getState().setInvoiceStock(saved.id, sales);
+    useWarehouseStore
+      .getState()
+      .setDocumentStock({ type: 'invoice', id: saved.id }, sales);
+    // The ledger follows it too: a sales invoice charges its customer, and
+    // «دریافتی» is its linked receipt.
+    useAccountingStore.getState().postInvoice(saved);
 
     return { ok: true, id: saved.id, invoiceNumber, newCustomer };
   },
@@ -92,7 +105,6 @@ export const useInvoicesStore = create<InvoicesStore>((set, get) => ({
 
   setFilters: (filters) =>
     set((state) => ({ filters: { ...state.filters, ...filters }, page: 1 })),
-  
 
   setPage: (page) => set({ page }),
 }));

@@ -6,6 +6,7 @@ import {
   PERSON_TYPE_OPTIONS,
   SALE_RATE_OPTIONS,
 } from '../constants';
+import { needsId } from '~/store/customers/validate';
 import { SectionTitle, sectionGrid, type SectionProps } from './common';
 
 const IdentitySection = memo(function IdentitySection({
@@ -79,7 +80,7 @@ const IdentitySection = memo(function IdentitySection({
         <DigitsField
           label={isLegal ? 'شناسه ملی' : 'کد ملی'}
           // A company may give its economic code instead.
-          required={!isLegal || !customer.economicCode}
+          required={needsId(customer) && (!isLegal || !customer.economicCode)}
           value={customer.nationalId}
           onChange={(v) => onChange('nationalId', v)}
           maxLength={isLegal ? 11 : 10}

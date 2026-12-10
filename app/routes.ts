@@ -1,5 +1,6 @@
 import { type RouteConfig, index, route } from '@react-router/dev/routes';
 import {
+  ACCOUNTING,
   RECEIPT_ISSUE,
   SETTINGS,
   WAREHOUSE,
@@ -12,5 +13,6 @@ export default [
   route(SETTINGS, 'routes/settings/index.tsx'),
   route(WAREHOUSE, 'routes/warehouse/index.tsx'),
   route(CUSTOMER_REGISTER, 'routes/customers/index.tsx'),
+  route(ACCOUNTING, 'routes/accounting/index.tsx'),
   route('*', 'routes/not-found.tsx'),
 ] satisfies RouteConfig;

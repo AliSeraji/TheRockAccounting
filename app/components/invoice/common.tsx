@@ -43,7 +43,7 @@ export function ReceiptColumnLabel({
 export const STONE_COLUMNS = {
   code: { label: 'کد', width: 'w-[9%]' },
   type: { label: 'نوع سنگ', width: 'w-[15%]', align: 'start' },
-  thickness: { label: 'قطر', unit: 'سانت', width: 'w-[7%]' },
+  thickness: { label: 'قطر', unit: 'سانتی‌متر', width: 'w-[7%]' },
   quantity: { label: 'تعداد', width: 'w-[7%]' },
   width: { label: 'عرض', unit: 'متر', width: 'w-[7%]' },
   length: { label: 'طول', unit: 'متر', width: 'w-[7%]' },
@@ -87,7 +87,7 @@ export const requestUpperTableItems: InvoiceTableItem[] = [
   { label: 'شرح', width: 'w-[15%]' },
   { label: 'عرض (متر)', width: 'w-[10%]' },
   { label: 'طول (متر)', width: 'w-[10%]' },
-  { label: 'قطر (سانتی متر)', width: 'w-[10%]' },
+  { label: 'قطر (سانتی‌متر)', width: 'w-[10%]' },
   { label: 'تعداد', width: 'w-[5%]' },
   { label: 'متراژ (مترمربع)', width: 'w-[10%]' },
   { label: 'واحد', width: 'w-[10%]' },

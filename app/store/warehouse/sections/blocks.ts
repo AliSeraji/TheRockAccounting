@@ -1,7 +1,6 @@
 import type { StateCreator } from 'zustand';
 import type { BlockItem, BlocksSlice, WarehouseStore } from '../types';
 import { newId } from '~/lib/id';
-import { openingMovements } from '../helpers';
 
 export const emptyBlock: BlockItem = {
   id: '',
@@ -23,15 +22,13 @@ export const createBlocksSlice: StateCreator<
   [],
   [],
   BlocksSlice
-> = (set, get) => ({
+> = (set) => ({
   blocks: [],
   addBlock: (item) => {
-    const { blocks, movements } = get();
     const id = newId();
-    set({
-      blocks: [...blocks, { ...item, id }],
-      movements: [...movements, ...openingMovements(id, 'block', item.volume)],
-    });
+    set((state) => ({
+      blocks: [...state.blocks, { ...item, id, volume: '0' }],
+    }));
     return id;
   },
   updateBlock: (id, item) =>

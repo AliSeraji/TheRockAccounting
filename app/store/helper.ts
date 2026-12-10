@@ -62,8 +62,23 @@ export function computeBlockTotals(
   };
 }
 
+// An invoice's VAT, as the accountants set it: the discount comes off
+// first, and the rate applies to what is left (`taxable`). `grossAmount` is
+// the items and services; `discount` is in rials and `tax` a percentage,
+// both as typed.
+export function invoiceTax(
+  grossAmount: number,
+  discount: string,
+  tax: string
+): { taxable: number; taxAmount: number } {
+  const discountAmount = parseFloat(discount || '0') || 0;
+  const taxable = Math.max(0, grossAmount - discountAmount);
+  const taxAmount = ((parseFloat(tax || '0') || 0) * taxable) / 100;
+  return { taxable, taxAmount };
+}
+
 // Adds the services to the items total, then applies the discount, the tax
-// and the amount already received.
+// on what is left, and the amount already received.
 function computePaymentTotals(
   totalAmount: number,
   services: ServiceItem[],
@@ -79,7 +94,7 @@ function computePaymentTotals(
 
   const discountAmount = parseFloat(discount || '0') || 0;
 
-  const taxAmount = (parseFloat(tax || '0') * grossAmount) / 100;
+  const { taxAmount } = invoiceTax(grossAmount, discount, tax);
 
   const totalPaymentAmount =
     grossAmount - discountAmount + taxAmount - parseFloat(received || '0');

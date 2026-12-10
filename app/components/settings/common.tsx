@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '~/lib/utils';
 import {
+  BookOpenCheck,
   Building2,
   FileText,
   Database,
@@ -98,6 +99,12 @@ export const SETTINGS_SECTIONS: SettingsSectionDescriptor[] = [
     iconName: 'FileText',
   },
   {
+    id: 'opening',
+    title: 'افتتاحیه',
+    desc: 'مانده‌ها و موجودی روز شروع کار با برنامه',
+    iconName: 'BookOpenCheck',
+  },
+  {
     id: 'backup',
     title: 'پشتیبان‌گیری و داده',
     desc: 'ذخیره، بازیابی و انتقال داده‌ها',
@@ -122,6 +129,7 @@ type IconComponent = React.FC<
 >;
 
 export const ICONS_BY_NAME: Record<string, IconComponent> = {
+  BookOpenCheck,
   Building2,
   FileText,
   Database,

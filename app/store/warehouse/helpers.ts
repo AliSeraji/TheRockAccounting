@@ -1,10 +1,13 @@
 import { newId } from '~/lib/id';
+import { convertToPersianDigits } from '~/lib/utils';
 import type {
   BlockItem,
+  StockDocumentRef,
   StockMovement,
   StoneStockItem,
   StoneWarehouseId,
   WarehouseId,
+  WarehouseStore,
 } from './types';
 
 // Invoices depend on the main warehouse, so it can never be switched off.
@@ -81,12 +84,79 @@ export const isNegativeStock = (item: { quantity: string }): boolean =>
 export const isNegativeVolume = (item: { volume: string }): boolean =>
   parseQuantity(item.volume) < 0;
 
+// Stock is kept to this many decimals.
+export const QUANTITY_DECIMALS = 4;
+
 // Round away float noise (0.1 + 0.2) before storing as a string.
 export const formatQuantity = (quantity: number): string =>
-  String(parseFloat(quantity.toFixed(4)));
+  String(parseFloat(quantity.toFixed(QUANTITY_DECIMALS)));
 
 export const normalizeCode = (code: string): string =>
   code.trim().toLowerCase();
+
+// The stored stock of one item (a block's volume), if the item exists.
+export const stockOf = (
+  state: WarehouseStore,
+  warehouse: WarehouseId,
+  id: string
+): string | undefined => {
+  switch (warehouse) {
+    case 'main':
+    case 'secondary':
+      return state.stones[warehouse].find((i) => i.id === id)?.quantity;
+    case 'block':
+      return state.blocks.find((i) => i.id === id)?.volume;
+    case 'misc':
+      return state.misc.find((i) => i.id === id)?.quantity;
+    case 'raw':
+      return state.raw.find((i) => i.id === id)?.quantity;
+  }
+};
+
+// What a document's movements have changed one item's stock by, reversals
+// included: what it holds of the item now (− for what it took).
+export const heldByDocument = (
+  movements: StockMovement[],
+  ref: StockDocumentRef,
+  warehouse: WarehouseId,
+  itemId: string
+): number =>
+  movements
+    .filter(
+      (movement) =>
+        movement.ref?.type === ref.type &&
+        movement.ref?.id === ref.id &&
+        movement.warehouse === warehouse &&
+        movement.itemId === itemId
+    )
+    .reduce((sum, movement) => sum + parseQuantity(movement.delta), 0);
+
+// What to call an item in a message: its code and name («۱۰۴ مرمریت»).
+// Undefined when the warehouse no longer has it.
+export const itemNameOf = (
+  state: WarehouseStore,
+  warehouse: WarehouseId,
+  id: string
+): string | undefined => {
+  const name = (...parts: string[]) =>
+    convertToPersianDigits(parts.filter(Boolean).join(' '));
+  switch (warehouse) {
+    case 'main':
+    case 'secondary': {
+      const item = state.stones[warehouse].find((i) => i.id === id);
+      return item && name(item.code, item.name);
+    }
+    case 'block': {
+      const item = state.blocks.find((i) => i.id === id);
+      return item && name(item.code, item.name);
+    }
+    case 'misc':
+    case 'raw': {
+      const item = state[warehouse].find((i) => i.id === id);
+      return item && name(item.code, item.description);
+    }
+  }
+};
 
 // A new log entry. Pass the same `date` to movements that belong together,
 // such as the two halves of a transfer.
@@ -94,24 +164,3 @@ export const makeMovement = (
   movement: Omit<StockMovement, 'id' | 'date'>,
   date: string = new Date().toISOString()
 ): StockMovement => ({ ...movement, id: newId(), date });
-
-// The 'opening' entry for a new item's starting stock; none when it starts at
-// zero.
-export const openingMovements = (
-  itemId: string,
-  warehouse: WarehouseId,
-  stock: string
-): StockMovement[] => {
-  const delta = formatQuantity(parseQuantity(stock));
-  if (delta === '0') return [];
-  return [
-    makeMovement({
-      itemId,
-      warehouse,
-      delta,
-      reason: 'opening',
-      ref: null,
-      note: '',
-    }),
-  ];
-};

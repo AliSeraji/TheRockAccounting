@@ -45,6 +45,11 @@ export function formatErrors(customer: Customer): CustomerErrors {
   return errors;
 }
 
+// A person needs their national code; a company its national ID or economic
+// code. A supplier needs neither: purchases add suppliers by name.
+export const needsId = (customer: Customer): boolean =>
+  customer.accountRole !== 'تامین‌کننده';
+
 export function requiredErrors(customer: Customer): CustomerErrors {
   const errors: CustomerErrors = {};
 
@@ -52,9 +57,11 @@ export function requiredErrors(customer: Customer): CustomerErrors {
   if (!customer.accountRole) errors.accountRole = 'حساب شخص را انتخاب کنید';
   if (!customer.businessName.trim())
     errors.businessName = 'نام کسب و کار الزامی است';
-  // A person needs their national code; a company its national ID or
-  // economic code.
-  if (!customer.nationalId.trim() && !customer.economicCode.trim())
+  if (
+    needsId(customer) &&
+    !customer.nationalId.trim() &&
+    !customer.economicCode.trim()
+  )
     errors.nationalId =
       customer.personType === 'حقوقی'
         ? 'شناسه ملی یا کد اقتصادی الزامی است'

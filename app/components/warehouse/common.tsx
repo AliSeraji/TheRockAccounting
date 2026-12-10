@@ -8,11 +8,6 @@ import {
 } from 'lucide-react';
 import type { WarehouseId } from '~/store/warehouse/types';
 
-export const ACCENT: { from: string; to: string } = {
-  from: '#c6a469',
-  to: '#96733a',
-};
-
 export type WarehouseSectionDescriptor = {
   id: WarehouseId;
   title: string;
@@ -52,6 +47,10 @@ export const WAREHOUSE_SECTIONS: WarehouseSectionDescriptor[] = [
     iconName: 'Factory',
   },
 ];
+
+// A warehouse's name, e.g. «انبار اصلی سنگ».
+export const warehouseTitle = (id: WarehouseId): string =>
+  WAREHOUSE_SECTIONS.find((section) => section.id === id)?.title ?? '';
 
 type IconComponent = React.FC<
   React.SVGProps<SVGSVGElement> & { className?: string }

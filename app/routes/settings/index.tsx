@@ -12,10 +12,12 @@ import { DangerSection } from '~/components/settings/sections/Privacy';
 import { useIsMobile } from '~/hooks/use-mobile';
 import CompanySection from '~/components/settings/sections/company/CompanySection';
 import SettingsTopBar from '~/components/settings/Tablist';
+import OpeningSection from '~/components/settings/sections/opening/OpeningSection';
 
 const SECTION_COMPONENTS: Record<string, () => ReactNode> = {
   company: () => <CompanySection />,
   invoice: () => <InvoiceSection />,
+  opening: () => <OpeningSection />,
   backup: () => <BackupSection />,
   danger: () => <DangerSection />,
 };

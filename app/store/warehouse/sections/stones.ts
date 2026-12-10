@@ -7,7 +7,6 @@ import {
   formatQuantity,
   makeMovement,
   normalizeCode,
-  openingMovements,
   parseQuantity,
   withStoneQuantity,
 } from '../helpers';
@@ -51,17 +50,11 @@ export const createStonesSlice: StateCreator<
 > = (set, get) => ({
   stones: { main: seedStones, secondary: [] },
   addStone: (warehouse, item) => {
-    const { stones, movements } = get();
+    const { stones } = get();
     const id = newId();
+    const added = withStoneQuantity({ ...item, id }, '0', item.date);
     set({
-      stones: {
-        ...stones,
-        [warehouse]: [...stones[warehouse], { ...item, id }],
-      },
-      movements: [
-        ...movements,
-        ...openingMovements(id, warehouse, item.quantity),
-      ],
+      stones: { ...stones, [warehouse]: [...stones[warehouse], added] },
     });
     return id;
   },

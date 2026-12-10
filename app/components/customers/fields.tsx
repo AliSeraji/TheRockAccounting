@@ -81,11 +81,61 @@ export const TextField = memo(function TextField({
   );
 });
 
-interface DigitsFieldProps extends Omit<TextFieldProps, 'dir'> {
+interface DigitsInputProps {
+  // Latin digits only; the input shows them as Persian digits.
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
   maxLength?: number;
+  // A fixed start, such as IR before an IBAN.
   prefix?: string;
+  // Shows the digits in fours, as on a card.
   grouped?: boolean;
+  className?: string;
 }
+
+// A numeric code typed as digits only: an account, card or IBAN number.
+export function DigitsInput({
+  value,
+  onChange,
+  placeholder,
+  maxLength,
+  prefix,
+  grouped,
+  className,
+}: DigitsInputProps): ReactNode {
+  const handleChange = (raw: string) => {
+    const digits = digitsOnly(raw);
+    onChange(maxLength ? digits.slice(0, maxLength) : digits);
+  };
+
+  const display = grouped
+    ? convertToPersianDigits(value).replace(/(.{4})(?=.)/g, '$1-')
+    : convertToPersianDigits(value);
+
+  return (
+    <div className="relative">
+      {prefix && (
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">
+          {prefix}
+        </span>
+      )}
+      <Input
+        value={display}
+        onChange={(e) => handleChange(e.target.value)}
+        placeholder={placeholder}
+        inputMode="numeric"
+        dir="ltr"
+        className={cn('text-left', prefix && 'pl-9', className)}
+      />
+    </div>
+  );
+}
+
+interface DigitsFieldProps
+  extends
+    Omit<TextFieldProps, 'dir'>,
+    Pick<DigitsInputProps, 'maxLength' | 'prefix' | 'grouped'> {}
 
 export const DigitsField = memo(function DigitsField({
   label,
@@ -99,37 +149,17 @@ export const DigitsField = memo(function DigitsField({
   prefix,
   grouped,
 }: DigitsFieldProps): ReactNode {
-  const handleChange = (raw: string) => {
-    const digits = digitsOnly(raw);
-    onChange(maxLength ? digits.slice(0, maxLength) : digits);
-  };
-
-  const display = grouped
-    ? convertToPersianDigits(value).replace(/(.{4})(?=.)/g, '$1-')
-    : convertToPersianDigits(value);
-
   return (
     <FieldShell label={label} required={required} error={error} hint={hint}>
-      <div className="relative">
-        {prefix && (
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">
-            {prefix}
-          </span>
-        )}
-        <Input
-          value={display}
-          onChange={(e) => handleChange(e.target.value)}
-          placeholder={placeholder}
-          inputMode="numeric"
-          dir="ltr"
-          className={cn(
-            controlClass,
-            'text-left',
-            prefix && 'pl-9',
-            error && 'border-red-300'
-          )}
-        />
-      </div>
+      <DigitsInput
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        maxLength={maxLength}
+        prefix={prefix}
+        grouped={grouped}
+        className={cn(controlClass, error && 'border-red-300')}
+      />
     </FieldShell>
   );
 });

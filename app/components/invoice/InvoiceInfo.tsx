@@ -4,23 +4,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Label } from '../ui/label';
 import { SegmentedControl } from '../ui/segmented-control';
 import { Input } from '../ui/input';
-import { lazy, memo, Suspense, useContext, useEffect, useState } from 'react';
+import { memo, useContext } from 'react';
 import { convertToEnDigits, convertToPersianDigits } from '~/lib/utils';
 import { INVOICE_TYPES, PROJECT_LABEL } from '~/store/invoices/helpers';
 import { InvoiceStoreContext, useInvoiceForm } from '~/store/useInvoiceForm';
 import BuyerInput from './BuyerInput';
+import DateInput from './DateInput';
 import NationalIdInput from './NationalIdInput';
-
-type DayValue =
-  | {
-      year: number;
-      month: number;
-      day: number;
-    }
-  | null
-  | undefined;
-
-const PersianDatePicker = lazy(() => import('./PersianDatePicker.client'));
 
 const INVOICE_TYPE_OPTIONS = [
   { value: INVOICE_TYPES.PRE, label: INVOICE_TYPES.PRE },
@@ -43,23 +33,6 @@ const InvoiceInfo = memo(function InvoiceInfo(): React.ReactNode {
   const setPhone = useInvoiceForm((state) => state.setPhone);
   const address = useInvoiceForm((state) => state.address);
   const setAddress = useInvoiceForm((state) => state.setAddress);
-
-  const [selectedDay, setSelectedDay] = useState<DayValue>(null);
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  const formatDate = (day: DayValue): string => {
-    if (!day) return '';
-    return `${day.year}/${day.month}/${day.day}`;
-  };
-
-  const handleDateChange = (value: DayValue) => {
-    setSelectedDay(value);
-    setInvoiceDate(formatDate(value));
-  };
 
   return (
     <Card className="border-slate-200 bg-white/90 backdrop-blur relative z-9">
@@ -105,29 +78,7 @@ const InvoiceInfo = memo(function InvoiceInfo(): React.ReactNode {
           <NationalIdInput />
           <div className="flex flex-col space-y-2">
             <Label className="text-slate-700 pr-1">تاریخ</Label>
-            {isClient ? (
-              <Suspense
-                fallback={
-                  <Input
-                    value={convertToPersianDigits(invoiceDate)}
-                    readOnly
-                    className={`${FIELD_CLASS} cursor-pointer`}
-                  />
-                }
-              >
-                <PersianDatePicker
-                  value={selectedDay}
-                  onChange={handleDateChange}
-                  displayValue={invoiceDate}
-                />
-              </Suspense>
-            ) : (
-              <Input
-                value={convertToPersianDigits(invoiceDate)}
-                readOnly
-                className={`${FIELD_CLASS} cursor-pointer`}
-              />
-            )}
+            <DateInput value={invoiceDate} onChange={setInvoiceDate} />
           </div>
           <div className="flex flex-col space-y-2 ">
             <Label className="text-slate-700 pr-1">{PROJECT_LABEL[kind]}</Label>

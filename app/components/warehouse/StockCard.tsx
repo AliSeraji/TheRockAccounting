@@ -15,15 +15,21 @@ import {
 } from '../floating-table/columns';
 import { cn, convertToPersianDigits } from '~/lib/utils';
 import { useIsMobile } from '~/hooks/use-mobile';
+import { useAccountingStore } from '~/store/accounting/useAccounting';
 import { useInvoicesStore } from '~/store/invoices/useInvoicesStore';
 import { useWarehouseStore } from '~/store/warehouse/useWarehouse';
-import type { StockMovement, WarehouseId } from '~/store/warehouse/types';
+import type {
+  StockDocumentType,
+  StockMovement,
+  StockMovementRef,
+  WarehouseId,
+} from '~/store/warehouse/types';
 import {
   TRANSFER_TARGET,
   formatQuantity,
   parseQuantity,
 } from '~/store/warehouse/helpers';
-import { MOVEMENT_REASONS } from './constants';
+import { MOVEMENT_REASONS, STOCK_DOCUMENTS } from './constants';
 import { WAREHOUSE_SECTIONS } from './common';
 import { formatDateTime, formatNumber, stockUnit } from './format';
 
@@ -43,14 +49,21 @@ const COLUMNS = {
 const sectionTitle = (id: WarehouseId) =>
   WAREHOUSE_SECTIONS.find((s) => s.id === id)?.title ?? '';
 
-// What a movement was. Transfers name the other warehouse, and movements of
-// an invoice its number.
+const isDocument = (
+  type: StockMovementRef['type']
+): type is StockDocumentType => type in STOCK_DOCUMENTS;
+
+// What a movement was. A document's movements name it and its number, and
+// transfers the other warehouse.
 const describe = (
-  { reason, warehouse, delta }: StockMovement,
-  invoiceNumber?: string
+  { reason, warehouse, delta, ref }: StockMovement,
+  documentNumber?: string
 ): string => {
-  if (invoiceNumber) {
-    return `${MOVEMENT_REASONS[reason]} (فاکتور ${convertToPersianDigits(invoiceNumber)})`;
+  if (ref && isDocument(ref.type)) {
+    const document = [STOCK_DOCUMENTS[ref.type], documentNumber]
+      .filter(Boolean)
+      .join(' ');
+    return `${MOVEMENT_REASONS[reason]} (${convertToPersianDigits(document)})`;
   }
   if (reason !== 'transfer') return MOVEMENT_REASONS[reason];
   if (warehouse !== 'main' && warehouse !== 'secondary') return 'انتقال';
@@ -76,11 +89,19 @@ export default function StockCard({
 }): ReactNode {
   const movements = useWarehouseStore((state) => state.movements);
   const invoices = useInvoicesStore((state) => state.invoices);
+  const purchases = useAccountingStore((state) => state.purchases);
   const isMobile = useIsMobile();
-  const invoiceNumber = ({ ref }: StockMovement) =>
-    ref?.type === 'invoice'
-      ? invoices.find((invoice) => invoice.id === ref.id)?.data.invoiceNumber
-      : undefined;
+  // A حواله مصرف is kept with the purchases.
+  const documentNumber = ({ ref }: StockMovement) => {
+    if (ref?.type === 'invoice') {
+      return invoices.find((invoice) => invoice.id === ref.id)?.data
+        .invoiceNumber;
+    }
+    if (ref?.type === 'purchase' || ref?.type === 'consumption') {
+      return purchases.find((purchase) => purchase.id === ref.id)?.number;
+    }
+    return undefined;
+  };
 
   const rows: { movement: StockMovement; balance: string }[] = [];
   let balance = 0;
@@ -133,7 +154,7 @@ export default function StockCard({
                   COLUMNS.description.width
                 )}
               >
-                <div>{describe(movement, invoiceNumber(movement))}</div>
+                <div>{describe(movement, documentNumber(movement))}</div>
                 {movement.note && (
                   <div className="mt-0.5 text-xs text-slate-500">
                     {movement.note}
@@ -186,7 +207,7 @@ export default function StockCard({
                 {formatDateTime(movement.date)}
               </TableCell>
               <TableCell className={cellClass}>
-                <div>{describe(movement, invoiceNumber(movement))}</div>
+                <div>{describe(movement, documentNumber(movement))}</div>
                 {movement.note && (
                   <div className="mt-0.5 text-xs text-slate-500 whitespace-normal">
                     {movement.note}

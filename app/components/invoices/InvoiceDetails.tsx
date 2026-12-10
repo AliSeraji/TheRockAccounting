@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { FileText, Lock, Pencil } from 'lucide-react';
+import { ArrowDownLeft, FileText, Lock, Pencil } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import ReceiptOutputDialog from '../receipts/dialogs/receiptOutputDialog';
@@ -12,9 +12,17 @@ import {
   formatRialAmount,
   persianNumberToText,
 } from '~/lib/utils';
-import { canEditInvoice, PROJECT_LABEL } from '~/store/invoices/helpers';
+import { invoiceSettlement } from '~/store/accounting/helpers/allocations';
+import { DEFAULT_CASH_ID } from '~/store/accounting/helpers/treasury';
+import { useAccountingStore } from '~/store/accounting/useAccounting';
+import {
+  canEditInvoice,
+  isSalesInvoice,
+  PROJECT_LABEL,
+} from '~/store/invoices/helpers';
 import type { SavedInvoice } from '~/store/invoices/types';
 import { useInvoicesStore } from '~/store/invoices/useInvoicesStore';
+import { invoiceTax } from '~/store/helper';
 import type { InvoiceFormData } from '~/store/types';
 import { useCustomersStore } from '~/store/customers/useCustomers';
 import { useIsMobile } from '~/hooks/use-mobile';
@@ -26,6 +34,10 @@ import {
   stoneTotalStats,
 } from '../invoice/row-cards/summary';
 import InvoiceTableCard from '../floating-table/InvoiceTableCard';
+import SettlementList from '../accounting/money/SettlementList';
+import { useMoneyDialog } from '../accounting/money/useMoneyDialog';
+import SummaryRow from '../record-view/SummaryRow';
+import ViewField from '../record-view/ViewField';
 import InvoiceViewHeader from './InvoiceViewHeader';
 import DetailsTable from './details/DetailsTable';
 import {
@@ -62,56 +74,45 @@ function DetailCard({
   );
 }
 
-function Field({
-  label,
-  value,
-  className,
-}: {
-  label: string;
-  value: string;
-  className?: string;
-}): ReactNode {
-  return (
-    <div className={cn('flex flex-col gap-1', className)}>
-      <span className="text-xs text-slate-500">{label}</span>
-      <span className="text-sm font-medium text-slate-800 wrap-break-word">
-        {value ? convertToPersianDigits(value) : EMPTY}
-      </span>
-    </div>
-  );
-}
-
-function SummaryRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}): ReactNode {
-  return (
-    <div className="flex justify-between items-center gap-4 text-sm">
-      <span className="text-slate-600">{label}</span>
-      <span className="font-medium text-slate-800">{value}</span>
-    </div>
-  );
-}
-
 function PaymentSummary({ data }: { data: InvoiceFormData }): ReactNode {
+  const accounts = useAccountingStore((state) => state.moneyAccounts);
   const { totals } = data;
   const grossAmount = totals.totalAmount + totals.totalServicesAmount;
   const taxPercent = parseFloat(data.tax || '0') || 0;
-  const taxAmount = Math.round((taxPercent * grossAmount) / 100);
+  const { taxable, taxAmount } = invoiceTax(
+    grossAmount,
+    data.discount,
+    data.tax
+  );
+  // The cash box or bank account «دریافتی» went into.
+  const receivedInto =
+    parseFloat(data.received || '0') > 0
+      ? accounts.find(
+          (account) =>
+            account.id === (data.receivedAccountId || DEFAULT_CASH_ID)
+        )
+      : undefined;
 
   return (
     <DetailCard title="خلاصه مالی" contentClassName="p-6 space-y-3">
       <SummaryRow label="جمع اقلام" value={rial(totals.totalAmount)} />
       <SummaryRow label="جمع خدمات" value={rial(totals.totalServicesAmount)} />
       <SummaryRow label="تخفیف" value={rial(data.discount || '0')} />
+      {taxPercent > 0 && (
+        <SummaryRow label="مبلغ مشمول مالیات" value={rial(taxable)} />
+      )}
       <SummaryRow
         label={`مالیات (${convertToPersianDigits(taxPercent)}٪)`}
-        value={rial(taxAmount)}
+        value={rial(Math.round(taxAmount))}
       />
-      <SummaryRow label="دریافتی" value={rial(data.received || '0')} />
+      <SummaryRow
+        label={
+          receivedInto
+            ? `دریافتی (${convertToPersianDigits(receivedInto.name)})`
+            : 'دریافتی'
+        }
+        value={rial(data.received || '0')}
+      />
       <div className="border-t border-slate-200 pt-4">
         <div className="flex justify-between items-center text-base lg:text-lg font-bold text-slate-800">
           <span>مبلغ قابل پرداخت:</span>
@@ -143,7 +144,22 @@ export default function InvoiceDetails({
   const customer = useCustomersStore((state) =>
     state.customers.find((c) => c.id === data.customerId)
   );
+  const moneyDocs = useAccountingStore((state) => state.moneyDocs);
+  const moneyDialog = useMoneyDialog();
   const isMobile = useIsMobile();
+
+  // A sales invoice is settled by its «دریافتی» and later receipts; a
+  // pre-invoice owes nothing.
+  const isSale = isSalesInvoice(invoice);
+  const settlement = invoiceSettlement(invoice, moneyDocs);
+  const target = { type: 'invoice', id: invoice.id } as const;
+  const receive = () =>
+    moneyDialog.openNew('receipt', {
+      personId: data.customerId,
+      personName: customer?.businessName ?? data.buyer,
+      target,
+      amount: settlement.remaining,
+    });
 
   return (
     <div className="w-full space-y-6">
@@ -160,6 +176,16 @@ export default function InvoiceDetails({
           <FileText className="w-4 h-4" />
           نمایش رسیدها
         </Button>
+        {isSale && settlement.remaining > 0 && (
+          <Button
+            variant="outline"
+            onClick={receive}
+            className="gap-2 border-brand-300 text-brand-900 hover:bg-brand-50 hover:cursor-pointer"
+          >
+            <ArrowDownLeft className="w-4 h-4" />
+            ثبت دریافت
+          </Button>
+        )}
         {canEditInvoice(invoice) ? (
           <Button
             onClick={() => startEditing(invoice.id)}
@@ -178,15 +204,15 @@ export default function InvoiceDetails({
 
       <DetailCard title="اطلاعات فاکتور" contentClassName="p-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <Field label="عنوان" value={data.invoiceType} />
-          <Field label="شماره فاکتور" value={data.invoiceNumber} />
-          <Field label="کد مشتری" value={customer?.code ?? ''} />
-          <Field label="نام شخص حقیقی / حقوقی" value={data.buyer} />
-          <Field label="شناسه ملی / کد اقتصادی" value={data.nationalId} />
-          <Field label="تاریخ" value={data.invoiceDate} />
-          <Field label={PROJECT_LABEL[invoice.kind]} value={data.project} />
-          <Field label="تلفن" value={data.phone} />
-          <Field
+          <ViewField label="عنوان" value={data.invoiceType} />
+          <ViewField label="شماره فاکتور" value={data.invoiceNumber} />
+          <ViewField label="کد مشتری" value={customer?.code ?? ''} />
+          <ViewField label="نام شخص حقیقی / حقوقی" value={data.buyer} />
+          <ViewField label="شناسه ملی / کد اقتصادی" value={data.nationalId} />
+          <ViewField label="تاریخ" value={data.invoiceDate} />
+          <ViewField label={PROJECT_LABEL[invoice.kind]} value={data.project} />
+          <ViewField label="تلفن" value={data.phone} />
+          <ViewField
             label="آدرس"
             value={data.address}
             className="md:col-span-2 lg:col-span-1"
@@ -260,10 +286,27 @@ export default function InvoiceDetails({
             )}
           </div>
         </DetailCard>
-        <PaymentSummary data={data} />
+        <div className="flex flex-col gap-4 lg:gap-6">
+          <PaymentSummary data={data} />
+          {isSale && (
+            <DetailCard title="تسویه فاکتور" contentClassName="p-6 space-y-3">
+              <SettlementList target={target} onOpen={moneyDialog.openDoc} />
+              <SummaryRow
+                label="دریافت‌شده"
+                value={rial(settlement.received)}
+              />
+              <SummaryRow
+                label="مانده فاکتور"
+                value={rial(settlement.remaining)}
+                strong
+              />
+            </DetailCard>
+          )}
+        </div>
       </div>
 
       <ReceiptOutputDialog preview={preview} onPreviewChange={setPreview} />
+      {moneyDialog.dialog}
     </div>
   );
 }
